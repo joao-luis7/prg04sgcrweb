@@ -2,6 +2,8 @@
 
 **SGCR - Sistema de Gestão de Contas a Receber**
 
+🔗 **Deploy em Produção:** [https://sgcr-gamma.vercel.app/](https://sgcr-gamma.vercel.app/)
+
 O SGCR é um sistema financeiro e ERP de vendas voltado para o varejo. Este repositório contém o front-end Web refatorado para uma **Single Page Application (SPA)** em **React + Vite**, preservando a **Arquitetura Modular (*Package by Feature*)** e o layout **Mobile First**.
 
 ## Funcionalidades Principais
@@ -64,6 +66,7 @@ prg04sgcrweb/
 - `/paleta` — Paleta de Cores (`PaletaPage`)
 - `/auth/login` — Autenticação (`LoginPage`)
 - `/admin/dashboard` — Painel Administrativo (`DashboardPage`)
+
 
 ## Como Executar Localmente
 
