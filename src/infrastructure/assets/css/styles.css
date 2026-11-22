@@ -25,6 +25,13 @@ body.layout-pagina {
     background-color: #f5f7fa;
 }
 
+#root {
+    display: flex;
+    flex-direction: inherit;
+    width: 100%;
+    min-height: 100vh;
+}
+
 h1 {
     color: #2E2E2E;
     text-align: center;
