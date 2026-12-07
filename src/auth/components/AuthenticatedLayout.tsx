@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import AppLayout from '../../infrastructure/components/AppLayout.tsx';
+import type { NavItem } from '../../infrastructure/components/Navbar.tsx';
+import { ConfirmarSaidaModal } from './ConfirmarSaidaModal.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
+
+const ITENS_NAVEGACAO_PARTE_1: NavItem[] = [
+  {
+    to: '/dashboard',
+    label: 'Menu principal',
+    icon: 'fa-solid fa-house',
+    end: true,
+  },
+];
+
+/**
+ * Layout autenticado que compõe o AppLayout com o rodapé de sessão e o modal de saída.
+ */
+function AuthenticatedLayout() {
+  const { funcionario, sair } = useAuth();
+  const navegar = useNavigate();
+  const [modalSaidaAberto, definirModalSaidaAberto] = useState<boolean>(false);
+
+  function lidarComConfirmacaoSaida(): void {
+    definirModalSaidaAberto(false);
+    sair();
+    navegar('/auth/login', { replace: true });
+  }
+
+  const rodapeBarraLateral = (
+    <div className="d-flex align-items-center justify-content-between gap-2">
+      <NavLink
+        to="/conta"
+        className={({ isActive }) =>
+          isActive
+            ? 'app-nav-link app-nav-link--active flex-grow-1'
+            : 'app-nav-link flex-grow-1'
+        }
+      >
+        <i className="fa-regular fa-circle-user" aria-hidden="true" />
+        <span>Minha conta</span>
+      </NavLink>
+
+      <button
+        type="button"
+        className="app-topbar-toggle"
+        onClick={() => definirModalSaidaAberto(true)}
+        aria-label="Sair da conta"
+        title="Sair da conta"
+      >
+        <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      <AppLayout
+        brandTitle="Prazo Pay"
+        brandSubtitle="Contas a Receber"
+        navItems={ITENS_NAVEGACAO_PARTE_1}
+        sidebarFooter={rodapeBarraLateral}
+      />
+
+      <ConfirmarSaidaModal
+        aberto={modalSaidaAberto}
+        aoFechar={() => definirModalSaidaAberto(false)}
+        aoConfirmar={lidarComConfirmacaoSaida}
+        funcionario={funcionario}
+      />
+    </>
+  );
+}
+
+export default AuthenticatedLayout;

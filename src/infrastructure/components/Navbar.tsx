@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 export interface NavItem {
   to: string;
@@ -27,9 +27,14 @@ function Navbar({
   footerSlot = null,
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const { pathname } = useLocation();
 
   const closeMenu = () => setIsOpen(false);
   const toggleMenu = () => setIsOpen((prev) => !prev);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
