@@ -1,0 +1,48 @@
+/**
+ * Perfis de acesso suportados pelo backsgcrweb.
+ */
+export type PerfilAcesso = 'ADMIN' | 'CAIXA';
+
+/**
+ * Payload de entrada para autenticação em POST /funcionarios/autenticar.
+ */
+export interface LoginRequestDTO {
+  username: string;
+  senha: string;
+}
+
+/**
+ * Dados públicos do funcionário autenticado retornados pelo servidor.
+ */
+export interface FuncionarioResponseDTO {
+  id: number;
+  nome: string;
+  username: string;
+  perfil: PerfilAcesso;
+  ativo: boolean;
+}
+
+/**
+ * Dados do formulário de solicitação de recuperação de senha.
+ */
+export interface RecuperarSenhaDados {
+  identificador: string;
+}
+
+/**
+ * Dados do formulário de alteração de senha na conta do funcionário.
+ */
+export interface AlterarSenhaDados {
+  senhaAtual: string;
+  novaSenha: string;
+  confirmacaoNovaSenha: string;
+}
+
+/**
+ * Retorno controlado para fluxos que aguardam endpoint dedicado no back-end.
+ */
+export interface ResultadoAcaoPendente {
+  sucesso: false;
+  pendenteNoBackend: true;
+  mensagem: string;
+}
