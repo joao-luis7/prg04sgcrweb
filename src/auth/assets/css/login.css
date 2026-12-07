@@ -1,104 +1,356 @@
 @charset "UTF-8";
-@import url('https://fonts.googleapis.com/css2?family=Content:wght@400;700&display=swap');
 
-*, *::before, *::after {
-    box-sizing: border-box;
+/* ==========================================================================
+   Tela de Login — Prazo Pay (Creme & Pedra — Mobile First Estrito)
+   ========================================================================== */
+
+.login-layout {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
 }
 
-.login-page-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    min-height: 100vh;
-    background-color: #D6D6D6;
-    margin: 0;
-    padding: 16px;
-    font-family: 'Content', sans-serif;
+/* Painel da Marca (compacto no mobile) */
+.login-painel-marca {
+  background-color: var(--color-surface-container-high);
+  border-bottom: 1px solid var(--color-outline-variant);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-marca-topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-badge-marca {
+  align-self: flex-start;
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  border-radius: var(--radius-pill);
+  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.login-marca-titulo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: -0.2px;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.login-marca-descricao {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface-variant);
+  margin: 0;
+}
+
+.login-destaques {
+  display: none;
+}
+
+.login-destaque-card {
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.login-destaque-icone {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.login-destaque-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.login-destaque-texto {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+  margin: 2px 0 0 0;
+}
+
+.login-versao {
+  display: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+  margin: 0;
+}
+
+/* Painel do Formulário */
+.login-painel-formulario {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-5) var(--space-4);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 448px;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-card-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.login-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.login-input {
+  width: 100%;
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  transition: border-color var(--motion-state), box-shadow var(--motion-state);
+}
+
+.login-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.75;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
+}
+
+.login-input--invalido {
+  border-color: var(--color-error);
+}
+
+.login-input--invalido:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+}
+
+.login-senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-input--senha {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.login-toggle-senha {
+  position: absolute;
+  right: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-default);
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.login-toggle-senha:hover {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+
+.login-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.login-lembrar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  margin: 0;
+}
+
+.login-lembrar-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.login-link-recuperar {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-primary-container);
+  cursor: pointer;
+}
+
+.login-link-recuperar:hover {
+  text-decoration: underline;
+}
+
+.login-alerta-erro {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.login-erro-campo {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-error);
+  margin-top: 2px;
+}
+
+.auth-alerta-info {
+  background-color: var(--color-info-container);
+  color: var(--color-on-info-container);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.login-card-rodape {
+  border-top: 1px solid var(--color-outline-variant);
+  padding-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
 }
 
 /* ==========================================================================
-   Layout Base (Mobile First — Smartphones / Telas Pequenas)
+   Media Queries Incrementais (Mobile First Estrito)
    ========================================================================== */
 
-#form-login {
+@media (min-width: 601px) {
+  .login-painel-marca {
+    padding: var(--space-6);
+  }
+
+  .login-painel-formulario {
+    align-items: center;
+    padding: var(--space-8);
+  }
+
+  .login-card {
+    padding: var(--space-6);
+  }
+}
+
+@media (min-width: 992px) {
+  .login-layout {
+    flex-direction: row;
+  }
+
+  .login-painel-marca {
+    width: 42%;
+    max-width: 540px;
+    min-height: 100vh;
+    justify-content: space-between;
+    border-bottom: none;
+    border-right: 1px solid var(--color-outline-variant);
+    padding: var(--space-8);
+    gap: var(--space-6);
+  }
+
+  .login-destaques {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    max-width: 100%;
-    padding: 24px 18px;
-    background-color: #E6E6E6;
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
+    gap: var(--space-2);
+  }
 
-form h1 {
-    text-align: center;
-    font-weight: bold;
-    margin: 0 0 12px 0;
-    color: #1A1A1A;
-    font-size: 1.5rem;
-}
-
-label {
-    font-weight: 500;
-    color: #333333;
-}
-
-.btn-submit {
-    background-color: #1C7B07;
-    color: #FFFFFF;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 12px;
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-    transition: background-color 0.2s ease;
-}
-
-.btn-submit:hover, .btn-submit:focus {
-    background-color: #155e05;
-    color: #FFFFFF;
-}
-
-.voltar-link {
-    text-decoration: none;
-    color: #555555;
-    font-size: 14px;
-}
-
-.voltar-link:hover {
-    text-decoration: underline;
-    color: #1A1A1A;
-}
-
-/* ==========================================================================
-   Estilos Incrementais (Mobile First com min-width)
-   ========================================================================== */
-
-/* ─── 1. Tablets (a partir de 601px) ─── */
-@media (min-width: 601px) {
-    #form-login {
-        max-width: 360px;
-        padding: 32px;
-        border-radius: 24px;
-    }
-
-    form h1 {
-        font-size: 1.75rem;
-    }
-}
-
-/* ─── 2. Desktops (a partir de 1025px) ─── */
-@media (min-width: 1025px) {
-    #form-login {
-        max-width: 380px;
-        padding: 36px;
-    }
-
-    form h1 {
-        font-size: 2rem;
-    }
+  .login-versao {
+    display: block;
+  }
 }

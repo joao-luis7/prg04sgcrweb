@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './infrastructure/components/AppLayout.tsx';
 import PlaceholderPage from './infrastructure/pages/PlaceholderPage.tsx';
 import { AuthProvider } from './auth/context/AuthContext.tsx';
-import LoginPage from './auth/pages/LoginPage.jsx';
+import LoginPage from './auth/pages/LoginPage.tsx';
 
 function App() {
   return (
