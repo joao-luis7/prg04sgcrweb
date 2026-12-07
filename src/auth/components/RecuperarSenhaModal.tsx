@@ -82,17 +82,17 @@ export function RecuperarSenhaModal({
     >
       <form
         id="form-recuperar-senha"
-        className="login-formulario"
+        className="sgcr-formulario"
         onSubmit={lidarComEnvio}
       >
-        <div className="login-campo">
-          <label htmlFor="recuperar-identificador" className="login-label">
+        <div className="sgcr-campo">
+          <label htmlFor="recuperar-identificador" className="sgcr-label">
             Usuário ou e-mail da conta
           </label>
           <input
             id="recuperar-identificador"
             type="text"
-            className={`login-input${erroLocal ? ' login-input--invalido' : ''}`}
+            className={`sgcr-input${erroLocal ? ' sgcr-input--invalido' : ''}`}
             required
             maxLength={100}
             placeholder="Digite seu usuário ou e-mail"
@@ -111,14 +111,14 @@ export function RecuperarSenhaModal({
         </div>
 
         {erroLocal && (
-          <div className="login-alerta-erro" role="alert">
+          <div className="sgcr-alerta-erro" role="alert">
             <i className="fa-solid fa-circle-exclamation mt-1" aria-hidden="true" />
             <span>{erroLocal}</span>
           </div>
         )}
 
         {avisoRetorno && (
-          <div className="auth-alerta-info" role="status">
+          <div className="sgcr-alerta-info" role="status">
             <i className="fa-solid fa-circle-info mt-1" aria-hidden="true" />
             <span>{avisoRetorno}</span>
           </div>

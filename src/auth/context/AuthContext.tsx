@@ -21,7 +21,6 @@ export interface AuthContextValor {
   autenticado: boolean;
   entrar: (funcionarioAutenticado: FuncionarioResponseDTO) => void;
   sair: () => void;
-  atualizarSessao: (funcionarioAtualizado: FuncionarioResponseDTO) => void;
 }
 
 /**
@@ -33,18 +32,6 @@ export interface AuthProviderProps {
 
 const AuthContext = createContext<AuthContextValor | undefined>(undefined);
 
-function extrairDadosPublicos(
-  dados: FuncionarioResponseDTO
-): FuncionarioResponseDTO {
-  return {
-    id: dados.id,
-    nome: dados.nome,
-    username: dados.username,
-    perfil: dados.perfil,
-    ativo: dados.ativo,
-  };
-}
-
 /**
  * Provedor global de sessão sincronizado com o sessionStorage.
  */
@@ -53,24 +40,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => obterFuncionarioSessao()
   );
 
-  const persistirSessao = useCallback((dados: FuncionarioResponseDTO): void => {
-    const dadosPublicos = extrairDadosPublicos(dados);
-    salvarFuncionarioSessao(dadosPublicos);
-    setFuncionario(dadosPublicos);
-  }, []);
-
   const entrar = useCallback(
     (funcionarioAutenticado: FuncionarioResponseDTO): void => {
-      persistirSessao(funcionarioAutenticado);
+      const dadosPublicos = salvarFuncionarioSessao(funcionarioAutenticado);
+      setFuncionario(dadosPublicos);
     },
-    [persistirSessao]
-  );
-
-  const atualizarSessao = useCallback(
-    (funcionarioAtualizado: FuncionarioResponseDTO): void => {
-      persistirSessao(funcionarioAtualizado);
-    },
-    [persistirSessao]
+    []
   );
 
   const sair = useCallback((): void => {
@@ -86,9 +61,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       autenticado,
       entrar,
       sair,
-      atualizarSessao,
     }),
-    [funcionario, autenticado, entrar, sair, atualizarSessao]
+    [funcionario, autenticado, entrar, sair]
   );
 
   return (

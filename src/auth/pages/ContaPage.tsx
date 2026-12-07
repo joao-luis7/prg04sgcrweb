@@ -1,33 +1,25 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import Header from '../../infrastructure/components/Header.tsx';
 import { AlterarSenhaModal } from '../components/AlterarSenhaModal.tsx';
-import { ConfirmarSaidaModal } from '../components/ConfirmarSaidaModal.tsx';
+import type { AuthenticatedLayoutContext } from '../components/AuthenticatedLayout.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
+import { ROTULO_PERFIL } from '../types/auth-types.ts';
 import '../assets/css/conta.css';
 
 /**
  * Página Minha Conta (/conta) exibindo os dados públicos da sessão e controles de segurança.
  */
 function ContaPage() {
-  const { funcionario, sair } = useAuth();
-  const navegar = useNavigate();
-
+  const { funcionario } = useAuth();
+  const { solicitarSaida } = useOutletContext<AuthenticatedLayoutContext>();
   const [modalSenhaAberto, setModalSenhaAberto] = useState(false);
-  const [modalSaidaAberto, setModalSaidaAberto] = useState(false);
 
   if (!funcionario) {
     return null;
   }
 
-  const rotuloPerfil =
-    funcionario.perfil === 'ADMIN' ? 'Administrador' : 'Operador de Caixa';
-
-  function lidarComConfirmacaoSaida(): void {
-    setModalSaidaAberto(false);
-    sair();
-    navegar('/auth/login', { replace: true });
-  }
+  const rotuloPerfil = ROTULO_PERFIL[funcionario.perfil];
 
   return (
     <>
@@ -81,27 +73,27 @@ function ContaPage() {
             <h2 className="sgcr-headline-md">Dados da conta</h2>
 
             <div className="conta-campos-grid">
-              <div className="conta-campo">
-                <span className="conta-label">Nome completo</span>
+              <div className="sgcr-campo">
+                <span className="sgcr-label">Nome completo</span>
                 <div className="conta-campo-caixa">{funcionario.nome}</div>
               </div>
 
-              <div className="conta-campo">
-                <span className="conta-label">Usuário de acesso</span>
+              <div className="sgcr-campo">
+                <span className="sgcr-label">Usuário de acesso</span>
                 <div className="conta-campo-caixa sgcr-mono-sm">
                   {funcionario.username}
                 </div>
               </div>
 
-              <div className="conta-campo">
-                <span className="conta-label">Perfil de acesso</span>
+              <div className="sgcr-campo">
+                <span className="sgcr-label">Perfil de acesso</span>
                 <div className="conta-campo-caixa">
                   {rotuloPerfil} ({funcionario.perfil})
                 </div>
               </div>
 
-              <div className="conta-campo">
-                <span className="conta-label">Identificador</span>
+              <div className="sgcr-campo">
+                <span className="sgcr-label">Identificador</span>
                 <div className="conta-campo-caixa sgcr-mono-sm">
                   #{funcionario.id}
                 </div>
@@ -123,7 +115,7 @@ function ContaPage() {
             <button
               type="button"
               className="sgcr-btn-danger-soft"
-              onClick={() => setModalSaidaAberto(true)}
+              onClick={solicitarSaida}
             >
               <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
               <span>Sair da conta</span>
@@ -135,13 +127,6 @@ function ContaPage() {
       <AlterarSenhaModal
         aberto={modalSenhaAberto}
         aoFechar={() => setModalSenhaAberto(false)}
-      />
-
-      <ConfirmarSaidaModal
-        aberto={modalSaidaAberto}
-        aoFechar={() => setModalSaidaAberto(false)}
-        aoConfirmar={lidarComConfirmacaoSaida}
-        funcionario={funcionario}
       />
     </>
   );

@@ -6,9 +6,6 @@ import type { LoginRequestDTO } from '../types/auth-types.ts';
  * Propriedades aceitas pelo formulário controlado de login.
  */
 export interface LoginFormProps {
-  titulo?: string;
-  subtitulo?: string;
-  rotuloBotao?: string;
   usuarioInicial?: string;
   lembrarInicial?: boolean;
   carregando?: boolean;
@@ -25,9 +22,6 @@ export interface LoginFormProps {
  * Formulário de autenticação do funcionário com validação HTML5 e feedback por campo.
  */
 function LoginForm({
-  titulo = 'Entrar na sua conta',
-  subtitulo = 'Informe seus dados de acesso para continuar.',
-  rotuloBotao = 'Entrar no sistema',
   usuarioInicial = '',
   lembrarInicial = false,
   carregando = false,
@@ -49,27 +43,27 @@ function LoginForm({
   return (
     <div className="login-card">
       <div className="login-card-cabecalho">
-        <h2 className="sgcr-headline-md">{titulo}</h2>
-        <p className="sgcr-subtitle">{subtitulo}</p>
+        <h2 className="sgcr-headline-md">Entrar na sua conta</h2>
+        <p className="sgcr-subtitle">Informe seus dados de acesso para continuar.</p>
       </div>
 
       {erroGeral && (
-        <div className="login-alerta-erro" role="alert">
+        <div className="sgcr-alerta-erro" role="alert">
           <i className="fa-solid fa-circle-exclamation mt-1" aria-hidden="true" />
           <span>{erroGeral}</span>
         </div>
       )}
 
-      <form className="login-formulario" onSubmit={lidarComEnvio}>
-        <div className="login-campo">
-          <label htmlFor="login-username" className="login-label">
+      <form className="sgcr-formulario" onSubmit={lidarComEnvio}>
+        <div className="sgcr-campo">
+          <label htmlFor="login-username" className="sgcr-label">
             Usuário
           </label>
           <input
             id="login-username"
             name="username"
             type="text"
-            className={`login-input${errosCampos.username ? ' login-input--invalido' : ''}`}
+            className={`sgcr-input${errosCampos.username ? ' sgcr-input--invalido' : ''}`}
             required
             maxLength={60}
             autoComplete="username"
@@ -84,8 +78,8 @@ function LoginForm({
           )}
         </div>
 
-        <div className="login-campo">
-          <label htmlFor="login-senha" className="login-label">
+        <div className="sgcr-campo">
+          <label htmlFor="login-senha" className="sgcr-label">
             Senha
           </label>
           <div className="login-senha-wrapper">
@@ -93,7 +87,7 @@ function LoginForm({
               id="login-senha"
               name="senha"
               type={mostrarSenha ? 'text' : 'password'}
-              className={`login-input login-input--senha${errosCampos.senha ? ' login-input--invalido' : ''}`}
+              className={`sgcr-input login-input--senha${errosCampos.senha ? ' sgcr-input--invalido' : ''}`}
               required
               maxLength={100}
               autoComplete="current-password"
@@ -153,7 +147,7 @@ function LoginForm({
           disabled={carregando}
         >
           <i className="fa-solid fa-right-to-bracket" aria-hidden="true" />
-          <span>{carregando ? 'Entrando...' : rotuloBotao}</span>
+          <span>{carregando ? 'Entrando...' : 'Entrar no sistema'}</span>
         </button>
       </form>
 

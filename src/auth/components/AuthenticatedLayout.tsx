@@ -14,6 +14,10 @@ const ITENS_NAVEGACAO_PARTE_1: NavItem[] = [
   },
 ];
 
+export interface AuthenticatedLayoutContext {
+  solicitarSaida: () => void;
+}
+
 /**
  * Layout autenticado que compõe o AppLayout com o rodapé de sessão e o modal de saída.
  */
@@ -61,6 +65,9 @@ function AuthenticatedLayout() {
         brandSubtitle="Contas a Receber"
         navItems={ITENS_NAVEGACAO_PARTE_1}
         sidebarFooter={rodapeBarraLateral}
+        outletContext={{
+          solicitarSaida: () => definirModalSaidaAberto(true),
+        } satisfies AuthenticatedLayoutContext}
       />
 
       <ConfirmarSaidaModal

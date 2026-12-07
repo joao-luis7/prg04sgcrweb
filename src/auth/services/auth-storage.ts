@@ -1,9 +1,6 @@
 import type { FuncionarioResponseDTO } from '../types/auth-types';
 
-/**
- * Chave utilizada no sessionStorage para persistir a sessão do funcionário.
- */
-export const CHAVE_SESSAO_FUNCIONARIO = 'sgcr_funcionario_sessao';
+const CHAVE_SESSAO_FUNCIONARIO = 'sgcr_funcionario_sessao';
 
 function sanitizarFuncionarioSessao(
   funcionario: FuncionarioResponseDTO
@@ -17,10 +14,7 @@ function sanitizarFuncionarioSessao(
   };
 }
 
-/**
- * Valida em tempo de execução se um valor desconhecido corresponde a FuncionarioResponseDTO.
- */
-export function ehFuncionarioSessaoValido(
+function ehFuncionarioSessaoValido(
   valor: unknown
 ): valor is FuncionarioResponseDTO {
   if (valor === null || typeof valor !== 'object' || Array.isArray(valor)) {
@@ -45,10 +39,6 @@ export function ehFuncionarioSessaoValido(
  * Remove os dados da sessão do funcionário no sessionStorage.
  */
 export function limparFuncionarioSessao(): void {
-  if (typeof window === 'undefined' || !window.sessionStorage) {
-    return;
-  }
-
   window.sessionStorage.removeItem(CHAVE_SESSAO_FUNCIONARIO);
 }
 
@@ -56,10 +46,6 @@ export function limparFuncionarioSessao(): void {
  * Lê e valida os dados públicos do funcionário armazenados no sessionStorage.
  */
 export function obterFuncionarioSessao(): FuncionarioResponseDTO | null {
-  if (typeof window === 'undefined' || !window.sessionStorage) {
-    return null;
-  }
-
   const bruto = window.sessionStorage.getItem(CHAVE_SESSAO_FUNCIONARIO);
   if (!bruto) {
     return null;
@@ -80,19 +66,17 @@ export function obterFuncionarioSessao(): FuncionarioResponseDTO | null {
 }
 
 /**
- * Persiste apenas os dados públicos do funcionário no sessionStorage (nunca salva senha).
+ * Persiste apenas os dados públicos do funcionário no sessionStorage (nunca salva senha)
+ * e retorna o objeto sanitizado.
  */
 export function salvarFuncionarioSessao(
   funcionario: FuncionarioResponseDTO
-): void {
-  if (typeof window === 'undefined' || !window.sessionStorage) {
-    return;
-  }
-
+): FuncionarioResponseDTO {
   // SEC-01: extrai apenas campos públicos para impedir vazamento de senha no storage.
   const dadosPublicos = sanitizarFuncionarioSessao(funcionario);
   window.sessionStorage.setItem(
     CHAVE_SESSAO_FUNCIONARIO,
     JSON.stringify(dadosPublicos)
   );
+  return dadosPublicos;
 }

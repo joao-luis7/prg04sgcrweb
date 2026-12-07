@@ -495,10 +495,6 @@ body.layout-pagina {
   max-width: 540px;
 }
 
-.sgcr-modal-dialog--lg {
-  max-width: 720px;
-}
-
 .sgcr-modal-header {
   display: flex;
   align-items: flex-start;
@@ -532,11 +528,6 @@ body.layout-pagina {
 .sgcr-modal-icone--erro {
   background-color: var(--color-error-container);
   color: var(--color-on-error-container);
-}
-
-.sgcr-modal-icone--info {
-  background-color: var(--color-info-container);
-  color: var(--color-on-info-container);
 }
 
 .sgcr-modal-subtitulo {
@@ -594,6 +585,85 @@ body.layout-pagina {
   font-size: 12px;
   line-height: 16px;
   color: var(--color-on-surface-variant);
+}
+
+/* Formulários e Alertas Compartilhados */
+.sgcr-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sgcr-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sgcr-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.sgcr-input {
+  width: 100%;
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  transition: border-color var(--motion-state), box-shadow var(--motion-state);
+}
+
+.sgcr-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.75;
+}
+
+.sgcr-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
+}
+
+.sgcr-input--invalido {
+  border-color: var(--color-error);
+}
+
+.sgcr-input--invalido:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+}
+
+.sgcr-alerta-erro {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.sgcr-alerta-info {
+  background-color: var(--color-info-container);
+  color: var(--color-on-info-container);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 /* Media Queries Incrementais (Mobile First Estrito) */

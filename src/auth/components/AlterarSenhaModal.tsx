@@ -40,17 +40,6 @@ export function AlterarSenhaModal({
     evento.preventDefault();
     setErroLocal('');
     setAvisoRetorno('');
-
-    if (novaSenha !== confirmacaoNovaSenha) {
-      setErroLocal('A confirmação da nova senha não confere.');
-      return;
-    }
-
-    if (novaSenha === senhaAtual) {
-      setErroLocal('A nova senha deve ser diferente da senha atual.');
-      return;
-    }
-
     setEnviando(true);
 
     try {
@@ -101,17 +90,17 @@ export function AlterarSenhaModal({
     >
       <form
         id="form-alterar-senha"
-        className="conta-formulario"
+        className="sgcr-formulario"
         onSubmit={lidarComEnvio}
       >
-        <div className="conta-campo">
-          <label htmlFor="alterar-senha-atual" className="conta-label">
+        <div className="sgcr-campo">
+          <label htmlFor="alterar-senha-atual" className="sgcr-label">
             Senha atual
           </label>
           <input
             id="alterar-senha-atual"
             type="password"
-            className="conta-input"
+            className="sgcr-input"
             required
             maxLength={100}
             autoComplete="current-password"
@@ -121,14 +110,14 @@ export function AlterarSenhaModal({
           />
         </div>
 
-        <div className="conta-campo">
-          <label htmlFor="alterar-nova-senha" className="conta-label">
+        <div className="sgcr-campo">
+          <label htmlFor="alterar-nova-senha" className="sgcr-label">
             Nova senha
           </label>
           <input
             id="alterar-nova-senha"
             type="password"
-            className="conta-input"
+            className="sgcr-input"
             required
             minLength={8}
             maxLength={100}
@@ -140,14 +129,14 @@ export function AlterarSenhaModal({
           />
         </div>
 
-        <div className="conta-campo">
-          <label htmlFor="alterar-confirmacao-senha" className="conta-label">
+        <div className="sgcr-campo">
+          <label htmlFor="alterar-confirmacao-senha" className="sgcr-label">
             Confirmar nova senha
           </label>
           <input
             id="alterar-confirmacao-senha"
             type="password"
-            className="conta-input"
+            className="sgcr-input"
             required
             minLength={8}
             maxLength={100}
@@ -165,14 +154,14 @@ export function AlterarSenhaModal({
         </div>
 
         {erroLocal && (
-          <div className="login-alerta-erro" role="alert">
+          <div className="sgcr-alerta-erro" role="alert">
             <i className="fa-solid fa-circle-exclamation mt-1" aria-hidden="true" />
             <span>{erroLocal}</span>
           </div>
         )}
 
         {avisoRetorno && (
-          <div className="auth-alerta-info" role="status">
+          <div className="sgcr-alerta-info" role="status">
             <i className="fa-solid fa-circle-info mt-1" aria-hidden="true" />
             <span>{avisoRetorno}</span>
           </div>

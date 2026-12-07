@@ -1,5 +1,8 @@
 import { Modal } from '../../infrastructure/components/Modal.tsx';
-import type { FuncionarioResponseDTO } from '../types/auth-types.ts';
+import {
+  ROTULO_PERFIL,
+  type FuncionarioResponseDTO,
+} from '../types/auth-types.ts';
 
 /**
  * Propriedades aceitas pelo modal de confirmação de saída da conta.
@@ -20,8 +23,9 @@ export function ConfirmarSaidaModal({
   aoConfirmar,
   funcionario = null,
 }: ConfirmarSaidaModalProps) {
-  const rotuloPerfil =
-    funcionario?.perfil === 'ADMIN' ? 'Administrador' : 'Operador de Caixa';
+  const rotuloPerfil = funcionario
+    ? ROTULO_PERFIL[funcionario.perfil]
+    : ROTULO_PERFIL.CAIXA;
 
   const rodapeModal = (
     <>

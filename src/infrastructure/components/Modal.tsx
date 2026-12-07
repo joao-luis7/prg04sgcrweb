@@ -4,12 +4,12 @@ import type { MouseEvent, ReactNode } from 'react';
 /**
  * Tamanhos predefinidos para a largura máxima da caixa de diálogo.
  */
-export type TamanhoModal = 'sm' | 'md' | 'lg';
+export type TamanhoModal = 'sm' | 'md';
 
 /**
  * Variantes visuais para o círculo de ícone do cabeçalho do modal.
  */
-export type VarianteIconeModal = 'primario' | 'erro' | 'info';
+export type VarianteIconeModal = 'primario' | 'erro';
 
 /**
  * Propriedades do componente estrutural reutilizável Modal.
@@ -22,9 +22,6 @@ export interface ModalProps {
   icone?: string;
   varianteIcone?: VarianteIconeModal;
   tamanho?: TamanhoModal;
-  ocultarCabecalho?: boolean;
-  fecharAoClicarFora?: boolean;
-  classeConteudo?: string;
   rodape?: ReactNode;
   children: ReactNode;
 }
@@ -40,9 +37,6 @@ export function Modal({
   icone,
   varianteIcone = 'primario',
   tamanho = 'md',
-  ocultarCabecalho = false,
-  fecharAoClicarFora = true,
-  classeConteudo = '',
   rodape = null,
   children,
 }: ModalProps) {
@@ -75,24 +69,17 @@ export function Modal({
   }
 
   function lidarComCliqueFundo(evento: MouseEvent<HTMLDivElement>): void {
-    if (fecharAoClicarFora && evento.target === evento.currentTarget) {
+    if (evento.target === evento.currentTarget) {
       aoFechar();
     }
   }
 
-  const exibirCabecalho = !ocultarCabecalho && Boolean(titulo || subtitulo || icone);
-  const classesDialogo = [
-    'sgcr-modal-dialog',
-    `sgcr-modal-dialog--${tamanho}`,
-    classeConteudo.trim(),
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const exibirCabecalho = Boolean(titulo || subtitulo || icone);
 
   return (
     <div className="sgcr-modal-backdrop" onClick={lidarComCliqueFundo}>
       <div
-        className={classesDialogo}
+        className={`sgcr-modal-dialog sgcr-modal-dialog--${tamanho}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={exibirCabecalho && titulo ? idTitulo : undefined}

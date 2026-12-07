@@ -138,59 +138,6 @@
   gap: var(--space-1);
 }
 
-.login-formulario {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.login-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.login-label {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-  color: var(--color-on-surface);
-  margin: 0;
-}
-
-.login-input {
-  width: 100%;
-  background-color: var(--color-surface-container-lowest);
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--radius-default);
-  padding: 10px 14px;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--color-on-surface);
-  transition: border-color var(--motion-state), box-shadow var(--motion-state);
-}
-
-.login-input::placeholder {
-  color: var(--color-on-surface-variant);
-  opacity: 0.75;
-}
-
-.login-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
-}
-
-.login-input--invalido {
-  border-color: var(--color-error);
-}
-
-.login-input--invalido:focus {
-  border-color: var(--color-error);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
-}
-
 .login-senha-wrapper {
   position: relative;
   display: flex;
@@ -264,36 +211,11 @@
   text-decoration: underline;
 }
 
-.login-alerta-erro {
-  background-color: var(--color-error-container);
-  color: var(--color-on-error-container);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-}
-
 .login-erro-campo {
   font-size: 12px;
   line-height: 16px;
   color: var(--color-error);
   margin-top: 2px;
-}
-
-.auth-alerta-info {
-  background-color: var(--color-info-container);
-  color: var(--color-on-info-container);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  font-size: 13px;
-  line-height: 18px;
 }
 
 .login-card-rodape {

@@ -4,6 +4,14 @@
 export type PerfilAcesso = 'ADMIN' | 'CAIXA';
 
 /**
+ * Rótulos legíveis de exibição para cada perfil de acesso.
+ */
+export const ROTULO_PERFIL: Record<PerfilAcesso, string> = {
+  ADMIN: 'Administrador',
+  CAIXA: 'Operador de Caixa',
+};
+
+/**
  * Payload de entrada para autenticação em POST /funcionarios/autenticar.
  */
 export interface LoginRequestDTO {
