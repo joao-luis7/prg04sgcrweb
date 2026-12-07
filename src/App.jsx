@@ -1,28 +1,46 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import HomePage from './infrastructure/pages/HomePage.jsx';
-import AtividadeTresPage from './infrastructure/pages/AtividadeTresPage.jsx';
-import SandboxPage from './infrastructure/pages/SandboxPage.jsx';
-import PaletaPage from './infrastructure/pages/PaletaPage.jsx';
+import AppLayout from './infrastructure/components/AppLayout.jsx';
+import PlaceholderPage from './infrastructure/pages/PlaceholderPage.jsx';
 import LoginPage from './auth/pages/LoginPage.jsx';
-import DashboardPage from './admin/pages/DashboardPage.jsx';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/atividade-3" element={<AtividadeTresPage />} />
-        <Route path="/sandbox" element={<SandboxPage />} />
-        <Route path="/paleta" element={<PaletaPage />} />
+        {/* Rotas públicas */}
         <Route path="/auth/login" element={<LoginPage />} />
-        <Route path="/admin/dashboard" element={<DashboardPage />} />
-
-        {/* Redirecionamentos de compatibilidade */}
         <Route path="/login" element={<Navigate to="/auth/login" replace />} />
-        <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
 
-        {/* Rota curinga */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Rotas internas com Layout Shell (serão protegidas por PrivateRoute no Ponto 2) */}
+        <Route element={<AppLayout />}>
+          <Route
+            path="/dashboard"
+            element={
+              <PlaceholderPage
+                title="Dashboard"
+                description="Visão geral financeira, estoque crítico e ações rápidas do caixa."
+                stageLabel="Ponto 3 — Módulo Dashboard"
+              />
+            }
+          />
+          <Route
+            path="/conta"
+            element={
+              <PlaceholderPage
+                title="Minha Conta"
+                description="Dados do funcionário autenticado e gerenciamento de senha."
+                stageLabel="Ponto 2 — Módulo Autenticação e Conta"
+              />
+            }
+          />
+        </Route>
+
+        {/* Compatibilidade temporária enquanto LoginPage navega para /admin/dashboard (Ponto 2) */}
+        <Route path="/admin/dashboard" element={<Navigate to="/dashboard" replace />} />
+
+        {/* Rota raiz e fallback curinga */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
