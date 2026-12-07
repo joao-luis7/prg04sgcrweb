@@ -1,16 +1,27 @@
-import PropTypes from 'prop-types';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+
+export interface HeaderProps {
+  title: string;
+  subtitle?: string;
+  badgeText?: string;
+  backTo?: string;
+  backLabel?: string;
+  logoSrc?: string;
+  actions?: ReactNode;
+  className?: string;
+}
 
 function Header({
   title,
-  subtitle,
-  badgeText,
-  backTo,
-  backLabel,
-  logoSrc,
-  actions,
-  className,
-}) {
+  subtitle = '',
+  badgeText = '',
+  backTo = '',
+  backLabel = 'Voltar para o Dashboard',
+  logoSrc = '',
+  actions = null,
+  className = '',
+}: HeaderProps) {
   return (
     <header className={`app-header ${className}`.trim()}>
       <div>
@@ -54,26 +65,5 @@ function Header({
     </header>
   );
 }
-
-Header.propTypes = {
-  title: PropTypes.string.isRequired,
-  subtitle: PropTypes.string,
-  badgeText: PropTypes.string,
-  backTo: PropTypes.string,
-  backLabel: PropTypes.string,
-  logoSrc: PropTypes.string,
-  actions: PropTypes.node,
-  className: PropTypes.string,
-};
-
-Header.defaultProps = {
-  subtitle: '',
-  badgeText: '',
-  backTo: '',
-  backLabel: 'Voltar para o Dashboard',
-  logoSrc: '',
-  actions: null,
-  className: '',
-};
 
 export default Header;

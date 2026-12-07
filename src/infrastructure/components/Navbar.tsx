@@ -1,14 +1,32 @@
-import { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 
-const DEFAULT_NAV_ITEMS = [
+export interface NavItem {
+  to: string;
+  label: string;
+  icon?: string;
+  end?: boolean;
+}
+
+export interface NavbarProps {
+  brandTitle?: string;
+  brandSubtitle?: string;
+  items?: NavItem[];
+  footerSlot?: ReactNode;
+}
+
+const DEFAULT_NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: 'fa-solid fa-house', end: true },
   { to: '/conta', label: 'Minha Conta', icon: 'fa-solid fa-user', end: false },
 ];
 
-function Navbar({ brandTitle, brandSubtitle, items, footerSlot }) {
-  const [isOpen, setIsOpen] = useState(false);
+function Navbar({
+  brandTitle = 'SGCR',
+  brandSubtitle = 'Contas a Receber',
+  items = DEFAULT_NAV_ITEMS,
+  footerSlot = null,
+}: NavbarProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const closeMenu = () => setIsOpen(false);
   const toggleMenu = () => setIsOpen((prev) => !prev);
@@ -16,7 +34,7 @@ function Navbar({ brandTitle, brandSubtitle, items, footerSlot }) {
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    const handleKeyDown = (event) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
       }
@@ -103,26 +121,5 @@ function Navbar({ brandTitle, brandSubtitle, items, footerSlot }) {
     </>
   );
 }
-
-Navbar.propTypes = {
-  brandTitle: PropTypes.string,
-  brandSubtitle: PropTypes.string,
-  items: PropTypes.arrayOf(
-    PropTypes.shape({
-      to: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-      icon: PropTypes.string,
-      end: PropTypes.bool,
-    })
-  ),
-  footerSlot: PropTypes.node,
-};
-
-Navbar.defaultProps = {
-  brandTitle: 'SGCR',
-  brandSubtitle: 'Contas a Receber',
-  items: DEFAULT_NAV_ITEMS,
-  footerSlot: null,
-};
 
 export default Navbar;

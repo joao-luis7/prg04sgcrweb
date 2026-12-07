@@ -1,8 +1,17 @@
-import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import Header from '../components/Header.jsx';
+import Header from '../components/Header.tsx';
 
-function PlaceholderPage({ title, description, stageLabel }) {
+export interface PlaceholderPageProps {
+  title: string;
+  description?: string;
+  stageLabel?: string;
+}
+
+function PlaceholderPage({
+  title,
+  description = 'Módulo em preparação.',
+  stageLabel = 'Próxima etapa',
+}: PlaceholderPageProps) {
   return (
     <>
       <Header title={title} subtitle={description} />
@@ -26,16 +35,5 @@ function PlaceholderPage({ title, description, stageLabel }) {
     </>
   );
 }
-
-PlaceholderPage.propTypes = {
-  title: PropTypes.string.isRequired,
-  description: PropTypes.string,
-  stageLabel: PropTypes.string,
-};
-
-PlaceholderPage.defaultProps = {
-  description: 'Módulo em preparação.',
-  stageLabel: 'Próxima etapa',
-};
 
 export default PlaceholderPage;
