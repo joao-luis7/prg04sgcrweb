@@ -1,0 +1,232 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Minha Conta — Prazo Pay (Creme & Pedra — Mobile First Estrito)
+   ========================================================================== */
+
+.conta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 1120px;
+}
+
+.conta-coluna-lateral,
+.conta-coluna-principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.conta-perfil-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.conta-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.conta-perfil-identidade {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conta-status-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-outline-variant);
+  padding-top: var(--space-3);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
+.conta-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  flex-shrink: 0;
+}
+
+.conta-badge--ativa {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.conta-badge--inativa {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.conta-badge--neutro {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+
+.conta-campos-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.conta-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conta-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.conta-campo-caixa {
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.conta-sessao-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.conta-sessao-card .sgcr-btn-danger-soft {
+  width: 100%;
+}
+
+.conta-conectada-card {
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.conta-conectada-nome {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+}
+
+.conta-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.conta-input {
+  width: 100%;
+  background-color: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  transition: border-color var(--motion-state), box-shadow var(--motion-state);
+}
+
+.conta-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.75;
+}
+
+.conta-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
+}
+
+/* Alertas compartilhados nos modais de conta quando /conta é aberta diretamente */
+.login-alerta-erro {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.auth-alerta-info {
+  background-color: var(--color-info-container);
+  color: var(--color-on-info-container);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ==========================================================================
+   Media Queries Incrementais (Mobile First Estrito)
+   ========================================================================== */
+
+@media (min-width: 601px) {
+  .conta-campos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .conta-sessao-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .conta-sessao-card .sgcr-btn-danger-soft {
+    width: auto;
+  }
+}
+
+@media (min-width: 992px) {
+  .conta-grid {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+}
