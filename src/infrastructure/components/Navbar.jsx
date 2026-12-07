@@ -3,10 +3,7 @@ import PropTypes from 'prop-types';
 import { NavLink } from 'react-router-dom';
 
 const DEFAULT_NAV_ITEMS = [
-  { to: '/', label: 'Página Inicial', isCta: false },
-  { to: '/atividade-3', label: 'Atividade 3', isCta: false },
-  { to: '/sandbox', label: 'Sandbox', isCta: false },
-  { to: '/paleta', label: 'Paleta de Cores', isCta: false },
+  { to: '/dashboard', label: 'Dashboard', isCta: false },
   { to: '/auth/login', label: 'Login', isCta: true },
 ];
 
