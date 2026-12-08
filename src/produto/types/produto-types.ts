@@ -1,0 +1,27 @@
+/**
+ * Payload de cadastro de produto. Omite id (controlado pelo servidor).
+ */
+export interface ProdutoRequestDTO {
+  nome: string;
+  descricao: string | null;
+  precoUnidade: number;
+  precoCusto: number;
+  quantidadeEstoque: number;
+  ativo: boolean;
+  categoriaId: number | null;
+}
+
+/**
+ * Contrato de resposta de produto retornado pelo backsgcrweb.
+ */
+export interface ProdutoResponseDTO {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  precoUnidade: number;
+  precoCusto: number;
+  quantidadeEstoque: number;
+  ativo: boolean;
+  categoriaId: number | null;
+  categoriaNome: string | null;
+}
