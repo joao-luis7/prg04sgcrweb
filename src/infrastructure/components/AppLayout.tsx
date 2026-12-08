@@ -10,6 +10,7 @@ export interface AppLayoutProps {
   sidebarFooter?: ReactNode;
   footerAuthor?: string;
   footerYear?: number | string | null;
+  outletContext?: unknown;
 }
 
 function AppLayout({
@@ -19,6 +20,7 @@ function AppLayout({
   sidebarFooter = null,
   footerAuthor = 'João Luis',
   footerYear = null,
+  outletContext,
 }: AppLayoutProps) {
   return (
     <div className="app-shell">
@@ -30,7 +32,7 @@ function AppLayout({
       />
       <div className="app-main">
         <main className="app-content">
-          <Outlet />
+          <Outlet context={outletContext} />
         </main>
         <Footer author={footerAuthor} year={footerYear} />
       </div>
