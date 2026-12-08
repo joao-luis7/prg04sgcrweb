@@ -497,24 +497,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dash-input-pill {
+.sgcr-input.dash-input-pill {
   border-radius: var(--radius-pill);
   background-color: var(--color-surface-container);
   border-color: var(--color-outline);
 }
 
-.dash-input-branco {
+.sgcr-input.dash-input-branco {
   border-radius: var(--radius-pill);
   background-color: var(--color-surface-bright);
   border-color: var(--color-outline);
 }
 
-.dash-input-readonly {
+.sgcr-input.dash-input-readonly {
   color: var(--color-on-surface-variant);
   cursor: default;
 }
 
-.dash-textarea-suave {
+.sgcr-input.dash-textarea-suave {
   border-radius: var(--radius-md);
   background-color: var(--color-surface-container);
   border-color: var(--color-outline);
@@ -1120,7 +1120,7 @@
 
 .dash-input-afixo {
   position: absolute;
-  left: 14px;
+  left: 16px;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-on-surface-variant);
@@ -1129,15 +1129,15 @@
 
 .dash-input-afixo--direita {
   left: auto;
-  right: 14px;
+  right: 16px;
 }
 
-.dash-input-com-prefixo {
-  padding-left: 38px;
+.sgcr-input.dash-input-com-prefixo {
+  padding-left: 44px;
 }
 
-.dash-input-com-sufixo {
-  padding-right: 36px;
+.sgcr-input.dash-input-com-sufixo {
+  padding-right: 40px;
 }
 
 .dash-calculadora-card {
