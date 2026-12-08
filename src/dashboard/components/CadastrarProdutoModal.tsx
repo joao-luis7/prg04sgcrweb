@@ -1,0 +1,408 @@
+import { useEffect, useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { listarCategoriasAtivas } from '../../categoria/services/categoria-service.ts';
+import type { CategoriaResponseDTO } from '../../categoria/types/categoria-types.ts';
+import { Modal } from '../../infrastructure/components/Modal.tsx';
+import {
+  extrairMensagemErroApi,
+  formatarMoedaBRL,
+  mapearErrosCamposApi,
+} from '../../infrastructure/utils/formatadores.ts';
+import { cadastrarProduto } from '../../produto/services/produto-service.ts';
+import type { ProdutoResponseDTO } from '../../produto/types/produto-types.ts';
+
+export interface CadastrarProdutoModalProps {
+  aberto: boolean;
+  aoFechar: () => void;
+  aoCadastrarSucesso: (produto: ProdutoResponseDTO) => void;
+}
+
+/**
+ * Modal de cadastro rápido de produto em 2 colunas com Calculadora de Lucro em tempo real.
+ */
+export function CadastrarProdutoModal({
+  aberto,
+  aoFechar,
+  aoCadastrarSucesso,
+}: CadastrarProdutoModalProps) {
+  const idBase = useId();
+  const idFormulario = `${idBase}-form-produto`;
+
+  const [categorias, setCategorias] = useState<CategoriaResponseDTO[]>([]);
+  const [carregandoCategorias, setCarregandoCategorias] = useState(false);
+
+  const [nome, setNome] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [quantidadeEstoque, setQuantidadeEstoque] = useState('0');
+  const [categoriaId, setCategoriaId] = useState('');
+  const [precoUnidade, setPrecoUnidade] = useState('');
+  const [precoCusto, setPrecoCusto] = useState('');
+  const [margemLucro, setMargemLucro] = useState('40');
+
+  const [salvando, setSalvando] = useState(false);
+  const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!aberto) {
+      setNome('');
+      setDescricao('');
+      setQuantidadeEstoque('0');
+      setCategoriaId('');
+      setPrecoUnidade('');
+      setPrecoCusto('');
+      setMargemLucro('40');
+      setSalvando(false);
+      setErroGeral(null);
+      setErrosCampos({});
+      return;
+    }
+
+    let cancelado = false;
+
+    async function carregarCategorias(): Promise<void> {
+      setCarregandoCategorias(true);
+      try {
+        const lista = await listarCategoriasAtivas();
+        if (!cancelado) {
+          setCategorias(lista);
+        }
+      } catch {
+        if (!cancelado) {
+          setCategorias([]);
+        }
+      } finally {
+        if (!cancelado) {
+          setCarregandoCategorias(false);
+        }
+      }
+    }
+
+    void carregarCategorias();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [aberto]);
+
+  const custoNumerico = Number.parseFloat(precoCusto);
+  const margemNumerica = Number.parseFloat(margemLucro);
+  const precoVendaIdeal =
+    Number.isFinite(custoNumerico) &&
+    custoNumerico >= 0 &&
+    Number.isFinite(margemNumerica) &&
+    margemNumerica >= 0
+      ? custoNumerico * (1 + margemNumerica / 100)
+      : 0;
+
+  async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
+    evento.preventDefault();
+    if (salvando) {
+      return;
+    }
+
+    setErroGeral(null);
+    setErrosCampos({});
+
+    const errosValidacao: Record<string, string> = {};
+    const nomeLimpo = nome.trim();
+    const descricaoLimpa = descricao.trim();
+
+    if (nomeLimpo.length < 2 || nomeLimpo.length > 120) {
+      errosValidacao.nome = 'O nome do produto deve ter entre 2 e 120 caracteres.';
+    }
+
+    if (descricaoLimpa.length > 255) {
+      errosValidacao.descricao = 'A descrição deve ter no máximo 255 caracteres.';
+    }
+
+    const estoqueNumero = Number(quantidadeEstoque);
+    if (!Number.isInteger(estoqueNumero) || estoqueNumero < 0) {
+      errosValidacao.quantidadeEstoque =
+        'O estoque atual deve ser um número inteiro igual ou maior que zero.';
+    }
+
+    const precoVendaNumero = Number.parseFloat(precoUnidade);
+    if (!Number.isFinite(precoVendaNumero) || precoVendaNumero <= 0) {
+      errosValidacao.precoUnidade = 'O preço de venda deve ser maior que zero.';
+    }
+
+    const precoCustoNumero = Number.parseFloat(precoCusto);
+    if (!Number.isFinite(precoCustoNumero) || precoCustoNumero < 0) {
+      errosValidacao.precoCusto = 'O preço de custo deve ser igual ou maior que zero.';
+    }
+
+    if (Object.keys(errosValidacao).length > 0) {
+      setErrosCampos(errosValidacao);
+      return;
+    }
+
+    setSalvando(true);
+
+    try {
+      const produtoCriado = await cadastrarProduto({
+        nome: nomeLimpo,
+        descricao: descricaoLimpa || null,
+        precoUnidade: Number(precoVendaNumero.toFixed(2)),
+        precoCusto: Number(precoCustoNumero.toFixed(2)),
+        quantidadeEstoque: estoqueNumero,
+        ativo: true,
+        categoriaId: categoriaId ? Number(categoriaId) : null,
+      });
+
+      aoCadastrarSucesso(produtoCriado);
+      aoFechar();
+    } catch (erro: unknown) {
+      setErrosCampos(mapearErrosCamposApi(erro));
+      setErroGeral(
+        extrairMensagemErroApi(
+          erro,
+          'Não foi possível cadastrar o produto. Verifique os dados informados.'
+        )
+      );
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  const rodapeModal = (
+    <div className="dash-modal-rodape-acoes dash-modal-rodape-borda">
+      <button
+        type="button"
+        className="dash-btn-secundario-pill"
+        onClick={aoFechar}
+        disabled={salvando}
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        form={idFormulario}
+        className="dash-btn-primario-pill"
+        disabled={salvando}
+      >
+        {salvando ? 'Salvando...' : 'Salvar'}
+      </button>
+    </div>
+  );
+
+  return (
+    <Modal
+      aberto={aberto}
+      aoFechar={aoFechar}
+      tamanho="xl"
+      titulo="Cadastrar Novo Produto"
+      icone="fa-solid fa-box"
+      varianteIcone="primario"
+      rodape={rodapeModal}
+    >
+      {erroGeral && (
+        <div className="sgcr-alerta-erro" role="alert">
+          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+          <span>{erroGeral}</span>
+        </div>
+      )}
+
+      <form
+        id={idFormulario}
+        className="dash-produto-grid"
+        onSubmit={lidarComEnvio}
+        noValidate
+      >
+        <div className="sgcr-formulario">
+          <div className="sgcr-campo">
+            <label htmlFor={`${idBase}-nome`} className="sgcr-label">
+              Nome do produto
+            </label>
+            <input
+              id={`${idBase}-nome`}
+              type="text"
+              className={`sgcr-input dash-input-pill${
+                errosCampos.nome ? ' sgcr-input--invalido' : ''
+              }`}
+              placeholder="Ex: Tênis Adidas Runfalcon 3"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              required
+              minLength={2}
+              maxLength={120}
+              disabled={salvando}
+            />
+            {errosCampos.nome && <span className="dash-erro-campo">{errosCampos.nome}</span>}
+          </div>
+
+          <div className="sgcr-campo">
+            <div className="dash-label-linha">
+              <label htmlFor={`${idBase}-descricao`} className="sgcr-label">
+                Descrição
+              </label>
+              <span className="dash-label-dica">Opcional</span>
+            </div>
+            <textarea
+              id={`${idBase}-descricao`}
+              rows={3}
+              className={`sgcr-input dash-textarea-suave${
+                errosCampos.descricao ? ' sgcr-input--invalido' : ''
+              }`}
+              placeholder="Detalhes do produto, tamanho, cor ou observações..."
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              maxLength={255}
+              disabled={salvando}
+            />
+            {errosCampos.descricao && (
+              <span className="dash-erro-campo">{errosCampos.descricao}</span>
+            )}
+          </div>
+
+          <div className="dash-grid-dupla">
+            <div className="sgcr-campo">
+              <label htmlFor={`${idBase}-estoque`} className="sgcr-label">
+                Estoque atual
+              </label>
+              <input
+                id={`${idBase}-estoque`}
+                type="number"
+                min={0}
+                step={1}
+                className={`sgcr-input dash-input-pill dash-texto-tabular${
+                  errosCampos.quantidadeEstoque ? ' sgcr-input--invalido' : ''
+                }`}
+                value={quantidadeEstoque}
+                onChange={(e) => setQuantidadeEstoque(e.target.value)}
+                required
+                disabled={salvando}
+              />
+              {errosCampos.quantidadeEstoque && (
+                <span className="dash-erro-campo">{errosCampos.quantidadeEstoque}</span>
+              )}
+            </div>
+
+            <div className="sgcr-campo">
+              <label htmlFor={`${idBase}-categoria`} className="sgcr-label">
+                Categoria
+              </label>
+              <select
+                id={`${idBase}-categoria`}
+                className="sgcr-input dash-input-pill"
+                value={categoriaId}
+                onChange={(e) => setCategoriaId(e.target.value)}
+                disabled={carregandoCategorias || salvando}
+              >
+                <option value="">Sem categoria</option>
+                {categorias.map((categoria) => (
+                  <option key={categoria.id} value={String(categoria.id)}>
+                    {categoria.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="sgcr-campo">
+            <label htmlFor={`${idBase}-preco-venda`} className="sgcr-label">
+              Preço de Venda
+            </label>
+            <div className="dash-input-prefixo-wrapper">
+              <span className="dash-input-afixo">R$</span>
+              <input
+                id={`${idBase}-preco-venda`}
+                type="number"
+                min="0.01"
+                step="0.01"
+                className={`sgcr-input dash-input-pill dash-input-com-prefixo dash-texto-tabular${
+                  errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
+                }`}
+                placeholder="0,00"
+                value={precoUnidade}
+                onChange={(e) => setPrecoUnidade(e.target.value)}
+                required
+                disabled={salvando}
+              />
+            </div>
+            {errosCampos.precoUnidade && (
+              <span className="dash-erro-campo">{errosCampos.precoUnidade}</span>
+            )}
+          </div>
+        </div>
+
+        <aside className="dash-calculadora-card" aria-label="Calculadora de Lucro">
+          <div className="dash-calculadora-header">
+            <div className="dash-calculadora-icone" aria-hidden="true">
+              <i className="fa-solid fa-calculator" />
+            </div>
+            <div>
+              <h3 className="dash-calculadora-titulo">Calculadora de Lucro</h3>
+              <p className="dash-calculadora-subtitulo">
+                Informe o custo e a margem desejada para calcular o preço ideal.
+              </p>
+            </div>
+          </div>
+
+          <div className="sgcr-formulario">
+            <div className="sgcr-campo">
+              <label htmlFor={`${idBase}-preco-custo`} className="sgcr-label">
+                Preço de Custo
+              </label>
+              <div className="dash-input-prefixo-wrapper">
+                <span className="dash-input-afixo">R$</span>
+                <input
+                  id={`${idBase}-preco-custo`}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  className={`sgcr-input dash-input-branco dash-input-com-prefixo dash-texto-tabular${
+                    errosCampos.precoCusto ? ' sgcr-input--invalido' : ''
+                  }`}
+                  placeholder="0,00"
+                  value={precoCusto}
+                  onChange={(e) => setPrecoCusto(e.target.value)}
+                  required
+                  disabled={salvando}
+                />
+              </div>
+              {errosCampos.precoCusto && (
+                <span className="dash-erro-campo">{errosCampos.precoCusto}</span>
+              )}
+            </div>
+
+            <div className="sgcr-campo">
+              <label htmlFor={`${idBase}-margem`} className="sgcr-label">
+                Margem de Lucro (%)
+              </label>
+              <div className="dash-input-prefixo-wrapper">
+                <input
+                  id={`${idBase}-margem`}
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  className="sgcr-input dash-input-branco dash-input-com-sufixo dash-texto-tabular"
+                  value={margemLucro}
+                  onChange={(e) => setMargemLucro(e.target.value)}
+                  disabled={salvando}
+                />
+                <span className="dash-input-afixo dash-input-afixo--direita">%</span>
+              </div>
+            </div>
+
+            <div className="sgcr-campo">
+              <span className="sgcr-label">Preço de Venda Ideal</span>
+              <div className="dash-preco-ideal dash-texto-tabular">
+                {formatarMoedaBRL(precoVendaIdeal)}
+              </div>
+              <button
+                type="button"
+                className="dash-btn-aplicar-preco"
+                onClick={() => setPrecoUnidade(precoVendaIdeal.toFixed(2))}
+                disabled={salvando || precoVendaIdeal <= 0}
+              >
+                <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
+                <span>Aplicar ao Preço de Venda</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </Modal>
+  );
+}
