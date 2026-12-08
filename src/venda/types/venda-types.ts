@@ -9,6 +9,8 @@ export const ROTULOS_FORMA_PAGAMENTO: Record<FormaPagamento, string> = {
   FIADO: 'Fiado',
 };
 
+export const FORMAS_PAGAMENTO = Object.keys(ROTULOS_FORMA_PAGAMENTO) as FormaPagamento[];
+
 export interface ItemVendaRequestDTO {
   produtoId: number;
   quantidade: number;

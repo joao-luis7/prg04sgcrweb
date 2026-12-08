@@ -2,10 +2,12 @@ import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { listarCategoriasAtivas } from '../../categoria/services/categoria-service.ts';
 import type { CategoriaResponseDTO } from '../../categoria/types/categoria-types.ts';
+import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
   formatarMoedaBRL,
+  limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
 import { cadastrarProduto } from '../../produto/services/produto-service.ts';
@@ -16,6 +18,26 @@ export interface CadastrarProdutoModalProps {
   aoFechar: () => void;
   aoCadastrarSucesso: (produto: ProdutoResponseDTO) => void;
 }
+
+interface CamposProduto {
+  nome: string;
+  descricao: string;
+  quantidadeEstoque: string;
+  categoriaId: string;
+  precoUnidade: string;
+  precoCusto: string;
+  margemLucro: string;
+}
+
+const CAMPOS_INICIAIS: CamposProduto = {
+  nome: '',
+  descricao: '',
+  quantidadeEstoque: '0',
+  categoriaId: '',
+  precoUnidade: '',
+  precoCusto: '',
+  margemLucro: '40',
+};
 
 /**
  * Modal de cadastro rápido de produto em 2 colunas com Calculadora de Lucro em tempo real.
@@ -29,32 +51,20 @@ export function CadastrarProdutoModal({
   const idFormulario = `${idBase}-form-produto`;
 
   const [categorias, setCategorias] = useState<CategoriaResponseDTO[]>([]);
-  const [carregandoCategorias, setCarregandoCategorias] = useState(false);
-
-  const [nome, setNome] = useState('');
-  const [descricao, setDescricao] = useState('');
-  const [quantidadeEstoque, setQuantidadeEstoque] = useState('0');
-  const [categoriaId, setCategoriaId] = useState('');
-  const [precoUnidade, setPrecoUnidade] = useState('');
-  const [precoCusto, setPrecoCusto] = useState('');
-  const [margemLucro, setMargemLucro] = useState('40');
+  const [carregandoCategorias, setCarregandoCategorias] = useState(true);
+  const [campos, setCampos] = useState<CamposProduto>(CAMPOS_INICIAIS);
 
   const [salvando, setSalvando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
+  function atualizarCampo(campo: keyof CamposProduto, valor: string): void {
+    setCampos((anterior) => ({ ...anterior, [campo]: valor }));
+    setErrosCampos((anterior) => limparErroCampo(anterior, campo));
+  }
+
   useEffect(() => {
     if (!aberto) {
-      setNome('');
-      setDescricao('');
-      setQuantidadeEstoque('0');
-      setCategoriaId('');
-      setPrecoUnidade('');
-      setPrecoCusto('');
-      setMargemLucro('40');
-      setSalvando(false);
-      setErroGeral(null);
-      setErrosCampos({});
       return;
     }
 
@@ -85,8 +95,8 @@ export function CadastrarProdutoModal({
     };
   }, [aberto]);
 
-  const custoNumerico = Number.parseFloat(precoCusto);
-  const margemNumerica = Number.parseFloat(margemLucro);
+  const custoNumerico = Number.parseFloat(campos.precoCusto);
+  const margemNumerica = Number.parseFloat(campos.margemLucro);
   const precoVendaIdeal =
     Number.isFinite(custoNumerico) &&
     custoNumerico >= 0 &&
@@ -105,8 +115,8 @@ export function CadastrarProdutoModal({
     setErrosCampos({});
 
     const errosValidacao: Record<string, string> = {};
-    const nomeLimpo = nome.trim();
-    const descricaoLimpa = descricao.trim();
+    const nomeLimpo = campos.nome.trim();
+    const descricaoLimpa = campos.descricao.trim();
 
     if (nomeLimpo.length < 2 || nomeLimpo.length > 120) {
       errosValidacao.nome = 'O nome do produto deve ter entre 2 e 120 caracteres.';
@@ -116,18 +126,18 @@ export function CadastrarProdutoModal({
       errosValidacao.descricao = 'A descrição deve ter no máximo 255 caracteres.';
     }
 
-    const estoqueNumero = Number(quantidadeEstoque);
+    const estoqueNumero = Number(campos.quantidadeEstoque);
     if (!Number.isInteger(estoqueNumero) || estoqueNumero < 0) {
       errosValidacao.quantidadeEstoque =
         'O estoque atual deve ser um número inteiro igual ou maior que zero.';
     }
 
-    const precoVendaNumero = Number.parseFloat(precoUnidade);
+    const precoVendaNumero = Number.parseFloat(campos.precoUnidade);
     if (!Number.isFinite(precoVendaNumero) || precoVendaNumero <= 0) {
       errosValidacao.precoUnidade = 'O preço de venda deve ser maior que zero.';
     }
 
-    const precoCustoNumero = Number.parseFloat(precoCusto);
+    const precoCustoNumero = Number.parseFloat(campos.precoCusto);
     if (!Number.isFinite(precoCustoNumero) || precoCustoNumero < 0) {
       errosValidacao.precoCusto = 'O preço de custo deve ser igual ou maior que zero.';
     }
@@ -147,7 +157,7 @@ export function CadastrarProdutoModal({
         precoCusto: Number(precoCustoNumero.toFixed(2)),
         quantidadeEstoque: estoqueNumero,
         ativo: true,
-        categoriaId: categoriaId ? Number(categoriaId) : null,
+        categoriaId: campos.categoriaId ? Number(campos.categoriaId) : null,
       });
 
       aoCadastrarSucesso(produtoCriado);
@@ -166,10 +176,10 @@ export function CadastrarProdutoModal({
   }
 
   const rodapeModal = (
-    <div className="dash-modal-rodape-acoes dash-modal-rodape-borda">
+    <>
       <button
         type="button"
-        className="dash-btn-secundario-pill"
+        className="sgcr-btn-neutral"
         onClick={aoFechar}
         disabled={salvando}
       >
@@ -178,30 +188,26 @@ export function CadastrarProdutoModal({
       <button
         type="submit"
         form={idFormulario}
-        className="dash-btn-primario-pill"
+        className="sgcr-btn-primary"
         disabled={salvando}
       >
         {salvando ? 'Salvando...' : 'Salvar'}
       </button>
-    </div>
+    </>
   );
 
   return (
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      bloqueado={salvando}
       tamanho="xl"
       titulo="Cadastrar Novo Produto"
       icone="fa-solid fa-box"
       varianteIcone="primario"
       rodape={rodapeModal}
     >
-      {erroGeral && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <span>{erroGeral}</span>
-        </div>
-      )}
+      <AlertaErro mensagem={erroGeral} />
 
       <form
         id={idFormulario}
@@ -221,8 +227,8 @@ export function CadastrarProdutoModal({
                 errosCampos.nome ? ' sgcr-input--invalido' : ''
               }`}
               placeholder="Ex: Tênis Adidas Runfalcon 3"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              value={campos.nome}
+              onChange={(e) => atualizarCampo('nome', e.target.value)}
               required
               minLength={2}
               maxLength={120}
@@ -232,11 +238,11 @@ export function CadastrarProdutoModal({
           </div>
 
           <div className="sgcr-campo">
-            <div className="dash-label-linha">
+            <div className="dash-linha-entre">
               <label htmlFor={`${idBase}-descricao`} className="sgcr-label">
                 Descrição
               </label>
-              <span className="dash-label-dica">Opcional</span>
+              <span className="dash-linha-subtitulo">Opcional</span>
             </div>
             <textarea
               id={`${idBase}-descricao`}
@@ -245,8 +251,8 @@ export function CadastrarProdutoModal({
                 errosCampos.descricao ? ' sgcr-input--invalido' : ''
               }`}
               placeholder="Detalhes do produto, tamanho, cor ou observações..."
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
+              value={campos.descricao}
+              onChange={(e) => atualizarCampo('descricao', e.target.value)}
               maxLength={255}
               disabled={salvando}
             />
@@ -268,8 +274,8 @@ export function CadastrarProdutoModal({
                 className={`sgcr-input dash-input-pill dash-texto-tabular${
                   errosCampos.quantidadeEstoque ? ' sgcr-input--invalido' : ''
                 }`}
-                value={quantidadeEstoque}
-                onChange={(e) => setQuantidadeEstoque(e.target.value)}
+                value={campos.quantidadeEstoque}
+                onChange={(e) => atualizarCampo('quantidadeEstoque', e.target.value)}
                 required
                 disabled={salvando}
               />
@@ -285,8 +291,8 @@ export function CadastrarProdutoModal({
               <select
                 id={`${idBase}-categoria`}
                 className="sgcr-input dash-input-pill"
-                value={categoriaId}
-                onChange={(e) => setCategoriaId(e.target.value)}
+                value={campos.categoriaId}
+                onChange={(e) => atualizarCampo('categoriaId', e.target.value)}
                 disabled={carregandoCategorias || salvando}
               >
                 <option value="">Sem categoria</option>
@@ -314,8 +320,8 @@ export function CadastrarProdutoModal({
                   errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
                 }`}
                 placeholder="0,00"
-                value={precoUnidade}
-                onChange={(e) => setPrecoUnidade(e.target.value)}
+                value={campos.precoUnidade}
+                onChange={(e) => atualizarCampo('precoUnidade', e.target.value)}
                 required
                 disabled={salvando}
               />
@@ -332,8 +338,8 @@ export function CadastrarProdutoModal({
               <i className="fa-solid fa-calculator" />
             </div>
             <div>
-              <h3 className="dash-calculadora-titulo">Calculadora de Lucro</h3>
-              <p className="dash-calculadora-subtitulo">
+              <h3 className="dash-linha-titulo">Calculadora de Lucro</h3>
+              <p className="dash-linha-subtitulo">
                 Informe o custo e a margem desejada para calcular o preço ideal.
               </p>
             </div>
@@ -355,8 +361,8 @@ export function CadastrarProdutoModal({
                     errosCampos.precoCusto ? ' sgcr-input--invalido' : ''
                   }`}
                   placeholder="0,00"
-                  value={precoCusto}
-                  onChange={(e) => setPrecoCusto(e.target.value)}
+                  value={campos.precoCusto}
+                  onChange={(e) => atualizarCampo('precoCusto', e.target.value)}
                   required
                   disabled={salvando}
                 />
@@ -377,8 +383,8 @@ export function CadastrarProdutoModal({
                   min="0"
                   step="0.1"
                   className="sgcr-input dash-input-branco dash-input-com-sufixo dash-texto-tabular"
-                  value={margemLucro}
-                  onChange={(e) => setMargemLucro(e.target.value)}
+                  value={campos.margemLucro}
+                  onChange={(e) => atualizarCampo('margemLucro', e.target.value)}
                   disabled={salvando}
                 />
                 <span className="dash-input-afixo dash-input-afixo--direita">%</span>
@@ -393,7 +399,7 @@ export function CadastrarProdutoModal({
               <button
                 type="button"
                 className="dash-btn-aplicar-preco"
-                onClick={() => setPrecoUnidade(precoVendaIdeal.toFixed(2))}
+                onClick={() => atualizarCampo('precoUnidade', precoVendaIdeal.toFixed(2))}
                 disabled={salvando || precoVendaIdeal <= 0}
               >
                 <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />

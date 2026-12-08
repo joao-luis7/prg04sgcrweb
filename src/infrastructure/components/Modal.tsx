@@ -22,6 +22,7 @@ export interface ModalProps {
   icone?: string;
   varianteIcone?: VarianteIconeModal;
   tamanho?: TamanhoModal;
+  bloqueado?: boolean;
   rodape?: ReactNode;
   children: ReactNode;
 }
@@ -37,6 +38,7 @@ export function Modal({
   icone,
   varianteIcone = 'primario',
   tamanho = 'md',
+  bloqueado = false,
   rodape = null,
   children,
 }: ModalProps) {
@@ -51,7 +53,7 @@ export function Modal({
     document.body.style.overflow = 'hidden';
 
     function lidarComTecla(evento: KeyboardEvent): void {
-      if (evento.key === 'Escape') {
+      if (evento.key === 'Escape' && !bloqueado) {
         aoFechar();
       }
     }
@@ -62,14 +64,14 @@ export function Modal({
       document.body.style.overflow = overflowAnterior;
       window.removeEventListener('keydown', lidarComTecla);
     };
-  }, [aberto, aoFechar]);
+  }, [aberto, aoFechar, bloqueado]);
 
   if (!aberto) {
     return null;
   }
 
   function lidarComCliqueFundo(evento: MouseEvent<HTMLDivElement>): void {
-    if (evento.target === evento.currentTarget) {
+    if (evento.target === evento.currentTarget && !bloqueado) {
       aoFechar();
     }
   }
@@ -109,6 +111,7 @@ export function Modal({
               type="button"
               className="sgcr-modal-fechar"
               onClick={aoFechar}
+              disabled={bloqueado}
               aria-label="Fechar janela"
             >
               <i className="fa-solid fa-xmark" aria-hidden="true" />

@@ -9,12 +9,11 @@ export interface DashboardResumoResponseDTO {
   produtosComEstoqueBaixo: ProdutoResponseDTO[];
 }
 
-export type TipoAtividadeRecente = 'VENDA' | 'PAGAMENTO';
+type TipoAtividadeRecente = 'VENDA' | 'PAGAMENTO';
 
 export interface AtividadeRecente {
   chave: string;
   tipo: TipoAtividadeRecente;
-  idRegistro: number;
   clienteNome: string;
   valorTotal: number;
   formaPagamento: FormaPagamento;

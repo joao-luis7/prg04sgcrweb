@@ -1,15 +1,17 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { cadastrarCliente } from '../../cliente/services/cliente-service.ts';
 import type {
   ClienteRequestDTO,
   ClienteResponseDTO,
 } from '../../cliente/types/cliente-types.ts';
+import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairDigitosTelefone,
   extrairMensagemErroApi,
   formatarTelefoneBR,
+  limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
 
@@ -21,6 +23,24 @@ export interface CadastroClienteModalProps {
 }
 
 type ModoEnvioCadastro = 'apenas_cadastrar' | 'cadastrar_e_vender';
+
+interface CamposCadastroCliente {
+  nome: string;
+  telefone: string;
+  rua: string;
+  numero: string;
+  bairro: string;
+  pontoReferencia: string;
+}
+
+const CAMPOS_INICIAIS: CamposCadastroCliente = {
+  nome: '',
+  telefone: '',
+  rua: '',
+  numero: '',
+  bairro: '',
+  pontoReferencia: '',
+};
 
 function formatarMascaraTelefone(valor: string): string {
   const digitos = extrairDigitosTelefone(valor);
@@ -43,40 +63,32 @@ export function CadastroClienteModal({
   aoCadastrarEVender,
 }: CadastroClienteModalProps) {
   const idBase = useId();
-  const [nome, setNome] = useState('');
-  const [telefone, setTelefone] = useState('');
+  const [campos, setCampos] = useState<CamposCadastroCliente>(CAMPOS_INICIAIS);
   const [enderecoAberto, setEnderecoAberto] = useState(false);
-  const [rua, setRua] = useState('');
-  const [numero, setNumero] = useState('');
-  const [bairro, setBairro] = useState('');
-  const [pontoReferencia, setPontoReferencia] = useState('');
-
-  const [salvando, setSalvando] = useState(false);
   const [modoEnvio, setModoEnvio] = useState<ModoEnvioCadastro | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
   const [clienteCadastrado, setClienteCadastrado] = useState<ClienteResponseDTO | null>(null);
 
+  const salvando = modoEnvio !== null;
+
+  function atualizarCampo(
+    campo: keyof CamposCadastroCliente,
+    valor: string,
+    chaveErro: string = campo
+  ): void {
+    setCampos((anterior) => ({ ...anterior, [campo]: valor }));
+    setErrosCampos((anterior) => limparErroCampo(anterior, chaveErro));
+  }
+
   function resetarFormulario(): void {
-    setNome('');
-    setTelefone('');
+    setCampos(CAMPOS_INICIAIS);
     setEnderecoAberto(false);
-    setRua('');
-    setNumero('');
-    setBairro('');
-    setPontoReferencia('');
-    setSalvando(false);
     setModoEnvio(null);
     setErroGeral(null);
     setErrosCampos({});
     setClienteCadastrado(null);
   }
-
-  useEffect(() => {
-    if (!aberto) {
-      resetarFormulario();
-    }
-  }, [aberto]);
 
   async function executarCadastro(modo: ModoEnvioCadastro): Promise<void> {
     if (salvando) {
@@ -87,40 +99,40 @@ export function CadastroClienteModal({
     setErrosCampos({});
 
     const errosValidacao: Record<string, string> = {};
-    const nomeLimpo = nome.trim();
+    const nomeLimpo = campos.nome.trim();
     if (nomeLimpo.length < 2 || nomeLimpo.length > 120) {
       errosValidacao.nome = 'O nome do cliente deve ter entre 2 e 120 caracteres.';
     }
 
-    const digitosTelefone = extrairDigitosTelefone(telefone);
+    const digitosTelefone = extrairDigitosTelefone(campos.telefone);
     if (digitosTelefone.length !== 11) {
       errosValidacao.telefone =
         'O telefone deve conter 11 dígitos numéricos (DDD + número).';
     }
 
+    const ruaLimpa = campos.rua.trim();
+    const numeroLimpo = campos.numero.trim();
+    const bairroLimpo = campos.bairro.trim();
+    const referenciaLimpa = campos.pontoReferencia.trim();
     const possuiAlgumDadoEndereco = Boolean(
-      rua.trim() || numero.trim() || bairro.trim() || pontoReferencia.trim()
+      ruaLimpa || numeroLimpo || bairroLimpo || referenciaLimpa
     );
 
     if (possuiAlgumDadoEndereco) {
-      if (rua.trim().length < 2 || rua.trim().length > 150) {
+      if (ruaLimpa.length < 2 || ruaLimpa.length > 150) {
         errosValidacao['endereco.rua'] = 'A rua deve ter entre 2 e 150 caracteres.';
       }
-      if (numero.trim().length < 1 || numero.trim().length > 20) {
+      if (numeroLimpo.length < 1 || numeroLimpo.length > 20) {
         errosValidacao['endereco.numero'] = 'O número é obrigatório (máximo 20 caracteres).';
       }
-      if (bairro.trim().length < 2 || bairro.trim().length > 100) {
+      if (bairroLimpo.length < 2 || bairroLimpo.length > 100) {
         errosValidacao['endereco.bairro'] = 'O bairro deve ter entre 2 e 100 caracteres.';
       }
     }
 
     if (Object.keys(errosValidacao).length > 0) {
       setErrosCampos(errosValidacao);
-      if (
-        errosValidacao['endereco.rua'] ||
-        errosValidacao['endereco.numero'] ||
-        errosValidacao['endereco.bairro']
-      ) {
+      if (Object.keys(errosValidacao).some((chave) => chave.startsWith('endereco.'))) {
         setEnderecoAberto(true);
       }
       return;
@@ -132,15 +144,14 @@ export function CadastroClienteModal({
       ativo: true,
       endereco: possuiAlgumDadoEndereco
         ? {
-            rua: rua.trim(),
-            numero: numero.trim(),
-            bairro: bairro.trim(),
-            pontoReferencia: pontoReferencia.trim() || null,
+            rua: ruaLimpa,
+            numero: numeroLimpo,
+            bairro: bairroLimpo,
+            pontoReferencia: referenciaLimpa || null,
           }
         : null,
     };
 
-    setSalvando(true);
     setModoEnvio(modo);
 
     try {
@@ -167,7 +178,6 @@ export function CadastroClienteModal({
         )
       );
     } finally {
-      setSalvando(false);
       setModoEnvio(null);
     }
   }
@@ -190,26 +200,26 @@ export function CadastroClienteModal({
             <i className="fa-solid fa-circle-check" />
           </div>
 
-          <p className="dash-sucesso-descricao">
+          <p className="sgcr-subtitle">
             O cliente já está disponível para novas vendas no crediário.
           </p>
 
           <div className="dash-resumo-cliente">
-            <div className="dash-resumo-cliente-topo">
+            <div className="dash-linha-entre">
               <strong className="dash-resumo-cliente-nome">{clienteCadastrado.nome}</strong>
               <span className="dash-badge-sucesso">Em dia</span>
             </div>
 
-            <div className="dash-resumo-cliente-detalhes">
-              <span className="dash-texto-mono">
+            <div className="dash-linha-entre">
+              <span className="sgcr-mono-sm dash-linha-subtitulo">
                 <i className="fa-solid fa-phone" aria-hidden="true" />{' '}
                 {formatarTelefoneBR(clienteCadastrado.telefone)}
               </span>
-              <span className="dash-resumo-cliente-id">ID #{clienteCadastrado.id}</span>
+              <span className="dash-linha-subtitulo">ID #{clienteCadastrado.id}</span>
             </div>
 
             {clienteCadastrado.endereco && (
-              <p className="dash-resumo-cliente-endereco">
+              <p className="dash-linha-subtitulo">
                 <i className="fa-solid fa-location-dot" aria-hidden="true" />{' '}
                 {clienteCadastrado.endereco.rua}, {clienteCadastrado.endereco.numero} —{' '}
                 {clienteCadastrado.endereco.bairro}
@@ -220,7 +230,7 @@ export function CadastroClienteModal({
           <div className="dash-acoes-empilhadas">
             <button
               type="button"
-              className="dash-btn-primario-pill"
+              className="sgcr-btn-primary"
               onClick={resetarFormulario}
             >
               <i className="fa-solid fa-user-plus" aria-hidden="true" />
@@ -229,7 +239,7 @@ export function CadastroClienteModal({
 
             <button
               type="button"
-              className="dash-btn-secundario-pill"
+              className="sgcr-btn-neutral"
               onClick={aoFechar}
             >
               Voltar ao Menu principal
@@ -241,13 +251,14 @@ export function CadastroClienteModal({
   }
 
   return (
-    <Modal aberto={aberto} aoFechar={aoFechar} tamanho="md" titulo="Cadastro de cliente">
-      {erroGeral && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <span>{erroGeral}</span>
-        </div>
-      )}
+    <Modal
+      aberto={aberto}
+      aoFechar={aoFechar}
+      bloqueado={salvando}
+      tamanho="md"
+      titulo="Cadastro de cliente"
+    >
+      <AlertaErro mensagem={erroGeral} />
 
       <form className="sgcr-formulario" onSubmit={lidarComEnvio} noValidate>
         <div className="sgcr-campo">
@@ -261,8 +272,8 @@ export function CadastroClienteModal({
               errosCampos.nome ? ' sgcr-input--invalido' : ''
             }`}
             placeholder="Nome completo do cliente"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            value={campos.nome}
+            onChange={(e) => atualizarCampo('nome', e.target.value)}
             required
             minLength={2}
             maxLength={120}
@@ -283,8 +294,10 @@ export function CadastroClienteModal({
               errosCampos.telefone ? ' sgcr-input--invalido' : ''
             }`}
             placeholder="(00) 90000-0000"
-            value={telefone}
-            onChange={(e) => setTelefone(formatarMascaraTelefone(e.target.value))}
+            value={campos.telefone}
+            onChange={(e) =>
+              atualizarCampo('telefone', formatarMascaraTelefone(e.target.value))
+            }
             maxLength={15}
             required
             disabled={salvando}
@@ -322,8 +335,8 @@ export function CadastroClienteModal({
                     errosCampos['endereco.rua'] ? ' sgcr-input--invalido' : ''
                   }`}
                   placeholder="Nome da rua"
-                  value={rua}
-                  onChange={(e) => setRua(e.target.value)}
+                  value={campos.rua}
+                  onChange={(e) => atualizarCampo('rua', e.target.value, 'endereco.rua')}
                   maxLength={150}
                   disabled={salvando}
                 />
@@ -344,8 +357,10 @@ export function CadastroClienteModal({
                       errosCampos['endereco.numero'] ? ' sgcr-input--invalido' : ''
                     }`}
                     placeholder="Ex: 245"
-                    value={numero}
-                    onChange={(e) => setNumero(e.target.value)}
+                    value={campos.numero}
+                    onChange={(e) =>
+                      atualizarCampo('numero', e.target.value, 'endereco.numero')
+                    }
                     maxLength={20}
                     disabled={salvando}
                   />
@@ -365,8 +380,10 @@ export function CadastroClienteModal({
                       errosCampos['endereco.bairro'] ? ' sgcr-input--invalido' : ''
                     }`}
                     placeholder="Ex: Centro"
-                    value={bairro}
-                    onChange={(e) => setBairro(e.target.value)}
+                    value={campos.bairro}
+                    onChange={(e) =>
+                      atualizarCampo('bairro', e.target.value, 'endereco.bairro')
+                    }
                     maxLength={100}
                     disabled={salvando}
                   />
@@ -385,8 +402,8 @@ export function CadastroClienteModal({
                   type="text"
                   className="sgcr-input dash-input-pill"
                   placeholder="Próximo à praça, portão verde..."
-                  value={pontoReferencia}
-                  onChange={(e) => setPontoReferencia(e.target.value)}
+                  value={campos.pontoReferencia}
+                  onChange={(e) => atualizarCampo('pontoReferencia', e.target.value)}
                   maxLength={150}
                   disabled={salvando}
                 />
@@ -398,13 +415,13 @@ export function CadastroClienteModal({
         <div className="dash-acoes-empilhadas">
           <button
             type="button"
-            className="dash-btn-primario-pill"
+            className="sgcr-btn-primary"
             onClick={() => void executarCadastro('cadastrar_e_vender')}
             disabled={salvando}
           >
             <i className="fa-solid fa-user-plus" aria-hidden="true" />
             <span>
-              {salvando && modoEnvio === 'cadastrar_e_vender'
+              {modoEnvio === 'cadastrar_e_vender'
                 ? 'Cadastrando...'
                 : 'Cadastrar cliente e registrar nova venda'}
             </span>
@@ -412,10 +429,10 @@ export function CadastroClienteModal({
 
           <button
             type="submit"
-            className="dash-btn-secundario-pill"
+            className="sgcr-btn-neutral"
             disabled={salvando}
           >
-            {salvando && modoEnvio === 'apenas_cadastrar'
+            {modoEnvio === 'apenas_cadastrar'
               ? 'Cadastrando...'
               : 'Apenas cadastrar cliente'}
           </button>

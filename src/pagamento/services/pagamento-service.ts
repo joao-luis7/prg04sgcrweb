@@ -1,5 +1,4 @@
-import { apiGet, apiPost } from '../../infrastructure/api/api-client.ts';
-import type { PaginaResponseDTO } from '../../infrastructure/types/paginacao-types.ts';
+import { apiGet, apiPost, listarRecentesPaginado } from '../../infrastructure/api/api-client.ts';
 import type {
   PagamentoFaturamentoResponseDTO,
   PagamentoRequestDTO,
@@ -32,11 +31,7 @@ export async function obterFaturamentoUltimos30Dias(): Promise<PagamentoFaturame
  * Lista os pagamentos mais recentes ordenados por dataHora decrescente.
  */
 export async function listarPagamentosRecentes(limite = 5): Promise<PagamentoResponseDTO[]> {
-  const pagina = await apiGet<PaginaResponseDTO<PagamentoResponseDTO>>('/pagamentos/findall', {
-    params: { page: 0, size: limite, sort: 'dataHora,desc' },
-  });
-
-  return Array.isArray(pagina?.content) ? pagina.content : [];
+  return listarRecentesPaginado<PagamentoResponseDTO>('/pagamentos/findall', limite);
 }
 
 /**

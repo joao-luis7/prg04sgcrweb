@@ -123,3 +123,19 @@ export function extrairMensagemErroApi(erro: unknown, mensagemPadrao: string): s
 
   return mensagemPadrao;
 }
+
+/**
+ * Remove a mensagem de erro de um campo específico sem recriar o objeto quando ausente.
+ */
+export function limparErroCampo(
+  erros: Record<string, string>,
+  campo: string
+): Record<string, string> {
+  if (!(campo in erros)) {
+    return erros;
+  }
+
+  const proximo = { ...erros };
+  delete proximo[campo];
+  return proximo;
+}

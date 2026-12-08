@@ -1,5 +1,4 @@
-import { apiGet, apiPost } from '../../infrastructure/api/api-client.ts';
-import type { PaginaResponseDTO } from '../../infrastructure/types/paginacao-types.ts';
+import { apiPost, listarRecentesPaginado } from '../../infrastructure/api/api-client.ts';
 import type { VendaRequestDTO, VendaResponseDTO } from '../types/venda-types.ts';
 
 /**
@@ -22,9 +21,5 @@ export async function registrarVenda(dados: VendaRequestDTO): Promise<VendaRespo
  * Lista as vendas mais recentes ordenadas por dataHora decrescente.
  */
 export async function listarVendasRecentes(limite = 5): Promise<VendaResponseDTO[]> {
-  const pagina = await apiGet<PaginaResponseDTO<VendaResponseDTO>>('/vendas/findall', {
-    params: { page: 0, size: limite, sort: 'dataHora,desc' },
-  });
-
-  return Array.isArray(pagina?.content) ? pagina.content : [];
+  return listarRecentesPaginado<VendaResponseDTO>('/vendas/findall', limite);
 }

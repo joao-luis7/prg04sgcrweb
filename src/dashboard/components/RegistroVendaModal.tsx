@@ -1,21 +1,24 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   ehClienteNaoIdentificado,
   listarClientesAtivos,
 } from '../../cliente/services/cliente-service.ts';
 import type { ClienteResponseDTO } from '../../cliente/types/cliente-types.ts';
+import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
   formatarDataBR,
   formatarMoedaBRL,
+  limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
 import { listarProdutosAtivosComCategoria } from '../../produto/services/produto-service.ts';
 import type { ProdutoResponseDTO } from '../../produto/types/produto-types.ts';
 import { registrarVenda } from '../../venda/services/venda-service.ts';
 import {
+  FORMAS_PAGAMENTO,
   ROTULOS_FORMA_PAGAMENTO,
   type FormaPagamento,
   type VendaResponseDTO,
@@ -36,7 +39,6 @@ interface ItemCarrinhoVisual {
   estoqueDisponivel: number;
 }
 
-const FORMAS_PAGAMENTO: FormaPagamento[] = ['DINHEIRO', 'CARTAO', 'PIX', 'FIADO'];
 const TRINTA_DIAS_EM_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
@@ -51,15 +53,21 @@ export function RegistroVendaModal({
 }: RegistroVendaModalProps) {
   const idBase = useId();
   const idFormulario = `${idBase}-form-venda`;
+  const montadoRef = useRef(true);
+  const possuiClienteInicial =
+    typeof clienteIdInicial === 'number' && Number.isFinite(clienteIdInicial);
 
   const [clientes, setClientes] = useState<ClienteResponseDTO[]>([]);
   const [produtos, setProdutos] = useState<ProdutoResponseDTO[]>([]);
-  const [carregandoOpcoes, setCarregandoOpcoes] = useState(false);
+  const [carregandoOpcoes, setCarregandoOpcoes] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
-  const [tentativaCarga, setTentativaCarga] = useState(0);
 
-  const [clienteSelecionadoId, setClienteSelecionadoId] = useState('');
-  const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>('DINHEIRO');
+  const [clienteSelecionadoId, setClienteSelecionadoId] = useState(() =>
+    possuiClienteInicial ? String(clienteIdInicial) : ''
+  );
+  const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>(() =>
+    possuiClienteInicial ? 'FIADO' : 'DINHEIRO'
+  );
   const [produtoSelecionadoId, setProdutoSelecionadoId] = useState('');
   const [quantidadeSelecionada, setQuantidadeSelecionada] = useState('1');
   const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinhoVisual[]>([]);
@@ -68,72 +76,59 @@ export function RegistroVendaModal({
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!aberto) {
-      setItensCarrinho([]);
-      setErroGeral(null);
-      setErroCarga(null);
-      setErrosCampos({});
-      setProdutoSelecionadoId('');
-      setQuantidadeSelecionada('1');
-      setFormaPagamento('DINHEIRO');
-      setClienteSelecionadoId('');
-      setSalvando(false);
-      return;
-    }
+  const { dataHojeTexto, dataVencimentoFiadoTexto } = useMemo(() => {
+    const agora = Date.now();
+    return {
+      dataHojeTexto: formatarDataBR(new Date(agora)),
+      dataVencimentoFiadoTexto: formatarDataBR(new Date(agora + TRINTA_DIAS_EM_MS)),
+    };
+  }, []);
 
-    let cancelado = false;
+  const carregarOpcoes = useCallback(async (): Promise<void> => {
+    setCarregandoOpcoes(true);
+    setErroCarga(null);
 
-    if (typeof clienteIdInicial === 'number' && Number.isFinite(clienteIdInicial)) {
-      setClienteSelecionadoId(String(clienteIdInicial));
-      setFormaPagamento('FIADO');
-    } else {
-      setClienteSelecionadoId('');
-      setFormaPagamento('DINHEIRO');
-    }
+    try {
+      const [listaClientes, listaProdutos] = await Promise.all([
+        listarClientesAtivos(),
+        listarProdutosAtivosComCategoria(),
+      ]);
 
-    async function carregarOpcoes(): Promise<void> {
-      setCarregandoOpcoes(true);
-      setErroCarga(null);
+      if (!montadoRef.current) {
+        return;
+      }
 
-      try {
-        const [listaClientes, listaProdutos] = await Promise.all([
-          listarClientesAtivos(),
-          listarProdutosAtivosComCategoria(),
-        ]);
-
-        if (cancelado) {
-          return;
-        }
-
-        const clientesIdentificados = listaClientes.filter(
-          (cliente) => !ehClienteNaoIdentificado(cliente)
-        );
-        setClientes(clientesIdentificados);
-        setProdutos(listaProdutos);
-      } catch (erro: unknown) {
-        if (cancelado) {
-          return;
-        }
-        setErroCarga(
-          extrairMensagemErroApi(
-            erro,
-            'Não foi possível carregar clientes e produtos ativos.'
-          )
-        );
-      } finally {
-        if (!cancelado) {
-          setCarregandoOpcoes(false);
-        }
+      setClientes(
+        listaClientes.filter((cliente) => !ehClienteNaoIdentificado(cliente))
+      );
+      setProdutos(listaProdutos);
+    } catch (erro: unknown) {
+      if (!montadoRef.current) {
+        return;
+      }
+      setErroCarga(
+        extrairMensagemErroApi(
+          erro,
+          'Não foi possível carregar clientes e produtos ativos.'
+        )
+      );
+    } finally {
+      if (montadoRef.current) {
+        setCarregandoOpcoes(false);
       }
     }
+  }, []);
 
-    void carregarOpcoes();
+  useEffect(() => {
+    montadoRef.current = true;
+    if (aberto) {
+      void carregarOpcoes();
+    }
 
     return () => {
-      cancelado = true;
+      montadoRef.current = false;
     };
-  }, [aberto, clienteIdInicial, tentativaCarga]);
+  }, [aberto, carregarOpcoes]);
 
   function adicionarItemAoCarrinho(): void {
     setErroGeral(null);
@@ -177,11 +172,7 @@ export function RegistroVendaModal({
       return;
     }
 
-    setErrosCampos((anterior) => {
-      const proximo = { ...anterior };
-      delete proximo.produto;
-      return proximo;
-    });
+    setErrosCampos((anterior) => limparErroCampo(anterior, 'produto'));
 
     if (itemExistente) {
       setItensCarrinho((anterior) =>
@@ -280,17 +271,14 @@ export function RegistroVendaModal({
     (soma, item) => soma + item.precoUnidade * item.quantidade,
     0
   );
-  const dataHojeTexto = formatarDataBR(new Date());
   const dataVencimentoTexto =
-    formaPagamento === 'FIADO'
-      ? formatarDataBR(new Date(Date.now() + TRINTA_DIAS_EM_MS))
-      : 'À vista';
+    formaPagamento === 'FIADO' ? dataVencimentoFiadoTexto : 'À vista';
 
   const rodapeModal = (
-    <div className="dash-modal-rodape-acoes">
+    <>
       <button
         type="button"
-        className="dash-btn-cancelar-suave"
+        className="sgcr-btn-neutral"
         onClick={aoFechar}
         disabled={salvando}
       >
@@ -299,44 +287,28 @@ export function RegistroVendaModal({
       <button
         type="submit"
         form={idFormulario}
-        className="dash-btn-primario-pill dash-btn-confirmar-venda"
+        className="sgcr-btn-primary dash-btn-confirmar-venda"
         disabled={carregandoOpcoes || salvando || itensCarrinho.length === 0}
       >
         {salvando ? 'CONFIRMANDO...' : 'CONFIRMAR'}
       </button>
-    </div>
+    </>
   );
 
   return (
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      bloqueado={salvando}
       tamanho="lg"
       titulo="Registro de Venda"
       rodape={rodapeModal}
     >
-      {erroCarga && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <div className="dash-alerta-conteudo">
-            <span>{erroCarga}</span>
-            <button
-              type="button"
-              className="dash-btn-link-alerta"
-              onClick={() => setTentativaCarga((n) => n + 1)}
-            >
-              Tentar novamente
-            </button>
-          </div>
-        </div>
-      )}
-
-      {erroGeral && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <span>{erroGeral}</span>
-        </div>
-      )}
+      <AlertaErro
+        mensagem={erroCarga}
+        aoTentarNovamente={() => void carregarOpcoes()}
+      />
+      <AlertaErro mensagem={erroGeral} />
 
       <form
         id={idFormulario}
@@ -345,11 +317,11 @@ export function RegistroVendaModal({
         noValidate
       >
         <div className="sgcr-campo">
-          <div className="dash-label-linha">
+          <div className="dash-linha-entre">
             <label htmlFor={`${idBase}-cliente`} className="sgcr-label">
               Cliente Vinculado
             </label>
-            <span className="dash-label-dica">
+            <span className="dash-linha-subtitulo">
               {formaPagamento === 'FIADO'
                 ? 'Obrigatório no Fiado'
                 : 'Apenas clientes cadastrados'}
@@ -364,11 +336,7 @@ export function RegistroVendaModal({
             value={clienteSelecionadoId}
             onChange={(e) => {
               setClienteSelecionadoId(e.target.value);
-              setErrosCampos((anterior) => {
-                const proximo = { ...anterior };
-                delete proximo.clienteId;
-                return proximo;
-              });
+              setErrosCampos((anterior) => limparErroCampo(anterior, 'clienteId'));
             }}
             disabled={carregandoOpcoes || salvando}
           >
@@ -401,11 +369,7 @@ export function RegistroVendaModal({
                   aria-pressed={selecionada}
                   onClick={() => {
                     setFormaPagamento(forma);
-                    setErrosCampos((anterior) => {
-                      const proximo = { ...anterior };
-                      delete proximo.clienteId;
-                      return proximo;
-                    });
+                    setErrosCampos((anterior) => limparErroCampo(anterior, 'clienteId'));
                   }}
                   disabled={salvando}
                 >
@@ -451,11 +415,14 @@ export function RegistroVendaModal({
           <div className="dash-adicionar-produto-row">
             <select
               id={`${idBase}-produto`}
-              className={`sgcr-input dash-input-pill dash-select-produto${
+              className={`sgcr-input dash-input-pill dash-flex-min0${
                 errosCampos.produto ? ' sgcr-input--invalido' : ''
               }`}
               value={produtoSelecionadoId}
-              onChange={(e) => setProdutoSelecionadoId(e.target.value)}
+              onChange={(e) => {
+                setProdutoSelecionadoId(e.target.value);
+                setErrosCampos((anterior) => limparErroCampo(anterior, 'produto'));
+              }}
               disabled={carregandoOpcoes || salvando}
             >
               <option value="">
@@ -479,7 +446,7 @@ export function RegistroVendaModal({
             <input
               type="number"
               aria-label="Quantidade do produto"
-              className="sgcr-input dash-input-pill dash-input-qtd"
+              className="sgcr-input dash-input-pill dash-flex-min0"
               min={1}
               step={1}
               value={quantidadeSelecionada}
@@ -489,7 +456,7 @@ export function RegistroVendaModal({
 
             <button
               type="button"
-              className="dash-btn-adicionar-item"
+              className="sgcr-btn-secondary"
               onClick={adicionarItemAoCarrinho}
               disabled={carregandoOpcoes || salvando}
             >
@@ -504,10 +471,10 @@ export function RegistroVendaModal({
           {itensCarrinho.length > 0 && (
             <ul className="dash-carrinho-lista" aria-label="Itens selecionados">
               {itensCarrinho.map((item) => (
-                <li key={item.produtoId} className="dash-carrinho-item">
-                  <div className="dash-carrinho-item-info">
-                    <strong className="dash-carrinho-item-nome">{item.nome}</strong>
-                    <span className="dash-carrinho-item-unit">
+                <li key={item.produtoId} className="dash-item-faixa dash-item-faixa--suave">
+                  <div className="dash-flex-coluna-min0">
+                    <strong className="dash-linha-titulo">{item.nome}</strong>
+                    <span className="dash-linha-subtitulo">
                       {formatarMoedaBRL(item.precoUnidade)} un.
                     </span>
                   </div>
@@ -522,7 +489,9 @@ export function RegistroVendaModal({
                     >
                       -
                     </button>
-                    <span className="dash-carrinho-qtd-valor">{item.quantidade}</span>
+                    <span className="dash-carrinho-qtd-valor dash-texto-tabular">
+                      {item.quantidade}
+                    </span>
                     <button
                       type="button"
                       className="dash-btn-qtd"
@@ -533,7 +502,7 @@ export function RegistroVendaModal({
                       +
                     </button>
 
-                    <strong className="dash-carrinho-subtotal">
+                    <strong className="dash-carrinho-subtotal dash-texto-tabular">
                       {formatarMoedaBRL(item.precoUnidade * item.quantidade)}
                     </strong>
 
@@ -564,7 +533,7 @@ export function RegistroVendaModal({
             value={formatarMoedaBRL(totalEstimado)}
             readOnly
           />
-          <span className="dash-label-dica">Valor final recalculado pelo servidor</span>
+          <span className="dash-linha-subtitulo">Valor final recalculado pelo servidor</span>
         </div>
       </form>
     </Modal>

@@ -2,6 +2,7 @@ import {
   ehClienteNaoIdentificado,
   filtrarClientesDevedores,
   listarClientesAtivos,
+  NOME_CLIENTE_NAO_IDENTIFICADO,
 } from '../../cliente/services/cliente-service.ts';
 import { apiGet } from '../../infrastructure/api/api-client.ts';
 import {
@@ -18,7 +19,7 @@ import type {
 /**
  * Busca os indicadores resumidos e alertas de estoque crítico do painel.
  */
-export async function buscarResumoDashboard(): Promise<DashboardResumoResponseDTO> {
+async function buscarResumoDashboard(): Promise<DashboardResumoResponseDTO> {
   return apiGet<DashboardResumoResponseDTO>('/dashboard/resumo');
 }
 
@@ -63,8 +64,7 @@ export async function carregarPainelDashboard(): Promise<DadosPainelDashboard> {
       movimentacoes.push({
         chave: `venda-${venda.id}`,
         tipo: 'VENDA',
-        idRegistro: venda.id,
-        clienteNome: venda.clienteNome?.trim() || 'Não Identificado',
+        clienteNome: venda.clienteNome?.trim() || NOME_CLIENTE_NAO_IDENTIFICADO,
         valorTotal: venda.valorTotal,
         formaPagamento: venda.formaPagamento,
         dataHora: venda.dataHora,
@@ -78,7 +78,6 @@ export async function carregarPainelDashboard(): Promise<DadosPainelDashboard> {
       movimentacoes.push({
         chave: `pagamento-${pagamento.id}`,
         tipo: 'PAGAMENTO',
-        idRegistro: pagamento.id,
         clienteNome: pagamento.clienteNome?.trim() || 'Cliente',
         valorTotal: pagamento.valorTotal,
         formaPagamento: pagamento.formaPagamento,

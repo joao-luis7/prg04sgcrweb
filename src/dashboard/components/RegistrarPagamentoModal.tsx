@@ -1,16 +1,18 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   filtrarClientesDevedores,
   listarClientesAtivos,
 } from '../../cliente/services/cliente-service.ts';
 import type { ClienteResponseDTO } from '../../cliente/types/cliente-types.ts';
+import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
   formatarDataBR,
   formatarDataHoraBR,
   formatarMoedaBRL,
+  limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
 import {
@@ -42,12 +44,12 @@ export function RegistrarPagamentoModal({
 }: RegistrarPagamentoModalProps) {
   const idBase = useId();
   const idFormulario = `${idBase}-form-pagamento`;
+  const montadoRef = useRef(true);
   const idRequisicaoHistoricoRef = useRef(0);
 
   const [devedores, setDevedores] = useState<ClienteResponseDTO[]>([]);
-  const [carregandoDevedores, setCarregandoDevedores] = useState(false);
+  const [carregandoDevedores, setCarregandoDevedores] = useState(true);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
-  const [tentativaCarga, setTentativaCarga] = useState(0);
 
   const [clienteSelecionadoId, setClienteSelecionadoId] = useState<number | null>(null);
   const [listaDevedoresAberta, setListaDevedoresAberta] = useState(false);
@@ -61,62 +63,49 @@ export function RegistrarPagamentoModal({
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!aberto) {
-      idRequisicaoHistoricoRef.current += 1;
-      setDevedores([]);
-      setCarregandoDevedores(false);
-      setErroCarga(null);
-      setClienteSelecionadoId(null);
-      setListaDevedoresAberta(false);
-      setPagamentosCliente([]);
-      setCarregandoHistorico(false);
-      setValorTexto('');
-      setFormaPagamento('PIX');
-      setSalvando(false);
-      setErroGeral(null);
-      setErrosCampos({});
-      return;
-    }
+  const dataHojeTexto = useMemo(() => formatarDataBR(new Date()), []);
 
-    let cancelado = false;
+  const carregarDevedores = useCallback(async (): Promise<void> => {
+    setCarregandoDevedores(true);
+    setErroCarga(null);
 
-    async function carregarDevedores(): Promise<void> {
-      setCarregandoDevedores(true);
-      setErroCarga(null);
+    try {
+      const clientes = await listarClientesAtivos();
+      if (!montadoRef.current) {
+        return;
+      }
 
-      try {
-        const clientes = await listarClientesAtivos();
-        if (cancelado) {
-          return;
-        }
-
-        const listaDevedores = filtrarClientesDevedores(clientes);
-        setDevedores(listaDevedores);
-        setListaDevedoresAberta(listaDevedores.length > 0);
-      } catch (erro: unknown) {
-        if (cancelado) {
-          return;
-        }
-        setErroCarga(
-          extrairMensagemErroApi(
-            erro,
-            'Não foi possível carregar os clientes com saldo devedor.'
-          )
-        );
-      } finally {
-        if (!cancelado) {
-          setCarregandoDevedores(false);
-        }
+      const listaDevedores = filtrarClientesDevedores(clientes);
+      setDevedores(listaDevedores);
+      setListaDevedoresAberta(listaDevedores.length > 0);
+    } catch (erro: unknown) {
+      if (!montadoRef.current) {
+        return;
+      }
+      setErroCarga(
+        extrairMensagemErroApi(
+          erro,
+          'Não foi possível carregar os clientes com saldo devedor.'
+        )
+      );
+    } finally {
+      if (montadoRef.current) {
+        setCarregandoDevedores(false);
       }
     }
+  }, []);
 
-    void carregarDevedores();
+  useEffect(() => {
+    montadoRef.current = true;
+    if (aberto) {
+      void carregarDevedores();
+    }
 
     return () => {
-      cancelado = true;
+      montadoRef.current = false;
+      idRequisicaoHistoricoRef.current += 1;
     };
-  }, [aberto, tentativaCarga]);
+  }, [aberto, carregarDevedores]);
 
   async function carregarHistoricoCliente(idCliente: number): Promise<void> {
     const idRequisicao = ++idRequisicaoHistoricoRef.current;
@@ -214,10 +203,10 @@ export function RegistrarPagamentoModal({
   }
 
   const rodapeModal = (
-    <div className="dash-modal-rodape-acoes">
+    <>
       <button
         type="button"
-        className="dash-btn-escuro-pill"
+        className="sgcr-btn-secondary"
         onClick={aoFechar}
         disabled={salvando}
       >
@@ -226,45 +215,29 @@ export function RegistrarPagamentoModal({
       <button
         type="submit"
         form={idFormulario}
-        className="dash-btn-primario-pill"
+        className="sgcr-btn-primary"
         disabled={carregandoDevedores || salvando || !clienteSelecionado}
       >
         {salvando ? 'Registrando...' : 'Registrar Pagamento'}
       </button>
-    </div>
+    </>
   );
 
   return (
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      bloqueado={salvando}
       tamanho="lg"
       titulo="Registrar Pagamento"
       subtitulo="Selecione um cliente devedor e registre o pagamento."
       rodape={rodapeModal}
     >
-      {erroCarga && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <div className="dash-alerta-conteudo">
-            <span>{erroCarga}</span>
-            <button
-              type="button"
-              className="dash-btn-link-alerta"
-              onClick={() => setTentativaCarga((n) => n + 1)}
-            >
-              Tentar novamente
-            </button>
-          </div>
-        </div>
-      )}
-
-      {erroGeral && (
-        <div className="sgcr-alerta-erro" role="alert">
-          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
-          <span>{erroGeral}</span>
-        </div>
-      )}
+      <AlertaErro
+        mensagem={erroCarga}
+        aoTentarNovamente={() => void carregarDevedores()}
+      />
+      <AlertaErro mensagem={erroGeral} />
 
       {!carregandoDevedores && !erroCarga && devedores.length === 0 ? (
         <div className="dash-estado-vazio">
@@ -286,7 +259,7 @@ export function RegistrarPagamentoModal({
               onClick={() => setListaDevedoresAberta((aberta) => !aberta)}
               disabled={carregandoDevedores || salvando}
             >
-              <span className="dash-seletor-devedor-texto">
+              <span className="dash-flex-min0">
                 {carregandoDevedores
                   ? 'Carregando clientes devedores...'
                   : clienteSelecionado
@@ -294,7 +267,7 @@ export function RegistrarPagamentoModal({
                     : 'Cliente Vinculado'}
               </span>
 
-              <span className="dash-seletor-devedor-direita">
+              <span className="dash-linha-acoes">
                 {clienteSelecionado && (
                   <span className="dash-pill-erro dash-texto-tabular">
                     {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
@@ -310,7 +283,11 @@ export function RegistrarPagamentoModal({
             </button>
 
             {listaDevedoresAberta && devedores.length > 0 && (
-              <div className="dash-lista-devedores" role="listbox" aria-label="Clientes devedores">
+              <div
+                className="dash-dropdown-lista"
+                role="listbox"
+                aria-label="Clientes devedores"
+              >
                 {devedores.map((devedor) => {
                   const selecionado = devedor.id === clienteSelecionadoId;
                   return (
@@ -319,12 +296,12 @@ export function RegistrarPagamentoModal({
                       type="button"
                       role="option"
                       aria-selected={selecionado}
-                      className={`dash-lista-devedores-item${
-                        selecionado ? ' dash-lista-devedores-item--ativo' : ''
+                      className={`dash-dropdown-item${
+                        selecionado ? ' dash-dropdown-item--ativo' : ''
                       }`}
                       onClick={() => selecionarCliente(devedor)}
                     >
-                      <span className="dash-lista-devedores-nome">{devedor.nome}</span>
+                      <span className="dash-linha-titulo">{devedor.nome}</span>
                       <span className="dash-pill-erro dash-texto-tabular">
                         {formatarMoedaBRL(devedor.saldoDevedor)}
                       </span>
@@ -339,12 +316,12 @@ export function RegistrarPagamentoModal({
             <>
               <div className="dash-painel-debitos">
                 <div className="dash-debito-card">
-                  <div className="dash-debito-card-topo">
-                    <div>
-                      <strong className="dash-debito-titulo">
+                  <div className="dash-linha-entre">
+                    <div className="dash-flex-coluna-min0">
+                      <strong className="dash-linha-titulo">
                         Saldo Devedor em Aberto (Amortização FIFO)
                       </strong>
-                      <p className="dash-debito-subtitulo">
+                      <p className="dash-linha-subtitulo">
                         O valor pago abate automaticamente das vendas em fiado mais antigas
                         para as mais novas.
                       </p>
@@ -352,7 +329,7 @@ export function RegistrarPagamentoModal({
                     <span className="dash-pill-erro">Pendente</span>
                   </div>
 
-                  <div className="dash-debito-card-rodape">
+                  <div className="dash-linha-entre">
                     <strong className="dash-debito-valor dash-texto-tabular">
                       {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
                     </strong>
@@ -361,11 +338,7 @@ export function RegistrarPagamentoModal({
                       className="dash-btn-quitar-total"
                       onClick={() => {
                         setValorTexto(clienteSelecionado.saldoDevedor.toFixed(2));
-                        setErrosCampos((anterior) => {
-                          const proximo = { ...anterior };
-                          delete proximo.valorTotal;
-                          return proximo;
-                        });
+                        setErrosCampos((anterior) => limparErroCampo(anterior, 'valorTotal'));
                       }}
                       disabled={salvando}
                     >
@@ -375,21 +348,24 @@ export function RegistrarPagamentoModal({
                 </div>
 
                 {carregandoHistorico ? (
-                  <p className="dash-historico-status">Carregando histórico...</p>
+                  <p className="dash-linha-subtitulo">Carregando histórico...</p>
                 ) : (
                   pagamentosCliente.map((pagamento) => (
-                    <div key={pagamento.id} className="dash-historico-pagamento-card">
-                      <div>
-                        <strong className="dash-historico-pagamento-titulo">
+                    <div
+                      key={pagamento.id}
+                      className="dash-item-faixa dash-item-faixa--claro"
+                    >
+                      <div className="dash-flex-coluna-min0">
+                        <strong className="dash-linha-titulo">
                           Pagamento #{pagamento.id} •{' '}
                           {ROTULOS_FORMA_PAGAMENTO[pagamento.formaPagamento]}
                         </strong>
-                        <span className="dash-historico-pagamento-data">
+                        <span className="dash-linha-subtitulo">
                           {formatarDataHoraBR(pagamento.dataHora)}
                         </span>
                       </div>
 
-                      <div className="dash-historico-pagamento-direita">
+                      <div className="dash-linha-acoes">
                         <strong className="dash-texto-tabular">
                           {formatarMoedaBRL(pagamento.valorTotal)}
                         </strong>
@@ -418,16 +394,12 @@ export function RegistrarPagamentoModal({
                     value={valorTexto}
                     onChange={(e) => {
                       setValorTexto(e.target.value);
-                      setErrosCampos((anterior) => {
-                        const proximo = { ...anterior };
-                        delete proximo.valorTotal;
-                        return proximo;
-                      });
+                      setErrosCampos((anterior) => limparErroCampo(anterior, 'valorTotal'));
                     }}
                     required
                     disabled={salvando}
                   />
-                  <span className="dash-label-dica">
+                  <span className="dash-linha-subtitulo">
                     Máximo: {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
                   </span>
                   {errosCampos.valorTotal && (
@@ -443,7 +415,7 @@ export function RegistrarPagamentoModal({
                     id={`${idBase}-data`}
                     type="text"
                     className="sgcr-input dash-input-pill dash-input-readonly"
-                    value={formatarDataBR(new Date())}
+                    value={dataHojeTexto}
                     readOnly
                   />
                 </div>

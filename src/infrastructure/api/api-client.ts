@@ -1,3 +1,5 @@
+import type { PaginaResponseDTO } from '../types/paginacao-types.ts';
+
 /**
  * Erro de validação por campo retornado pelo GlobalExceptionHandler do backsgcrweb.
  */
@@ -272,3 +274,17 @@ export const apiDelete = <TResponse = unknown>(
   options: ApiRequestShortcutOptions = {}
 ): Promise<TResponse> =>
   apiRequest<TResponse>(path, { ...options, method: 'DELETE' });
+
+/**
+ * Consulta um endpoint paginado ordenado pelos registros mais recentes e devolve o array content.
+ */
+export async function listarRecentesPaginado<TItem>(
+  path: string,
+  limite = 5
+): Promise<TItem[]> {
+  const pagina = await apiGet<PaginaResponseDTO<TItem>>(path, {
+    params: { page: 0, size: limite, sort: 'dataHora,desc' },
+  });
+
+  return Array.isArray(pagina?.content) ? pagina.content : [];
+}

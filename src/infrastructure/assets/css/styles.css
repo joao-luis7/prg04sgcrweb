@@ -453,6 +453,8 @@ body.layout-pagina {
   filter: brightness(0.96);
 }
 
+.sgcr-btn-primary:disabled,
+.sgcr-btn-secondary:disabled,
 .sgcr-btn-neutral:disabled,
 .sgcr-btn-danger:disabled,
 .sgcr-btn-danger-soft:disabled {
@@ -665,6 +667,25 @@ body.layout-pagina {
   font-size: 13px;
   line-height: 18px;
   font-weight: 500;
+}
+
+.sgcr-alerta-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.sgcr-btn-link-alerta {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
 }
 
 .sgcr-alerta-info {
