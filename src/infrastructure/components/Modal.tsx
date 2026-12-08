@@ -4,12 +4,12 @@ import type { MouseEvent, ReactNode } from 'react';
 /**
  * Tamanhos predefinidos para a largura máxima da caixa de diálogo.
  */
-export type TamanhoModal = 'sm' | 'md';
+export type TamanhoModal = 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Variantes visuais para o círculo de ícone do cabeçalho do modal.
  */
-export type VarianteIconeModal = 'primario' | 'erro';
+export type VarianteIconeModal = 'primario' | 'erro' | 'info';
 
 /**
  * Propriedades do componente estrutural reutilizável Modal.
