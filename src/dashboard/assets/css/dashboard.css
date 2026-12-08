@@ -1,0 +1,1299 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Módulo Dashboard — Prazo Pay (Light 2: Creme & Pedra) | Mobile First
+   ========================================================================== */
+
+.dash-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+/* Barra superior: busca de cliente + sino de notificações */
+.dash-barra-topo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.dash-busca-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 576px;
+}
+
+.dash-busca-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  padding: 8px 16px;
+  transition: border-color var(--motion-state), box-shadow var(--motion-state);
+}
+
+.dash-busca-form:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
+}
+
+.dash-busca-icone {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.dash-busca-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+}
+
+.dash-busca-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.8;
+}
+
+.dash-busca-input:focus {
+  outline: none;
+}
+
+.dash-busca-limpar {
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.dash-busca-sugestoes {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-busca-sugestao-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-default);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.dash-busca-sugestao-item:hover {
+  background-color: var(--color-surface-container);
+}
+
+.dash-busca-sugestao-vazio {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  text-align: center;
+}
+
+.dash-btn-notificacao {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.dash-btn-notificacao:hover {
+  background-color: var(--color-surface-container);
+}
+
+.dash-notificacao-badge {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-error);
+  border: 1px solid var(--color-surface-container-low);
+}
+
+/* Painel Ações Rápidas */
+.dash-acoes-secao {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dash-secao-titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.dash-acoes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.dash-acao-tile {
+  border: none;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-lg);
+  min-height: 96px;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  cursor: pointer;
+  transition: filter var(--motion-state), transform var(--motion-state);
+}
+
+.dash-acao-tile:hover {
+  filter: brightness(0.95);
+}
+
+.dash-acao-tile:active {
+  transform: scale(0.99);
+}
+
+.dash-acao-tile i {
+  font-size: 24px;
+}
+
+.dash-acao-tile span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Cabeçalho Dashboard + 4 KPIs */
+.dash-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.dash-cabecalho-subtitulo {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-btn-atualizar {
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.dash-btn-atualizar:hover:not(:disabled) {
+  background-color: var(--color-surface-container);
+}
+
+.dash-btn-atualizar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dash-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.dash-kpi-card {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dash-kpi-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-kpi-titulo {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.dash-kpi-icone {
+  font-size: 18px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-kpi-valor {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-kpi-subtitulo {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-kpi-subtitulo--sucesso {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* Grade Inferior 2 Colunas + Painéis de Lista */
+.dash-paineis-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.dash-card-painel {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dash-card-painel-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-lista-faixas,
+.dash-estoque-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dash-item-faixa {
+  background-color: var(--color-surface-container-highest);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dash-item-faixa-esquerda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.dash-item-faixa-titulo {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dash-item-faixa-subtitulo {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dash-ranking-circulo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  flex-shrink: 0;
+}
+
+/* Pílulas Semânticas */
+.dash-pill-primario,
+.dash-pill-erro,
+.dash-pill-info,
+.dash-pill-neutro,
+.dash-badge-sucesso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.dash-pill-primario {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dash-pill-erro {
+  background-color: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.dash-pill-info {
+  background-color: var(--color-info-container);
+  color: var(--color-on-info-container);
+}
+
+.dash-pill-neutro {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.dash-badge-sucesso {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.dash-carregando-bloco {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+}
+
+/* Toast flutuante */
+.dash-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.dash-toast i {
+  color: var(--color-primary-container);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Estilos Compartilhados dos 4 Modais (.dash-*)
+   ========================================================================== */
+
+.dash-texto-mono {
+  font-family: var(--font-mono);
+}
+
+.dash-texto-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-input-pill {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container);
+  border-color: var(--color-outline);
+}
+
+.dash-input-branco {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
+  border-color: var(--color-outline);
+}
+
+.dash-input-readonly {
+  color: var(--color-on-surface-variant);
+  cursor: default;
+}
+
+.dash-textarea-suave {
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-container);
+  border-color: var(--color-outline);
+  resize: vertical;
+}
+
+.dash-erro-campo {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.dash-label-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-label-dica {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-alerta-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.dash-btn-link-alerta {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dash-estado-vazio {
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-estado-vazio i {
+  font-size: 28px;
+  color: var(--color-primary);
+}
+
+.dash-estado-vazio p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Botões Pill dos Modais */
+.dash-acoes-empilhadas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.dash-modal-rodape-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.dash-modal-rodape-borda {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.dash-btn-primario-pill,
+.dash-btn-secundario-pill,
+.dash-btn-escuro-pill,
+.dash-btn-cancelar-suave {
+  border-radius: var(--radius-pill);
+  padding: 12px 20px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  transition: filter var(--motion-state), background-color var(--motion-state);
+}
+
+.dash-btn-primario-pill {
+  border: none;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dash-btn-primario-pill:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.dash-btn-secundario-pill {
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+
+.dash-btn-secundario-pill:hover:not(:disabled) {
+  background-color: var(--color-surface-container-high);
+}
+
+.dash-btn-escuro-pill {
+  border: none;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.dash-btn-escuro-pill:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.dash-btn-cancelar-suave {
+  border: none;
+  background-color: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.dash-btn-cancelar-suave:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.dash-btn-primario-pill:disabled,
+.dash-btn-secundario-pill:disabled,
+.dash-btn-escuro-pill:disabled,
+.dash-btn-cancelar-suave:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dash-btn-confirmar-venda {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Modal Cadastro de Cliente */
+.dash-bloco-endereco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dash-toggle-endereco {
+  border: 1px dashed var(--color-outline);
+  background-color: transparent;
+  color: var(--color-on-surface-variant);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.dash-endereco-campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+}
+
+.dash-grid-dupla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.dash-sucesso-cliente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+.dash-sucesso-icone {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.dash-sucesso-descricao {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-resumo-cliente {
+  width: 100%;
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dash-resumo-cliente-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-resumo-cliente-nome {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
+
+.dash-resumo-cliente-detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-resumo-cliente-id {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-resumo-cliente-endereco {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
+/* Modal Registro de Venda */
+.dash-forma-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.dash-forma-pill {
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  border-radius: var(--radius-pill);
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-state), border-color var(--motion-state);
+}
+
+.dash-forma-pill--ativa {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dash-adicionar-produto-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.dash-select-produto,
+.dash-input-qtd {
+  min-width: 0;
+}
+
+.dash-btn-adicionar-item {
+  border: none;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: var(--radius-pill);
+  padding: 10px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.dash-carrinho-lista {
+  list-style: none;
+  margin: var(--space-2) 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dash-carrinho-item {
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-carrinho-item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.dash-carrinho-item-nome {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.dash-carrinho-item-unit {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-carrinho-item-controles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dash-btn-qtd {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dash-btn-qtd:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dash-carrinho-qtd-valor {
+  min-width: 22px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-carrinho-subtotal {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  margin-left: var(--space-1);
+}
+
+.dash-btn-remover-item {
+  border: none;
+  background: transparent;
+  color: var(--color-error);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+/* Modal Registrar Pagamento */
+.dash-seletor-devedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dash-seletor-devedor-btn {
+  width: 100%;
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.dash-seletor-devedor-texto {
+  text-align: left;
+  min-width: 0;
+}
+
+.dash-seletor-devedor-direita {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dash-lista-devedores {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  max-height: 200px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-lista-devedores-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-default);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+  text-align: left;
+}
+
+.dash-lista-devedores-item:hover,
+.dash-lista-devedores-item--ativo {
+  background-color: var(--color-surface-container);
+}
+
+.dash-lista-devedores-nome {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.dash-painel-debitos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dash-debito-card {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dash-debito-card-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-debito-titulo {
+  display: block;
+  font-size: 14px;
+  color: var(--color-on-surface);
+}
+
+.dash-debito-subtitulo {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-debito-card-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-debito-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.dash-btn-quitar-total {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-surface-bright);
+  color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dash-btn-quitar-total:hover:not(:disabled) {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.dash-historico-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-historico-pagamento-card {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dash-historico-pagamento-titulo {
+  display: block;
+  font-size: 13px;
+  color: var(--color-on-surface);
+}
+
+.dash-historico-pagamento-data {
+  display: block;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-historico-pagamento-direita {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dash-pagamento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Modal Cadastrar Produto + Calculadora de Lucro */
+.dash-produto-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.dash-input-prefixo-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dash-input-afixo {
+  position: absolute;
+  left: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  pointer-events: none;
+}
+
+.dash-input-afixo--direita {
+  left: auto;
+  right: 14px;
+}
+
+.dash-input-com-prefixo {
+  padding-left: 38px;
+}
+
+.dash-input-com-sufixo {
+  padding-right: 36px;
+}
+
+.dash-calculadora-card {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dash-calculadora-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.dash-calculadora-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-calculadora-titulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
+
+.dash-calculadora-subtitulo {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.dash-preco-ideal {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.dash-btn-aplicar-preco {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.dash-btn-aplicar-preco:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.dash-btn-aplicar-preco:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Evolução Progressiva Mobile First (min-width)
+   ========================================================================== */
+
+@media (min-width: 601px) {
+  .dash-acoes-secao {
+    padding: var(--space-5);
+  }
+
+  .dash-acao-tile {
+    min-height: 112px;
+    padding: var(--space-4);
+  }
+
+  .dash-acao-tile i {
+    font-size: 26px;
+  }
+
+  .dash-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dash-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-item-faixa {
+    padding: var(--space-4);
+  }
+
+  .dash-toast {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    max-width: 420px;
+  }
+
+  .dash-grid-dupla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-forma-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dash-adicionar-produto-row {
+    grid-template-columns: minmax(0, 1fr) 92px auto;
+  }
+
+  .dash-pagamento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dash-modal-rodape-acoes {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 992px) {
+  .dash-paineis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-produto-grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1025px) {
+  .dash-acoes-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dash-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

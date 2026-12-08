@@ -4,7 +4,7 @@ import PrivateRoute from './auth/components/PrivateRoute.tsx';
 import AuthenticatedLayout from './auth/components/AuthenticatedLayout.tsx';
 import LoginPage from './auth/pages/LoginPage.tsx';
 import ContaPage from './auth/pages/ContaPage.tsx';
-import PlaceholderPage from './infrastructure/pages/PlaceholderPage.tsx';
+import DashboardPage from './dashboard/pages/DashboardPage.tsx';
 
 function App() {
   return (
@@ -18,16 +18,7 @@ function App() {
           {/* Rotas privadas protegidas por sessão local */}
           <Route element={<PrivateRoute />}>
             <Route element={<AuthenticatedLayout />}>
-              <Route
-                path="/dashboard"
-                element={
-                  <PlaceholderPage
-                    title="Dashboard"
-                    description="Visão geral financeira, estoque crítico e ações rápidas do caixa."
-                    stageLabel="Ponto 3 — Módulo Dashboard"
-                  />
-                }
-              />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/conta" element={<ContaPage />} />
             </Route>
           </Route>
