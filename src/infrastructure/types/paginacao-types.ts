@@ -9,4 +9,5 @@ export interface PaginaResponseDTO<T> {
   size: number;
   first: boolean;
   last: boolean;
+  empty?: boolean;
 }

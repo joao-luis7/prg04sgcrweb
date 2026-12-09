@@ -923,6 +923,95 @@ body.layout-pagina {
   color: var(--color-on-primary-container);
 }
 
+/* Controle Compartilhado de Paginação (Mobile First) */
+.sgcr-paginacao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.sgcr-paginacao-resumo {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-on-surface-variant);
+}
+
+.sgcr-paginacao-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sgcr-paginacao-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state),
+    color var(--motion-state);
+}
+
+.sgcr-paginacao-btn--direcao {
+  padding: 0 12px;
+}
+
+.sgcr-paginacao-btn:hover:not(:disabled),
+.sgcr-paginacao-btn:focus-visible:not(:disabled) {
+  background-color: var(--color-surface-container);
+  border-color: var(--color-secondary);
+}
+
+.sgcr-paginacao-btn--ativo {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.sgcr-paginacao-btn--ativo:hover:not(:disabled),
+.sgcr-paginacao-btn--ativo:focus-visible:not(:disabled) {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.sgcr-paginacao-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sgcr-paginacao-reticencias {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  user-select: none;
+}
+
 /* Media Queries Incrementais (Mobile First Estrito) */
 @media (min-width: 601px) {
   .app-main {
@@ -961,6 +1050,12 @@ body.layout-pagina {
 
   .sgcr-item-faixa {
     padding: var(--space-4);
+  }
+
+  .sgcr-paginacao {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 
