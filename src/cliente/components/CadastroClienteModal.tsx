@@ -1,17 +1,20 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
   formatarMascaraTelefone,
+  formatarMoedaBRL,
   formatarTelefoneBR,
   limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
 import '../assets/css/cliente.css';
 import {
+  atualizarCliente,
   cadastrarCliente,
+  ehClienteNaoIdentificado,
   validarEMontarClienteRequest,
 } from '../services/cliente-service.ts';
 import type {
@@ -24,10 +27,13 @@ export interface CadastroClienteModalProps {
   aberto: boolean;
   aoFechar: () => void;
   aoCadastrarSucesso: (cliente: ClienteResponseDTO) => void;
-  aoCadastrarEVender: (cliente: ClienteResponseDTO) => void;
+  aoCadastrarEVender?: (cliente: ClienteResponseDTO) => void;
+  clienteParaEdicao?: ClienteResponseDTO | null;
+  aoAtualizarSucesso?: (cliente: ClienteResponseDTO) => void;
+  aoSolicitarInativacao?: (cliente: ClienteResponseDTO) => void;
 }
 
-type ModoEnvioCadastro = 'apenas_cadastrar' | 'cadastrar_e_vender';
+type ModoEnvioModal = 'apenas_cadastrar' | 'cadastrar_e_vender' | 'atualizar';
 
 const CAMPOS_INICIAIS: CamposFormularioCliente = {
   nome: '',
@@ -38,24 +44,62 @@ const CAMPOS_INICIAIS: CamposFormularioCliente = {
   pontoReferencia: '',
 };
 
+function montarCamposDeCliente(
+  cliente: ClienteResponseDTO | null | undefined
+): CamposFormularioCliente {
+  if (!cliente) {
+    return CAMPOS_INICIAIS;
+  }
+
+  return {
+    nome: cliente.nome,
+    telefone: formatarMascaraTelefone(cliente.telefone),
+    rua: cliente.endereco?.rua ?? '',
+    numero: cliente.endereco?.numero ?? '',
+    bairro: cliente.endereco?.bairro ?? '',
+    pontoReferencia: cliente.endereco?.pontoReferencia ?? '',
+  };
+}
+
 /**
- * Modal de cadastro rápido de cliente com endereço opcional e fluxo direto para venda.
+ * Modal de cadastro rápido e edição de cliente com endereço opcional e fluxo direto para venda.
  */
 export function CadastroClienteModal({
   aberto,
   aoFechar,
   aoCadastrarSucesso,
   aoCadastrarEVender,
+  clienteParaEdicao = null,
+  aoAtualizarSucesso,
+  aoSolicitarInativacao,
 }: CadastroClienteModalProps) {
   const idBase = useId();
-  const [campos, setCampos] = useState<CamposFormularioCliente>(CAMPOS_INICIAIS);
-  const [enderecoAberto, setEnderecoAberto] = useState(false);
-  const [modoEnvio, setModoEnvio] = useState<ModoEnvioCadastro | null>(null);
+  const [campos, setCampos] = useState<CamposFormularioCliente>(() =>
+    montarCamposDeCliente(clienteParaEdicao)
+  );
+  const [enderecoAberto, setEnderecoAberto] = useState(() =>
+    Boolean(clienteParaEdicao?.endereco)
+  );
+  const [modoEnvio, setModoEnvio] = useState<ModoEnvioModal | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
   const [clienteCadastrado, setClienteCadastrado] = useState<ClienteResponseDTO | null>(null);
 
+  const modoEdicao = Boolean(clienteParaEdicao);
   const salvando = modoEnvio !== null;
+
+  useEffect(() => {
+    if (!aberto) {
+      return;
+    }
+
+    setCampos(montarCamposDeCliente(clienteParaEdicao));
+    setEnderecoAberto(Boolean(clienteParaEdicao?.endereco));
+    setErroGeral(null);
+    setErrosCampos({});
+    setModoEnvio(null);
+    setClienteCadastrado(null);
+  }, [aberto, clienteParaEdicao]);
 
   function atualizarCampo(
     campo: keyof CamposFormularioCliente,
@@ -75,7 +119,7 @@ export function CadastroClienteModal({
     setClienteCadastrado(null);
   }
 
-  async function executarCadastro(modo: ModoEnvioCadastro): Promise<void> {
+  async function executarEnvio(modo: ModoEnvioModal): Promise<void> {
     if (salvando) {
       return;
     }
@@ -83,7 +127,8 @@ export function CadastroClienteModal({
     setErroGeral(null);
     setErrosCampos({});
 
-    const validacao = validarEMontarClienteRequest(campos);
+    const ativoPayload = clienteParaEdicao ? clienteParaEdicao.ativo : true;
+    const validacao = validarEMontarClienteRequest(campos, ativoPayload);
     if (!validacao.valido) {
       setErrosCampos(validacao.errosCampos);
       if (validacao.possuiErroEndereco) {
@@ -95,10 +140,20 @@ export function CadastroClienteModal({
     setModoEnvio(modo);
 
     try {
+      if (clienteParaEdicao) {
+        const clienteAtualizado = await atualizarCliente(
+          clienteParaEdicao.id,
+          validacao.payload
+        );
+        aoAtualizarSucesso?.(clienteAtualizado);
+        aoFechar();
+        return;
+      }
+
       const clienteCriado = await cadastrarCliente(validacao.payload);
       aoCadastrarSucesso(clienteCriado);
 
-      if (modo === 'cadastrar_e_vender') {
+      if (modo === 'cadastrar_e_vender' && aoCadastrarEVender) {
         aoCadastrarEVender(clienteCriado);
       } else {
         setClienteCadastrado(clienteCriado);
@@ -111,12 +166,11 @@ export function CadastroClienteModal({
         setEnderecoAberto(true);
       }
 
-      setErroGeral(
-        extrairMensagemErroApi(
-          erro,
-          'Não foi possível cadastrar o cliente. Verifique os dados informados.'
-        )
-      );
+      const mensagemPadrao = clienteParaEdicao
+        ? 'Não foi possível atualizar o cliente. Verifique os dados informados.'
+        : 'Não foi possível cadastrar o cliente. Verifique os dados informados.';
+
+      setErroGeral(extrairMensagemErroApi(erro, mensagemPadrao));
     } finally {
       setModoEnvio(null);
     }
@@ -124,10 +178,10 @@ export function CadastroClienteModal({
 
   function lidarComEnvio(evento: FormEvent<HTMLFormElement>): void {
     evento.preventDefault();
-    void executarCadastro('apenas_cadastrar');
+    void executarEnvio(modoEdicao ? 'atualizar' : 'apenas_cadastrar');
   }
 
-  if (clienteCadastrado !== null) {
+  if (!modoEdicao && clienteCadastrado !== null) {
     return (
       <Modal
         aberto={aberto}
@@ -196,9 +250,32 @@ export function CadastroClienteModal({
       aoFechar={aoFechar}
       bloqueado={salvando}
       tamanho="md"
-      titulo="Cadastro de cliente"
+      titulo={modoEdicao ? 'Editar cliente' : 'Cadastro de cliente'}
+      subtitulo={
+        modoEdicao
+          ? 'Atualize os dados cadastrais e o endereço do cliente.'
+          : undefined
+      }
     >
       <AlertaErro mensagem={erroGeral} />
+
+      {clienteParaEdicao && (
+        <div className="cliente-edicao-resumo">
+          <div className="sgcr-flex-coluna-min0">
+            <span className="sgcr-linha-subtitulo">Saldo devedor atual</span>
+            <strong className="cliente-edicao-resumo-valor sgcr-texto-tabular">
+              {formatarMoedaBRL(clienteParaEdicao.saldoDevedor)}
+            </strong>
+          </div>
+          <span
+            className={
+              clienteParaEdicao.saldoDevedor > 0 ? 'sgcr-pill-erro' : 'sgcr-badge-sucesso'
+            }
+          >
+            {clienteParaEdicao.saldoDevedor > 0 ? 'Com dívida' : 'Em dia'}
+          </span>
+        </div>
+      )}
 
       <form className="sgcr-formulario" onSubmit={lidarComEnvio} noValidate>
         <div className="sgcr-campo">
@@ -257,31 +334,83 @@ export function CadastroClienteModal({
           aoMudarCampo={atualizarCampo}
         />
 
-        <div className="cliente-acoes-empilhadas">
-          <button
-            type="button"
-            className="sgcr-btn-primary"
-            onClick={() => void executarCadastro('cadastrar_e_vender')}
-            disabled={salvando}
-          >
-            <i className="fa-solid fa-user-plus" aria-hidden="true" />
-            <span>
-              {modoEnvio === 'cadastrar_e_vender'
-                ? 'Cadastrando...'
-                : 'Cadastrar cliente e registrar nova venda'}
-            </span>
-          </button>
+        {clienteParaEdicao ? (
+          <div className="cliente-edicao-rodape">
+            {aoSolicitarInativacao && !ehClienteNaoIdentificado(clienteParaEdicao) && (
+              <button
+                type="button"
+                className="sgcr-btn-danger-soft"
+                onClick={() => aoSolicitarInativacao(clienteParaEdicao)}
+                disabled={salvando}
+              >
+                <i className="fa-regular fa-trash-can" aria-hidden="true" />
+                <span>Excluir</span>
+              </button>
+            )}
 
-          <button
-            type="submit"
-            className="sgcr-btn-neutral"
-            disabled={salvando}
-          >
-            {modoEnvio === 'apenas_cadastrar'
-              ? 'Cadastrando...'
-              : 'Apenas cadastrar cliente'}
-          </button>
-        </div>
+            <div className="cliente-edicao-rodape-acoes">
+              <button
+                type="button"
+                className="sgcr-btn-neutral"
+                onClick={aoFechar}
+                disabled={salvando}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="submit"
+                className="sgcr-btn-primary"
+                disabled={salvando}
+              >
+                {modoEnvio === 'atualizar' ? 'Salvando...' : 'Salvar alterações'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="cliente-acoes-empilhadas">
+            {aoCadastrarEVender ? (
+              <>
+                <button
+                  type="button"
+                  className="sgcr-btn-primary"
+                  onClick={() => void executarEnvio('cadastrar_e_vender')}
+                  disabled={salvando}
+                >
+                  <i className="fa-solid fa-user-plus" aria-hidden="true" />
+                  <span>
+                    {modoEnvio === 'cadastrar_e_vender'
+                      ? 'Cadastrando...'
+                      : 'Cadastrar cliente e registrar nova venda'}
+                  </span>
+                </button>
+
+                <button
+                  type="submit"
+                  className="sgcr-btn-neutral"
+                  disabled={salvando}
+                >
+                  {modoEnvio === 'apenas_cadastrar'
+                    ? 'Cadastrando...'
+                    : 'Apenas cadastrar cliente'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="submit"
+                className="sgcr-btn-primary"
+                disabled={salvando}
+              >
+                <i className="fa-solid fa-user-plus" aria-hidden="true" />
+                <span>
+                  {modoEnvio === 'apenas_cadastrar'
+                    ? 'Cadastrando...'
+                    : 'Cadastrar cliente'}
+                </span>
+              </button>
+            )}
+          </div>
+        )}
       </form>
     </Modal>
   );
