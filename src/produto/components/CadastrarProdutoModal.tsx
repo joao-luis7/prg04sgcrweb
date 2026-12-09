@@ -6,12 +6,20 @@ import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
-  formatarMoedaBRL,
   limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
-import { cadastrarProduto } from '../services/produto-service.ts';
-import type { ProdutoResponseDTO } from '../types/produto-types.ts';
+import '../assets/css/produto.css';
+import {
+  cadastrarProduto,
+  calcularPrecoVendaIdeal,
+  validarEMontarProdutoRequest,
+} from '../services/produto-service.ts';
+import type {
+  CamposFormularioProduto,
+  ProdutoResponseDTO,
+} from '../types/produto-types.ts';
+import { CalculadoraLucroCard } from './CalculadoraLucroCard.tsx';
 
 export interface CadastrarProdutoModalProps {
   aberto: boolean;
@@ -19,17 +27,7 @@ export interface CadastrarProdutoModalProps {
   aoCadastrarSucesso: (produto: ProdutoResponseDTO) => void;
 }
 
-interface CamposProduto {
-  nome: string;
-  descricao: string;
-  quantidadeEstoque: string;
-  categoriaId: string;
-  precoUnidade: string;
-  precoCusto: string;
-  margemLucro: string;
-}
-
-const CAMPOS_INICIAIS: CamposProduto = {
+const CAMPOS_INICIAIS: CamposFormularioProduto = {
   nome: '',
   descricao: '',
   quantidadeEstoque: '0',
@@ -52,13 +50,13 @@ export function CadastrarProdutoModal({
 
   const [categorias, setCategorias] = useState<CategoriaResponseDTO[]>([]);
   const [carregandoCategorias, setCarregandoCategorias] = useState(true);
-  const [campos, setCampos] = useState<CamposProduto>(CAMPOS_INICIAIS);
+  const [campos, setCampos] = useState<CamposFormularioProduto>(CAMPOS_INICIAIS);
 
   const [salvando, setSalvando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
-  function atualizarCampo(campo: keyof CamposProduto, valor: string): void {
+  function atualizarCampo(campo: keyof CamposFormularioProduto, valor: string): void {
     setCampos((anterior) => ({ ...anterior, [campo]: valor }));
     setErrosCampos((anterior) => limparErroCampo(anterior, campo));
   }
@@ -95,15 +93,7 @@ export function CadastrarProdutoModal({
     };
   }, [aberto]);
 
-  const custoNumerico = Number.parseFloat(campos.precoCusto);
-  const margemNumerica = Number.parseFloat(campos.margemLucro);
-  const precoVendaIdeal =
-    Number.isFinite(custoNumerico) &&
-    custoNumerico >= 0 &&
-    Number.isFinite(margemNumerica) &&
-    margemNumerica >= 0
-      ? custoNumerico * (1 + margemNumerica / 100)
-      : 0;
+  const precoVendaIdeal = calcularPrecoVendaIdeal(campos.precoCusto, campos.margemLucro);
 
   async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
@@ -114,52 +104,16 @@ export function CadastrarProdutoModal({
     setErroGeral(null);
     setErrosCampos({});
 
-    const errosValidacao: Record<string, string> = {};
-    const nomeLimpo = campos.nome.trim();
-    const descricaoLimpa = campos.descricao.trim();
-
-    if (nomeLimpo.length < 2 || nomeLimpo.length > 120) {
-      errosValidacao.nome = 'O nome do produto deve ter entre 2 e 120 caracteres.';
-    }
-
-    if (descricaoLimpa.length > 255) {
-      errosValidacao.descricao = 'A descrição deve ter no máximo 255 caracteres.';
-    }
-
-    const estoqueNumero = Number(campos.quantidadeEstoque);
-    if (!Number.isInteger(estoqueNumero) || estoqueNumero < 0) {
-      errosValidacao.quantidadeEstoque =
-        'O estoque atual deve ser um número inteiro igual ou maior que zero.';
-    }
-
-    const precoVendaNumero = Number.parseFloat(campos.precoUnidade);
-    if (!Number.isFinite(precoVendaNumero) || precoVendaNumero <= 0) {
-      errosValidacao.precoUnidade = 'O preço de venda deve ser maior que zero.';
-    }
-
-    const precoCustoNumero = Number.parseFloat(campos.precoCusto);
-    if (!Number.isFinite(precoCustoNumero) || precoCustoNumero < 0) {
-      errosValidacao.precoCusto = 'O preço de custo deve ser igual ou maior que zero.';
-    }
-
-    if (Object.keys(errosValidacao).length > 0) {
-      setErrosCampos(errosValidacao);
+    const validacao = validarEMontarProdutoRequest(campos);
+    if (!validacao.valido) {
+      setErrosCampos(validacao.errosCampos);
       return;
     }
 
     setSalvando(true);
 
     try {
-      const produtoCriado = await cadastrarProduto({
-        nome: nomeLimpo,
-        descricao: descricaoLimpa || null,
-        precoUnidade: Number(precoVendaNumero.toFixed(2)),
-        precoCusto: Number(precoCustoNumero.toFixed(2)),
-        quantidadeEstoque: estoqueNumero,
-        ativo: true,
-        categoriaId: campos.categoriaId ? Number(campos.categoriaId) : null,
-      });
-
+      const produtoCriado = await cadastrarProduto(validacao.payload);
       aoCadastrarSucesso(produtoCriado);
       aoFechar();
     } catch (erro: unknown) {
@@ -211,7 +165,7 @@ export function CadastrarProdutoModal({
 
       <form
         id={idFormulario}
-        className="dash-produto-grid"
+        className="produto-modal-grid"
         onSubmit={lidarComEnvio}
         noValidate
       >
@@ -309,14 +263,14 @@ export function CadastrarProdutoModal({
             <label htmlFor={`${idBase}-preco-venda`} className="sgcr-label">
               Preço de Venda
             </label>
-            <div className="dash-input-prefixo-wrapper">
-              <span className="dash-input-afixo">R$</span>
+            <div className="produto-input-afixo-wrapper">
+              <span className="produto-input-afixo">R$</span>
               <input
                 id={`${idBase}-preco-venda`}
                 type="number"
                 min="0.01"
                 step="0.01"
-                className={`sgcr-input sgcr-input-pill dash-input-com-prefixo sgcr-texto-tabular${
+                className={`sgcr-input sgcr-input-pill produto-input-com-prefixo sgcr-texto-tabular${
                   errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
                 }`}
                 placeholder="0,00"
@@ -332,82 +286,19 @@ export function CadastrarProdutoModal({
           </div>
         </div>
 
-        <aside className="dash-calculadora-card" aria-label="Calculadora de Lucro">
-          <div className="dash-calculadora-header">
-            <div className="dash-calculadora-icone" aria-hidden="true">
-              <i className="fa-solid fa-calculator" />
-            </div>
-            <div>
-              <h3 className="sgcr-linha-titulo">Calculadora de Lucro</h3>
-              <p className="sgcr-linha-subtitulo">
-                Informe o custo e a margem desejada para calcular o preço ideal.
-              </p>
-            </div>
-          </div>
-
-          <div className="sgcr-formulario">
-            <div className="sgcr-campo">
-              <label htmlFor={`${idBase}-preco-custo`} className="sgcr-label">
-                Preço de Custo
-              </label>
-              <div className="dash-input-prefixo-wrapper">
-                <span className="dash-input-afixo">R$</span>
-                <input
-                  id={`${idBase}-preco-custo`}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  className={`sgcr-input sgcr-input-branco dash-input-com-prefixo sgcr-texto-tabular${
-                    errosCampos.precoCusto ? ' sgcr-input--invalido' : ''
-                  }`}
-                  placeholder="0,00"
-                  value={campos.precoCusto}
-                  onChange={(e) => atualizarCampo('precoCusto', e.target.value)}
-                  required
-                  disabled={salvando}
-                />
-              </div>
-              {errosCampos.precoCusto && (
-                <span className="sgcr-erro-campo">{errosCampos.precoCusto}</span>
-              )}
-            </div>
-
-            <div className="sgcr-campo">
-              <label htmlFor={`${idBase}-margem`} className="sgcr-label">
-                Margem de Lucro (%)
-              </label>
-              <div className="dash-input-prefixo-wrapper">
-                <input
-                  id={`${idBase}-margem`}
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  className="sgcr-input sgcr-input-branco dash-input-com-sufixo sgcr-texto-tabular"
-                  value={campos.margemLucro}
-                  onChange={(e) => atualizarCampo('margemLucro', e.target.value)}
-                  disabled={salvando}
-                />
-                <span className="dash-input-afixo dash-input-afixo--direita">%</span>
-              </div>
-            </div>
-
-            <div className="sgcr-campo">
-              <span className="sgcr-label">Preço de Venda Ideal</span>
-              <div className="dash-preco-ideal sgcr-texto-tabular">
-                {formatarMoedaBRL(precoVendaIdeal)}
-              </div>
-              <button
-                type="button"
-                className="dash-btn-aplicar-preco"
-                onClick={() => atualizarCampo('precoUnidade', precoVendaIdeal.toFixed(2))}
-                disabled={salvando || precoVendaIdeal <= 0}
-              >
-                <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
-                <span>Aplicar ao Preço de Venda</span>
-              </button>
-            </div>
-          </div>
-        </aside>
+        <CalculadoraLucroCard
+          idBase={idBase}
+          precoCusto={campos.precoCusto}
+          margemLucro={campos.margemLucro}
+          precoVendaIdeal={precoVendaIdeal}
+          erroPrecoCusto={errosCampos.precoCusto}
+          desabilitado={salvando}
+          aoMudarPrecoCusto={(valor) => atualizarCampo('precoCusto', valor)}
+          aoMudarMargemLucro={(valor) => atualizarCampo('margemLucro', valor)}
+          aoAplicarPrecoIdeal={() =>
+            atualizarCampo('precoUnidade', precoVendaIdeal.toFixed(2))
+          }
+        />
       </form>
     </Modal>
   );

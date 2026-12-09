@@ -222,8 +222,7 @@
 }
 
 .dash-kpi-grid,
-.dash-paineis-grid,
-.dash-produto-grid {
+.dash-paineis-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-3);
@@ -232,10 +231,6 @@
 .dash-kpi-grid,
 .dash-paineis-grid {
   gap: var(--space-4);
-}
-
-.dash-produto-grid {
-  gap: var(--space-5);
 }
 
 .dash-kpi-titulo {
@@ -293,101 +288,6 @@
 }
 
 /* ==========================================================================
-   Estilos Específicos do Modal de Produto (.dash-*) — migrado na Task 08
-   ========================================================================== */
-
-/* Cadastrar Produto + Calculadora de Lucro */
-.dash-input-prefixo-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.dash-input-afixo {
-  position: absolute;
-  left: 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-on-surface-variant);
-  pointer-events: none;
-}
-
-.dash-input-afixo--direita {
-  left: auto;
-  right: 16px;
-}
-
-.dash-input-com-prefixo {
-  padding-left: 44px;
-}
-
-.dash-input-com-sufixo {
-  padding-right: 40px;
-}
-
-.dash-calculadora-card {
-  background-color: var(--color-surface-container);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.dash-calculadora-header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.dash-calculadora-icone {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.dash-preco-ideal {
-  background-color: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 26px;
-}
-
-.dash-btn-aplicar-preco {
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 4px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  align-self: flex-start;
-}
-
-.dash-btn-aplicar-preco:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
-.dash-btn-aplicar-preco:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ==========================================================================
    Evolução Progressiva Mobile First (min-width)
    ========================================================================== */
 
@@ -422,11 +322,6 @@
 @media (min-width: 992px) {
   .dash-paineis-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dash-produto-grid {
-    grid-template-columns: 7fr 5fr;
-    align-items: start;
   }
 }
 

@@ -25,3 +25,16 @@ export interface ProdutoResponseDTO {
   categoriaId: number | null;
   categoriaNome: string | null;
 }
+
+/**
+ * Estado controlado dos campos do formulário de cadastro/edição de produto.
+ */
+export interface CamposFormularioProduto {
+  nome: string;
+  descricao: string;
+  quantidadeEstoque: string;
+  categoriaId: string;
+  precoUnidade: string;
+  precoCusto: string;
+  margemLucro: string;
+}
