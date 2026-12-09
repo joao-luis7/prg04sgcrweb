@@ -123,6 +123,202 @@
   width: 100%;
 }
 
+/* Chips de filtro reutilizáveis do módulo Cliente */
+.cliente-chips-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cliente-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 6px 14px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state),
+    color var(--motion-state);
+}
+
+.cliente-chip:hover:not(:disabled),
+.cliente-chip:focus-visible:not(:disabled) {
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  border-color: var(--color-secondary);
+}
+
+.cliente-chip--ativo {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.cliente-chip--ativo:hover:not(:disabled),
+.cliente-chip--ativo:focus-visible:not(:disabled) {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+/* Modal de Histórico Completo do Cliente */
+.cliente-historico-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px 14px;
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+}
+
+.cliente-historico-resumo {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.cliente-historico-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+}
+
+.cliente-historico-card-rotulo {
+  color: var(--color-on-surface-variant);
+}
+
+.cliente-historico-card-valor {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--color-on-surface);
+}
+
+.cliente-historico-card-valor--sucesso {
+  color: var(--color-success);
+}
+
+.cliente-historico-card-valor--erro {
+  color: var(--color-error);
+}
+
+.cliente-historico-card-legenda {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.cliente-historico-carregando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  text-align: center;
+}
+
+.cliente-historico-carregando i {
+  font-size: 22px;
+  color: var(--color-primary);
+}
+
+.cliente-historico-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cliente-historico-tabela-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-bright);
+}
+
+.cliente-historico-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.cliente-historico-tabela th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+  background-color: var(--color-surface-container);
+  border-bottom: 1px solid var(--color-outline-variant);
+  white-space: nowrap;
+}
+
+.cliente-historico-tabela td {
+  padding: 12px;
+  color: var(--color-on-surface);
+  border-bottom: 1px solid var(--color-outline-variant);
+  vertical-align: middle;
+}
+
+.cliente-historico-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cliente-historico-tabela td.cliente-historico-descricao {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.cliente-historico-tabela td.cliente-historico-valor {
+  color: var(--color-success);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cliente-historico-aviso-compras {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.cliente-historico-aviso-compras i {
+  margin-top: 2px;
+  color: var(--color-info);
+  flex-shrink: 0;
+}
+
 @media (min-width: 601px) {
   .cliente-edicao-rodape {
     flex-direction: row;
@@ -145,5 +341,9 @@
 
   .cliente-edicao-rodape-acoes > button {
     width: auto;
+  }
+
+  .cliente-historico-resumo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
