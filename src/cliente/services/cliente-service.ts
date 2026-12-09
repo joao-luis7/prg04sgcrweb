@@ -1,10 +1,13 @@
-import { apiGet, apiPost } from '../../infrastructure/api/api-client.ts';
+import { apiDelete, apiGet, apiPost, apiPut } from '../../infrastructure/api/api-client.ts';
+import type { PaginaResponseDTO } from '../../infrastructure/types/paginacao-types.ts';
 import { extrairDigitosTelefone } from '../../infrastructure/utils/formatadores.ts';
 import type {
   CamposFormularioCliente,
   ClienteRequestDTO,
   ClienteResponseDTO,
   EnderecoRequestDTO,
+  FiltroSituacaoCliente,
+  ResumoCarteiraClientes,
 } from '../types/cliente-types.ts';
 
 export const NOME_CLIENTE_NAO_IDENTIFICADO = 'Não Identificado';
@@ -27,16 +30,78 @@ export function filtrarClientesDevedores(clientes: ClienteResponseDTO[]): Client
 }
 
 /**
- * Lista todos os clientes ativos cadastrados.
+ * Calcula os indicadores consolidados da carteira de clientes ativos,
+ * excluindo o registro padrão "Não Identificado" (DOM-04).
  */
-export async function listarClientesAtivos(): Promise<ClienteResponseDTO[]> {
-  return apiGet<ClienteResponseDTO[]>('/clientes/ativos');
+export function calcularResumoCarteiraClientes(
+  clientes: ClienteResponseDTO[]
+): ResumoCarteiraClientes {
+  const clientesIdentificados = clientes.filter((cliente) => !ehClienteNaoIdentificado(cliente));
+  let dividaTotalAtiva = 0;
+  let totalClientesDevedores = 0;
+
+  for (const cliente of clientesIdentificados) {
+    if (Number.isFinite(cliente.saldoDevedor) && cliente.saldoDevedor > 0) {
+      dividaTotalAtiva += cliente.saldoDevedor;
+      totalClientesDevedores += 1;
+    }
+  }
+
+  const totalClientesAtivos = clientesIdentificados.length;
+  const taxaDevedoresPercentual =
+    totalClientesAtivos > 0
+      ? Math.round((totalClientesDevedores / totalClientesAtivos) * 100)
+      : 0;
+
+  return {
+    dividaTotalAtiva: Number(dividaTotalAtiva.toFixed(2)),
+    totalClientesAtivos,
+    totalClientesDevedores,
+    taxaDevedoresPercentual,
+  };
 }
 
 /**
- * Cadastra um novo cliente garantindo payload limpo sem campos controlados pelo servidor (SEC-03).
+ * Filtra clientes por termo (nome ou dígitos de telefone) e por situação financeira,
+ * excluindo "Não Identificado" quando um filtro financeiro está ativo (DOM-04).
  */
-export async function cadastrarCliente(dados: ClienteRequestDTO): Promise<ClienteResponseDTO> {
+export function filtrarClientesPorTermoESituacao(
+  clientes: ClienteResponseDTO[],
+  termo: string,
+  situacao: FiltroSituacaoCliente
+): ClienteResponseDTO[] {
+  const termoLimpo = termo.trim().toLowerCase();
+  const digitosTermo = extrairDigitosTelefone(termoLimpo);
+  const termoEhTelefone =
+    digitosTermo.length > 0 && /^[\d\s()+-]+$/.test(termoLimpo);
+
+  return clientes.filter((cliente) => {
+    if (situacao !== 'todos') {
+      if (ehClienteNaoIdentificado(cliente)) {
+        return false;
+      }
+      if (situacao === 'em_dia' && cliente.saldoDevedor > 0) {
+        return false;
+      }
+      if (situacao === 'com_divida' && cliente.saldoDevedor <= 0) {
+        return false;
+      }
+    }
+
+    if (!termoLimpo) {
+      return true;
+    }
+
+    const correspondeNome = cliente.nome.toLowerCase().includes(termoLimpo);
+    const correspondeTelefone =
+      termoEhTelefone &&
+      extrairDigitosTelefone(cliente.telefone ?? '').includes(digitosTermo);
+
+    return correspondeNome || correspondeTelefone;
+  });
+}
+
+function normalizarClienteRequest(dados: ClienteRequestDTO): ClienteRequestDTO {
   const enderecoNormalizado: EnderecoRequestDTO | null = dados.endereco
     ? {
         bairro: dados.endereco.bairro.trim(),
@@ -46,14 +111,67 @@ export async function cadastrarCliente(dados: ClienteRequestDTO): Promise<Client
       }
     : null;
 
-  const payloadNormalizado: ClienteRequestDTO = {
+  return {
     nome: dados.nome.trim(),
     telefone: dados.telefone.trim(),
     ativo: dados.ativo,
     endereco: enderecoNormalizado,
   };
+}
 
-  return apiPost<ClienteResponseDTO>('/clientes/save', payloadNormalizado);
+/**
+ * Lista todos os clientes ativos cadastrados.
+ */
+export async function listarClientesAtivos(): Promise<ClienteResponseDTO[]> {
+  return apiGet<ClienteResponseDTO[]>('/clientes/findbynome');
+}
+
+/**
+ * Lista clientes ativos de forma paginada para a tabela principal.
+ */
+export async function listarClientesPaginado(
+  pagina = 0,
+  tamanho = 10
+): Promise<PaginaResponseDTO<ClienteResponseDTO>> {
+  return apiGet<PaginaResponseDTO<ClienteResponseDTO>>('/clientes/findall', {
+    params: { page: pagina, size: tamanho },
+  });
+}
+
+/**
+ * Busca clientes ativos cujo nome corresponda ao termo informado.
+ */
+export async function buscarClientesPorNome(nome: string): Promise<ClienteResponseDTO[]> {
+  return apiGet<ClienteResponseDTO[]>('/clientes/findbynome', {
+    params: { nome: nome.trim() },
+  });
+}
+
+/**
+ * Cadastra um novo cliente garantindo payload limpo sem campos controlados pelo servidor (SEC-03).
+ */
+export async function cadastrarCliente(dados: ClienteRequestDTO): Promise<ClienteResponseDTO> {
+  return apiPost<ClienteResponseDTO>('/clientes/save', normalizarClienteRequest(dados));
+}
+
+/**
+ * Atualiza os dados cadastrais de um cliente existente sem enviar id ou saldoDevedor (SEC-03).
+ */
+export async function atualizarCliente(
+  id: number,
+  dados: ClienteRequestDTO
+): Promise<ClienteResponseDTO> {
+  return apiPut<ClienteResponseDTO>(
+    `/clientes/update/${id}`,
+    normalizarClienteRequest(dados)
+  );
+}
+
+/**
+ * Realiza a inativação lógica de um cliente preservando seu histórico (DOM-05).
+ */
+export async function inativarCliente(id: number): Promise<void> {
+  await apiDelete<null>(`/clientes/delete/${id}`);
 }
 
 export type ResultadoValidacaoCliente =
@@ -64,7 +182,8 @@ export type ResultadoValidacaoCliente =
  * Valida os campos do formulário de cliente e monta o ClienteRequestDTO limpo (SEC-03).
  */
 export function validarEMontarClienteRequest(
-  campos: CamposFormularioCliente
+  campos: CamposFormularioCliente,
+  ativo = true
 ): ResultadoValidacaoCliente {
   const errosValidacao: Record<string, string> = {};
   const nomeLimpo = campos.nome.trim();
@@ -113,7 +232,7 @@ export function validarEMontarClienteRequest(
     payload: {
       nome: nomeLimpo,
       telefone: digitosTelefone,
-      ativo: true,
+      ativo,
       endereco: possuiAlgumDadoEndereco
         ? {
             rua: ruaLimpa,
