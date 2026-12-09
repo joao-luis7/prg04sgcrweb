@@ -10,8 +10,8 @@ import {
   limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
-import { cadastrarProduto } from '../../produto/services/produto-service.ts';
-import type { ProdutoResponseDTO } from '../../produto/types/produto-types.ts';
+import { cadastrarProduto } from '../services/produto-service.ts';
+import type { ProdutoResponseDTO } from '../types/produto-types.ts';
 
 export interface CadastrarProdutoModalProps {
   aberto: boolean;

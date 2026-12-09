@@ -16,13 +16,13 @@ import {
 } from '../../infrastructure/utils/formatadores.ts';
 import { listarProdutosAtivosComCategoria } from '../../produto/services/produto-service.ts';
 import type { ProdutoResponseDTO } from '../../produto/types/produto-types.ts';
-import { registrarVenda } from '../../venda/services/venda-service.ts';
+import { registrarVenda } from '../services/venda-service.ts';
 import {
   FORMAS_PAGAMENTO,
   ROTULOS_FORMA_PAGAMENTO,
   type FormaPagamento,
   type VendaResponseDTO,
-} from '../../venda/types/venda-types.ts';
+} from '../types/venda-types.ts';
 
 export interface RegistroVendaModalProps {
   aberto: boolean;

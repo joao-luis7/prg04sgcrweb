@@ -18,11 +18,11 @@ import {
 import {
   listarPagamentosPorCliente,
   registrarPagamento,
-} from '../../pagamento/services/pagamento-service.ts';
+} from '../services/pagamento-service.ts';
 import type {
   FormaPagamentoQuitacao,
   PagamentoResponseDTO,
-} from '../../pagamento/types/pagamento-types.ts';
+} from '../types/pagamento-types.ts';
 import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
 
 export interface RegistrarPagamentoModalProps {

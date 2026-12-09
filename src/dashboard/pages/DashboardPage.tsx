@@ -10,10 +10,10 @@ import {
 import { ESTOQUE_MINIMO_CRITICO } from '../../produto/services/produto-service.ts';
 import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
 import '../assets/css/dashboard.css';
-import { CadastrarProdutoModal } from '../components/CadastrarProdutoModal.tsx';
-import { CadastroClienteModal } from '../components/CadastroClienteModal.tsx';
-import { RegistrarPagamentoModal } from '../components/RegistrarPagamentoModal.tsx';
-import { RegistroVendaModal } from '../components/RegistroVendaModal.tsx';
+import { CadastroClienteModal } from '../../cliente/components/CadastroClienteModal.tsx';
+import { RegistrarPagamentoModal } from '../../pagamento/components/RegistrarPagamentoModal.tsx';
+import { CadastrarProdutoModal } from '../../produto/components/CadastrarProdutoModal.tsx';
+import { RegistroVendaModal } from '../../venda/components/RegistroVendaModal.tsx';
 import { carregarPainelDashboard } from '../services/dashboard-service.ts';
 import type {
   AtividadeRecente,

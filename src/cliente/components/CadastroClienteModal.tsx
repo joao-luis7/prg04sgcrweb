@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
-import { cadastrarCliente } from '../../cliente/services/cliente-service.ts';
+import { cadastrarCliente } from '../services/cliente-service.ts';
 import type {
   ClienteRequestDTO,
   ClienteResponseDTO,
-} from '../../cliente/types/cliente-types.ts';
+} from '../types/cliente-types.ts';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
