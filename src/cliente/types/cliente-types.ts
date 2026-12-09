@@ -41,3 +41,15 @@ export interface ClienteResponseDTO {
   saldoDevedor: number;
   endereco: EnderecoResponseDTO | null;
 }
+
+/**
+ * Estado controlado dos campos do formulário de cadastro/edição de cliente.
+ */
+export interface CamposFormularioCliente {
+  nome: string;
+  telefone: string;
+  rua: string;
+  numero: string;
+  bairro: string;
+  pontoReferencia: string;
+}

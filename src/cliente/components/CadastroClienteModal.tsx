@@ -1,20 +1,24 @@
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
-import { cadastrarCliente } from '../services/cliente-service.ts';
-import type {
-  ClienteRequestDTO,
-  ClienteResponseDTO,
-} from '../types/cliente-types.ts';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
-  extrairDigitosTelefone,
   extrairMensagemErroApi,
   formatarMascaraTelefone,
   formatarTelefoneBR,
   limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
+import '../assets/css/cliente.css';
+import {
+  cadastrarCliente,
+  validarEMontarClienteRequest,
+} from '../services/cliente-service.ts';
+import type {
+  CamposFormularioCliente,
+  ClienteResponseDTO,
+} from '../types/cliente-types.ts';
+import { CamposEnderecoCliente } from './CamposEnderecoCliente.tsx';
 
 export interface CadastroClienteModalProps {
   aberto: boolean;
@@ -25,16 +29,7 @@ export interface CadastroClienteModalProps {
 
 type ModoEnvioCadastro = 'apenas_cadastrar' | 'cadastrar_e_vender';
 
-interface CamposCadastroCliente {
-  nome: string;
-  telefone: string;
-  rua: string;
-  numero: string;
-  bairro: string;
-  pontoReferencia: string;
-}
-
-const CAMPOS_INICIAIS: CamposCadastroCliente = {
+const CAMPOS_INICIAIS: CamposFormularioCliente = {
   nome: '',
   telefone: '',
   rua: '',
@@ -53,7 +48,7 @@ export function CadastroClienteModal({
   aoCadastrarEVender,
 }: CadastroClienteModalProps) {
   const idBase = useId();
-  const [campos, setCampos] = useState<CamposCadastroCliente>(CAMPOS_INICIAIS);
+  const [campos, setCampos] = useState<CamposFormularioCliente>(CAMPOS_INICIAIS);
   const [enderecoAberto, setEnderecoAberto] = useState(false);
   const [modoEnvio, setModoEnvio] = useState<ModoEnvioCadastro | null>(null);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
@@ -63,7 +58,7 @@ export function CadastroClienteModal({
   const salvando = modoEnvio !== null;
 
   function atualizarCampo(
-    campo: keyof CamposCadastroCliente,
+    campo: keyof CamposFormularioCliente,
     valor: string,
     chaveErro: string = campo
   ): void {
@@ -88,64 +83,19 @@ export function CadastroClienteModal({
     setErroGeral(null);
     setErrosCampos({});
 
-    const errosValidacao: Record<string, string> = {};
-    const nomeLimpo = campos.nome.trim();
-    if (nomeLimpo.length < 2 || nomeLimpo.length > 120) {
-      errosValidacao.nome = 'O nome do cliente deve ter entre 2 e 120 caracteres.';
-    }
-
-    const digitosTelefone = extrairDigitosTelefone(campos.telefone);
-    if (digitosTelefone.length !== 11) {
-      errosValidacao.telefone =
-        'O telefone deve conter 11 dígitos numéricos (DDD + número).';
-    }
-
-    const ruaLimpa = campos.rua.trim();
-    const numeroLimpo = campos.numero.trim();
-    const bairroLimpo = campos.bairro.trim();
-    const referenciaLimpa = campos.pontoReferencia.trim();
-    const possuiAlgumDadoEndereco = Boolean(
-      ruaLimpa || numeroLimpo || bairroLimpo || referenciaLimpa
-    );
-
-    if (possuiAlgumDadoEndereco) {
-      if (ruaLimpa.length < 2 || ruaLimpa.length > 150) {
-        errosValidacao['endereco.rua'] = 'A rua deve ter entre 2 e 150 caracteres.';
-      }
-      if (numeroLimpo.length < 1 || numeroLimpo.length > 20) {
-        errosValidacao['endereco.numero'] = 'O número é obrigatório (máximo 20 caracteres).';
-      }
-      if (bairroLimpo.length < 2 || bairroLimpo.length > 100) {
-        errosValidacao['endereco.bairro'] = 'O bairro deve ter entre 2 e 100 caracteres.';
-      }
-    }
-
-    if (Object.keys(errosValidacao).length > 0) {
-      setErrosCampos(errosValidacao);
-      if (Object.keys(errosValidacao).some((chave) => chave.startsWith('endereco.'))) {
+    const validacao = validarEMontarClienteRequest(campos);
+    if (!validacao.valido) {
+      setErrosCampos(validacao.errosCampos);
+      if (validacao.possuiErroEndereco) {
         setEnderecoAberto(true);
       }
       return;
     }
 
-    const payload: ClienteRequestDTO = {
-      nome: nomeLimpo,
-      telefone: digitosTelefone,
-      ativo: true,
-      endereco: possuiAlgumDadoEndereco
-        ? {
-            rua: ruaLimpa,
-            numero: numeroLimpo,
-            bairro: bairroLimpo,
-            pontoReferencia: referenciaLimpa || null,
-          }
-        : null,
-    };
-
     setModoEnvio(modo);
 
     try {
-      const clienteCriado = await cadastrarCliente(payload);
+      const clienteCriado = await cadastrarCliente(validacao.payload);
       aoCadastrarSucesso(clienteCriado);
 
       if (modo === 'cadastrar_e_vender') {
@@ -185,8 +135,8 @@ export function CadastroClienteModal({
         tamanho="md"
         titulo="Cliente cadastrado!"
       >
-        <div className="dash-sucesso-cliente">
-          <div className="dash-sucesso-icone" aria-hidden="true">
+        <div className="cliente-sucesso">
+          <div className="cliente-sucesso-icone" aria-hidden="true">
             <i className="fa-solid fa-circle-check" />
           </div>
 
@@ -194,9 +144,9 @@ export function CadastroClienteModal({
             O cliente já está disponível para novas vendas no crediário.
           </p>
 
-          <div className="dash-resumo-cliente">
+          <div className="cliente-resumo">
             <div className="sgcr-linha-entre">
-              <strong className="dash-resumo-cliente-nome">{clienteCadastrado.nome}</strong>
+              <strong className="cliente-resumo-nome">{clienteCadastrado.nome}</strong>
               <span className="sgcr-badge-sucesso">Em dia</span>
             </div>
 
@@ -217,7 +167,7 @@ export function CadastroClienteModal({
             )}
           </div>
 
-          <div className="dash-acoes-empilhadas">
+          <div className="cliente-acoes-empilhadas">
             <button
               type="button"
               className="sgcr-btn-primary"
@@ -297,112 +247,17 @@ export function CadastroClienteModal({
           )}
         </div>
 
-        <div className="dash-bloco-endereco">
-          <button
-            type="button"
-            className="dash-toggle-endereco"
-            aria-expanded={enderecoAberto}
-            onClick={() => setEnderecoAberto((abertoAtual) => !abertoAtual)}
-            disabled={salvando}
-          >
-            <span>Adicionar endereço (opcional)</span>
-            <i
-              className={`fa-solid ${enderecoAberto ? 'fa-chevron-up' : 'fa-chevron-down'}`}
-              aria-hidden="true"
-            />
-          </button>
+        <CamposEnderecoCliente
+          idBase={idBase}
+          campos={campos}
+          aberto={enderecoAberto}
+          desabilitado={salvando}
+          errosCampos={errosCampos}
+          aoAlternarAberto={() => setEnderecoAberto((abertoAtual) => !abertoAtual)}
+          aoMudarCampo={atualizarCampo}
+        />
 
-          {enderecoAberto && (
-            <div className="dash-endereco-campos">
-              <div className="sgcr-campo">
-                <label htmlFor={`${idBase}-rua`} className="sgcr-label">
-                  Rua
-                </label>
-                <input
-                  id={`${idBase}-rua`}
-                  type="text"
-                  className={`sgcr-input sgcr-input-pill${
-                    errosCampos['endereco.rua'] ? ' sgcr-input--invalido' : ''
-                  }`}
-                  placeholder="Nome da rua"
-                  value={campos.rua}
-                  onChange={(e) => atualizarCampo('rua', e.target.value, 'endereco.rua')}
-                  maxLength={150}
-                  disabled={salvando}
-                />
-                {errosCampos['endereco.rua'] && (
-                  <span className="sgcr-erro-campo">{errosCampos['endereco.rua']}</span>
-                )}
-              </div>
-
-              <div className="sgcr-grid-dupla">
-                <div className="sgcr-campo">
-                  <label htmlFor={`${idBase}-numero`} className="sgcr-label">
-                    Número
-                  </label>
-                  <input
-                    id={`${idBase}-numero`}
-                    type="text"
-                    className={`sgcr-input sgcr-input-pill${
-                      errosCampos['endereco.numero'] ? ' sgcr-input--invalido' : ''
-                    }`}
-                    placeholder="Ex: 245"
-                    value={campos.numero}
-                    onChange={(e) =>
-                      atualizarCampo('numero', e.target.value, 'endereco.numero')
-                    }
-                    maxLength={20}
-                    disabled={salvando}
-                  />
-                  {errosCampos['endereco.numero'] && (
-                    <span className="sgcr-erro-campo">{errosCampos['endereco.numero']}</span>
-                  )}
-                </div>
-
-                <div className="sgcr-campo">
-                  <label htmlFor={`${idBase}-bairro`} className="sgcr-label">
-                    Bairro
-                  </label>
-                  <input
-                    id={`${idBase}-bairro`}
-                    type="text"
-                    className={`sgcr-input sgcr-input-pill${
-                      errosCampos['endereco.bairro'] ? ' sgcr-input--invalido' : ''
-                    }`}
-                    placeholder="Ex: Centro"
-                    value={campos.bairro}
-                    onChange={(e) =>
-                      atualizarCampo('bairro', e.target.value, 'endereco.bairro')
-                    }
-                    maxLength={100}
-                    disabled={salvando}
-                  />
-                  {errosCampos['endereco.bairro'] && (
-                    <span className="sgcr-erro-campo">{errosCampos['endereco.bairro']}</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="sgcr-campo">
-                <label htmlFor={`${idBase}-referencia`} className="sgcr-label">
-                  Ponto de referência (opcional)
-                </label>
-                <input
-                  id={`${idBase}-referencia`}
-                  type="text"
-                  className="sgcr-input sgcr-input-pill"
-                  placeholder="Próximo à praça, portão verde..."
-                  value={campos.pontoReferencia}
-                  onChange={(e) => atualizarCampo('pontoReferencia', e.target.value)}
-                  maxLength={150}
-                  disabled={salvando}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="dash-acoes-empilhadas">
+        <div className="cliente-acoes-empilhadas">
           <button
             type="button"
             className="sgcr-btn-primary"
