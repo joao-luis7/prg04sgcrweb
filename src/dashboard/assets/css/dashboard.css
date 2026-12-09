@@ -223,7 +223,6 @@
 
 .dash-kpi-grid,
 .dash-paineis-grid,
-.dash-pagamento-grid,
 .dash-produto-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -251,13 +250,7 @@
   color: var(--color-on-surface-variant);
 }
 
-/* Painel de débitos e ranking do Dashboard */
-.dash-painel-debitos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
+/* Ranking de devedores do Dashboard */
 .dash-ranking-circulo {
   width: 32px;
   height: 32px;
@@ -384,64 +377,6 @@
   color: var(--color-on-surface);
 }
 
-/* Registrar Pagamento */
-.dash-seletor-devedor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.dash-seletor-devedor-btn {
-  width: 100%;
-  border: 1px solid var(--color-outline);
-  background-color: var(--color-surface-container);
-  border-radius: var(--radius-md);
-  padding: 12px 16px;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-on-surface);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  cursor: pointer;
-}
-
-.dash-debito-card {
-  background-color: var(--color-surface-container);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.dash-debito-valor {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--color-error);
-}
-
-.dash-btn-quitar-total {
-  border: 1px solid var(--color-primary);
-  background-color: var(--color-surface-bright);
-  color: var(--color-primary);
-  border-radius: var(--radius-pill);
-  padding: 6px 14px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.dash-btn-quitar-total:hover:not(:disabled) {
-  background-color: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-}
-
 /* Cadastrar Produto + Calculadora de Lucro */
 .dash-input-prefixo-wrapper {
   position: relative;
@@ -562,10 +497,6 @@
     right: 24px;
     bottom: 24px;
     max-width: 420px;
-  }
-
-  .dash-pagamento-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

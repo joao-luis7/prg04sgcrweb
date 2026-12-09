@@ -10,20 +10,22 @@ import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairMensagemErroApi,
   formatarDataBR,
-  formatarDataHoraBR,
   formatarMoedaBRL,
   limparErroCampo,
   mapearErrosCamposApi,
 } from '../../infrastructure/utils/formatadores.ts';
+import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
+import '../assets/css/pagamento.css';
 import {
   listarPagamentosPorCliente,
   registrarPagamento,
+  validarValorPagamento,
 } from '../services/pagamento-service.ts';
 import type {
   FormaPagamentoQuitacao,
   PagamentoResponseDTO,
 } from '../types/pagamento-types.ts';
-import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
+import { ResumoDebitoCliente } from './ResumoDebitoCliente.tsx';
 
 export interface RegistrarPagamentoModalProps {
   aberto: boolean;
@@ -154,27 +156,18 @@ export function RegistrarPagamentoModal({
     setErroGeral(null);
     setErrosCampos({});
 
+    const validacao = validarValorPagamento(clienteSelecionado, valorTexto);
+    if (!validacao.valido) {
+      if (validacao.erroGeral) {
+        setErroGeral(validacao.erroGeral);
+      }
+      if (validacao.erroValor) {
+        setErrosCampos({ valorTotal: validacao.erroValor });
+      }
+      return;
+    }
+
     if (!clienteSelecionado) {
-      setErroGeral('Selecione um cliente devedor antes de registrar o pagamento.');
-      return;
-    }
-
-    const valorNumerico = Number.parseFloat(valorTexto);
-    const tetoSaldo = Number(clienteSelecionado.saldoDevedor.toFixed(2));
-
-    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      setErrosCampos({
-        valorTotal: 'Informe um valor de pagamento maior que zero.',
-      });
-      return;
-    }
-
-    if (valorNumerico > tetoSaldo) {
-      setErrosCampos({
-        valorTotal: `O pagamento não pode exceder o saldo devedor de ${formatarMoedaBRL(
-          tetoSaldo
-        )}.`,
-      });
       return;
     }
 
@@ -183,7 +176,7 @@ export function RegistrarPagamentoModal({
     try {
       const recibo = await registrarPagamento({
         clienteId: clienteSelecionado.id,
-        valorTotal: Number(valorNumerico.toFixed(2)),
+        valorTotal: validacao.valorNormalizado,
         formaPagamento,
       });
 
@@ -251,10 +244,10 @@ export function RegistrarPagamentoModal({
           onSubmit={lidarComEnvio}
           noValidate
         >
-          <div className="dash-seletor-devedor">
+          <div className="pagamento-seletor-devedor">
             <button
               type="button"
-              className="dash-seletor-devedor-btn"
+              className="pagamento-seletor-devedor-btn"
               aria-expanded={listaDevedoresAberta}
               onClick={() => setListaDevedoresAberta((aberta) => !aberta)}
               disabled={carregandoDevedores || salvando}
@@ -314,69 +307,18 @@ export function RegistrarPagamentoModal({
 
           {clienteSelecionado && (
             <>
-              <div className="dash-painel-debitos">
-                <div className="dash-debito-card">
-                  <div className="sgcr-linha-entre">
-                    <div className="sgcr-flex-coluna-min0">
-                      <strong className="sgcr-linha-titulo">
-                        Saldo Devedor em Aberto (Amortização FIFO)
-                      </strong>
-                      <p className="sgcr-linha-subtitulo">
-                        O valor pago abate automaticamente das vendas em fiado mais antigas
-                        para as mais novas.
-                      </p>
-                    </div>
-                    <span className="sgcr-pill-erro">Pendente</span>
-                  </div>
+              <ResumoDebitoCliente
+                saldoDevedor={clienteSelecionado.saldoDevedor}
+                pagamentosRecentes={pagamentosCliente}
+                carregandoHistorico={carregandoHistorico}
+                desabilitado={salvando}
+                aoQuitarSaldoTotal={() => {
+                  setValorTexto(clienteSelecionado.saldoDevedor.toFixed(2));
+                  setErrosCampos((anterior) => limparErroCampo(anterior, 'valorTotal'));
+                }}
+              />
 
-                  <div className="sgcr-linha-entre">
-                    <strong className="dash-debito-valor sgcr-texto-tabular">
-                      {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
-                    </strong>
-                    <button
-                      type="button"
-                      className="dash-btn-quitar-total"
-                      onClick={() => {
-                        setValorTexto(clienteSelecionado.saldoDevedor.toFixed(2));
-                        setErrosCampos((anterior) => limparErroCampo(anterior, 'valorTotal'));
-                      }}
-                      disabled={salvando}
-                    >
-                      Quitar saldo total
-                    </button>
-                  </div>
-                </div>
-
-                {carregandoHistorico ? (
-                  <p className="sgcr-linha-subtitulo">Carregando histórico...</p>
-                ) : (
-                  pagamentosCliente.map((pagamento) => (
-                    <div
-                      key={pagamento.id}
-                      className="sgcr-item-faixa sgcr-item-faixa--claro"
-                    >
-                      <div className="sgcr-flex-coluna-min0">
-                        <strong className="sgcr-linha-titulo">
-                          Pagamento #{pagamento.id} •{' '}
-                          {ROTULOS_FORMA_PAGAMENTO[pagamento.formaPagamento]}
-                        </strong>
-                        <span className="sgcr-linha-subtitulo">
-                          {formatarDataHoraBR(pagamento.dataHora)}
-                        </span>
-                      </div>
-
-                      <div className="sgcr-linha-acoes">
-                        <strong className="sgcr-texto-tabular">
-                          {formatarMoedaBRL(pagamento.valorTotal)}
-                        </strong>
-                        <span className="sgcr-badge-sucesso">Pago</span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              <div className="dash-pagamento-grid">
+              <div className="pagamento-campos-grid">
                 <div className="sgcr-campo">
                   <label htmlFor={`${idBase}-valor`} className="sgcr-label">
                     Valor do Pagamento

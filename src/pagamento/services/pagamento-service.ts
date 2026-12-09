@@ -1,4 +1,6 @@
+import type { ClienteResponseDTO } from '../../cliente/types/cliente-types.ts';
 import { apiGet, apiPost, listarRecentesPaginado } from '../../infrastructure/api/api-client.ts';
+import { formatarMoedaBRL } from '../../infrastructure/utils/formatadores.ts';
 import type {
   PagamentoFaturamentoResponseDTO,
   PagamentoRequestDTO,
@@ -41,4 +43,47 @@ export async function listarPagamentosPorCliente(
   idCliente: number
 ): Promise<PagamentoResponseDTO[]> {
   return apiGet<PagamentoResponseDTO[]>(`/pagamentos/cliente/${idCliente}`);
+}
+
+export type ResultadoValidacaoPagamento =
+  | { valido: true; valorNormalizado: number }
+  | { valido: false; erroGeral?: string; erroValor?: string };
+
+/**
+ * Valida cliente selecionado, valor positivo e teto do saldo devedor para amortização FIFO (DOM-01).
+ */
+export function validarValorPagamento(
+  clienteSelecionado: Pick<ClienteResponseDTO, 'saldoDevedor'> | null,
+  valorTexto: string
+): ResultadoValidacaoPagamento {
+  if (!clienteSelecionado) {
+    return {
+      valido: false,
+      erroGeral: 'Selecione um cliente devedor antes de registrar o pagamento.',
+    };
+  }
+
+  const valorNumerico = Number.parseFloat(valorTexto);
+  const tetoSaldo = Number(clienteSelecionado.saldoDevedor.toFixed(2));
+
+  if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
+    return {
+      valido: false,
+      erroValor: 'Informe um valor de pagamento maior que zero.',
+    };
+  }
+
+  if (valorNumerico > tetoSaldo) {
+    return {
+      valido: false,
+      erroValor: `O pagamento não pode exceder o saldo devedor de ${formatarMoedaBRL(
+        tetoSaldo
+      )}.`,
+    };
+  }
+
+  return {
+    valido: true,
+    valorNormalizado: Number(valorNumerico.toFixed(2)),
+  };
 }
