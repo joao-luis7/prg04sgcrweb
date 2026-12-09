@@ -223,7 +223,6 @@
 
 .dash-kpi-grid,
 .dash-paineis-grid,
-.dash-adicionar-produto-row,
 .dash-pagamento-grid,
 .dash-produto-grid {
   display: grid;
@@ -316,11 +315,6 @@
   width: 100%;
 }
 
-.dash-btn-confirmar-venda {
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
 /* Cadastro de Cliente */
 .dash-bloco-endereco {
   display: flex;
@@ -388,83 +382,6 @@
   font-size: 16px;
   font-weight: 700;
   color: var(--color-on-surface);
-}
-
-/* Registro de Venda */
-.dash-forma-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.dash-forma-pill {
-  border: 1px solid var(--color-outline);
-  background-color: var(--color-surface-container);
-  color: var(--color-on-surface);
-  border-radius: var(--radius-pill);
-  padding: 8px 12px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--motion-state), border-color var(--motion-state);
-}
-
-.dash-forma-pill--ativa {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.dash-carrinho-lista {
-  list-style: none;
-  margin: var(--space-2) 0 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.dash-carrinho-item-controles {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.dash-btn-qtd {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-outline);
-  background-color: var(--color-surface-bright);
-  color: var(--color-on-surface);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.dash-btn-qtd:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.dash-carrinho-qtd-valor {
-  min-width: 22px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.dash-carrinho-subtotal {
-  font-size: 13px;
-  margin-left: var(--space-1);
-}
-
-.dash-btn-remover-item {
-  border: none;
-  background: transparent;
-  color: var(--color-error);
-  cursor: pointer;
-  padding: 4px 6px;
 }
 
 /* Registrar Pagamento */
@@ -645,14 +562,6 @@
     right: 24px;
     bottom: 24px;
     max-width: 420px;
-  }
-
-  .dash-forma-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .dash-adicionar-produto-row {
-    grid-template-columns: minmax(0, 1fr) 92px auto;
   }
 
   .dash-pagamento-grid {

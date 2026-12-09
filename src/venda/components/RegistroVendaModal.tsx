@@ -16,6 +16,7 @@ import {
 } from '../../infrastructure/utils/formatadores.ts';
 import { listarProdutosAtivosComCategoria } from '../../produto/services/produto-service.ts';
 import type { ProdutoResponseDTO } from '../../produto/types/produto-types.ts';
+import '../assets/css/venda.css';
 import { registrarVenda } from '../services/venda-service.ts';
 import {
   FORMAS_PAGAMENTO,
@@ -23,20 +24,21 @@ import {
   type FormaPagamento,
   type VendaResponseDTO,
 } from '../types/venda-types.ts';
+import {
+  alterarQuantidadeItemCarrinho,
+  calcularTotalEstimadoCarrinho,
+  removerItemDoCarrinho,
+  tentarAdicionarItemAoCarrinho,
+  validarConfirmacaoVenda,
+  type ItemCarrinhoVenda,
+} from '../utils/carrinho-venda.ts';
+import { CarrinhoVendaSecao } from './CarrinhoVendaSecao.tsx';
 
 export interface RegistroVendaModalProps {
   aberto: boolean;
   clienteIdInicial?: number | null;
   aoFechar: () => void;
   aoRegistrarSucesso: (venda: VendaResponseDTO) => void;
-}
-
-interface ItemCarrinhoVisual {
-  produtoId: number;
-  nome: string;
-  precoUnidade: number;
-  quantidade: number;
-  estoqueDisponivel: number;
 }
 
 const TRINTA_DIAS_EM_MS = 30 * 24 * 60 * 60 * 1000;
@@ -70,7 +72,7 @@ export function RegistroVendaModal({
   );
   const [produtoSelecionadoId, setProdutoSelecionadoId] = useState('');
   const [quantidadeSelecionada, setQuantidadeSelecionada] = useState('1');
-  const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinhoVisual[]>([]);
+  const [itensCarrinho, setItensCarrinho] = useState<ItemCarrinhoVenda[]>([]);
 
   const [salvando, setSalvando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
@@ -132,89 +134,31 @@ export function RegistroVendaModal({
 
   function adicionarItemAoCarrinho(): void {
     setErroGeral(null);
+    const resultado = tentarAdicionarItemAoCarrinho(
+      itensCarrinho,
+      produtos,
+      produtoSelecionadoId,
+      quantidadeSelecionada
+    );
 
-    if (!produtoSelecionadoId) {
-      setErrosCampos((anterior) => ({
-        ...anterior,
-        produto: 'Selecione um produto para adicionar ao carrinho.',
-      }));
-      return;
-    }
-
-    const produtoId = Number(produtoSelecionadoId);
-    const produto = produtos.find((item) => item.id === produtoId);
-
-    if (!produto) {
-      setErrosCampos((anterior) => ({
-        ...anterior,
-        produto: 'Produto selecionado não encontrado.',
-      }));
-      return;
-    }
-
-    const quantidadeInteira = Number.parseInt(quantidadeSelecionada, 10);
-    if (!Number.isFinite(quantidadeInteira) || quantidadeInteira < 1) {
-      setErrosCampos((anterior) => ({
-        ...anterior,
-        produto: 'Informe uma quantidade inteira igual ou superior a 1.',
-      }));
-      return;
-    }
-
-    const itemExistente = itensCarrinho.find((item) => item.produtoId === produto.id);
-    const novaQuantidade = (itemExistente?.quantidade ?? 0) + quantidadeInteira;
-
-    if (novaQuantidade > produto.quantidadeEstoque) {
-      setErrosCampos((anterior) => ({
-        ...anterior,
-        produto: `Estoque insuficiente para "${produto.nome}". Disponível: ${produto.quantidadeEstoque} unidade(s).`,
-      }));
+    if (!resultado.sucesso) {
+      setErrosCampos((anterior) => ({ ...anterior, produto: resultado.mensagemErro }));
       return;
     }
 
     setErrosCampos((anterior) => limparErroCampo(anterior, 'produto'));
-
-    if (itemExistente) {
-      setItensCarrinho((anterior) =>
-        anterior.map((item) =>
-          item.produtoId === produto.id ? { ...item, quantidade: novaQuantidade } : item
-        )
-      );
-    } else {
-      setItensCarrinho((anterior) => [
-        ...anterior,
-        {
-          produtoId: produto.id,
-          nome: produto.nome,
-          precoUnidade: produto.precoUnidade,
-          quantidade: quantidadeInteira,
-          estoqueDisponivel: produto.quantidadeEstoque,
-        },
-      ]);
-    }
-
+    setItensCarrinho(resultado.itens);
     setProdutoSelecionadoId('');
     setQuantidadeSelecionada('1');
   }
 
   function atualizarQuantidadeItem(produtoId: number, delta: number): void {
     setErroGeral(null);
-    setItensCarrinho((anterior) =>
-      anterior.map((item) => {
-        if (item.produtoId !== produtoId) {
-          return item;
-        }
-        const proximaQuantidade = item.quantidade + delta;
-        if (proximaQuantidade < 1 || proximaQuantidade > item.estoqueDisponivel) {
-          return item;
-        }
-        return { ...item, quantidade: proximaQuantidade };
-      })
-    );
+    setItensCarrinho((anterior) => alterarQuantidadeItemCarrinho(anterior, produtoId, delta));
   }
 
   function removerItem(produtoId: number): void {
-    setItensCarrinho((anterior) => anterior.filter((item) => item.produtoId !== produtoId));
+    setItensCarrinho((anterior) => removerItemDoCarrinho(anterior, produtoId));
   }
 
   async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
@@ -226,17 +170,16 @@ export function RegistroVendaModal({
     setErroGeral(null);
     setErrosCampos({});
 
-    if (itensCarrinho.length === 0) {
-      setErroGeral('Adicione pelo menos um produto ao carrinho antes de confirmar a venda.');
-      return;
-    }
-
     const clienteId = clienteSelecionadoId ? Number(clienteSelecionadoId) : null;
+    const errosValidacao = validarConfirmacaoVenda(itensCarrinho, formaPagamento, clienteId);
 
-    if (formaPagamento === 'FIADO' && clienteId === null) {
-      setErrosCampos({
-        clienteId: 'Vendas em Fiado exigem um cliente cadastrado identificado.',
-      });
+    if (errosValidacao) {
+      if (errosValidacao.erroGeral) {
+        setErroGeral(errosValidacao.erroGeral);
+      }
+      if (errosValidacao.erroCliente) {
+        setErrosCampos({ clienteId: errosValidacao.erroCliente });
+      }
       return;
     }
 
@@ -267,10 +210,7 @@ export function RegistroVendaModal({
     }
   }
 
-  const totalEstimado = itensCarrinho.reduce(
-    (soma, item) => soma + item.precoUnidade * item.quantidade,
-    0
-  );
+  const totalEstimado = calcularTotalEstimadoCarrinho(itensCarrinho);
   const dataVencimentoTexto =
     formaPagamento === 'FIADO' ? dataVencimentoFiadoTexto : 'À vista';
 
@@ -287,7 +227,7 @@ export function RegistroVendaModal({
       <button
         type="submit"
         form={idFormulario}
-        className="sgcr-btn-primary dash-btn-confirmar-venda"
+        className="sgcr-btn-primary venda-btn-confirmar"
         disabled={carregandoOpcoes || salvando || itensCarrinho.length === 0}
       >
         {salvando ? 'CONFIRMANDO...' : 'CONFIRMAR'}
@@ -358,14 +298,14 @@ export function RegistroVendaModal({
 
         <div className="sgcr-campo">
           <span className="sgcr-label">Forma de Pagamento</span>
-          <div className="dash-forma-grid" role="group" aria-label="Forma de Pagamento">
+          <div className="venda-forma-grid" role="group" aria-label="Forma de Pagamento">
             {FORMAS_PAGAMENTO.map((forma) => {
               const selecionada = formaPagamento === forma;
               return (
                 <button
                   key={forma}
                   type="button"
-                  className={`dash-forma-pill${selecionada ? ' dash-forma-pill--ativa' : ''}`}
+                  className={`venda-forma-pill${selecionada ? ' venda-forma-pill--ativa' : ''}`}
                   aria-pressed={selecionada}
                   onClick={() => {
                     setFormaPagamento(forma);
@@ -408,119 +348,24 @@ export function RegistroVendaModal({
           </div>
         </div>
 
-        <div className="sgcr-campo">
-          <label htmlFor={`${idBase}-produto`} className="sgcr-label">
-            Produto(s)
-          </label>
-          <div className="dash-adicionar-produto-row">
-            <select
-              id={`${idBase}-produto`}
-              className={`sgcr-input sgcr-input-pill sgcr-flex-min0${
-                errosCampos.produto ? ' sgcr-input--invalido' : ''
-              }`}
-              value={produtoSelecionadoId}
-              onChange={(e) => {
-                setProdutoSelecionadoId(e.target.value);
-                setErrosCampos((anterior) => limparErroCampo(anterior, 'produto'));
-              }}
-              disabled={carregandoOpcoes || salvando}
-            >
-              <option value="">
-                {carregandoOpcoes ? 'Carregando produtos...' : 'Selecione um produto...'}
-              </option>
-              {produtos.map((produto) => {
-                const semEstoque = produto.quantidadeEstoque <= 0;
-                return (
-                  <option
-                    key={produto.id}
-                    value={String(produto.id)}
-                    disabled={semEstoque}
-                  >
-                    {produto.nome} — {formatarMoedaBRL(produto.precoUnidade)} (
-                    {semEstoque ? 'Sem estoque' : `Estoque: ${produto.quantidadeEstoque}`})
-                  </option>
-                );
-              })}
-            </select>
-
-            <input
-              type="number"
-              aria-label="Quantidade do produto"
-              className="sgcr-input sgcr-input-pill sgcr-flex-min0"
-              min={1}
-              step={1}
-              value={quantidadeSelecionada}
-              onChange={(e) => setQuantidadeSelecionada(e.target.value)}
-              disabled={carregandoOpcoes || salvando}
-            />
-
-            <button
-              type="button"
-              className="sgcr-btn-secondary"
-              onClick={adicionarItemAoCarrinho}
-              disabled={carregandoOpcoes || salvando}
-            >
-              <i className="fa-solid fa-plus" aria-hidden="true" />
-              <span>Adicionar</span>
-            </button>
-          </div>
-          {errosCampos.produto && (
-            <span className="sgcr-erro-campo">{errosCampos.produto}</span>
-          )}
-
-          {itensCarrinho.length > 0 && (
-            <ul className="dash-carrinho-lista" aria-label="Itens selecionados">
-              {itensCarrinho.map((item) => (
-                <li key={item.produtoId} className="sgcr-item-faixa sgcr-item-faixa--suave">
-                  <div className="sgcr-flex-coluna-min0">
-                    <strong className="sgcr-linha-titulo">{item.nome}</strong>
-                    <span className="sgcr-linha-subtitulo">
-                      {formatarMoedaBRL(item.precoUnidade)} un.
-                    </span>
-                  </div>
-
-                  <div className="dash-carrinho-item-controles">
-                    <button
-                      type="button"
-                      className="dash-btn-qtd"
-                      aria-label={`Diminuir quantidade de ${item.nome}`}
-                      onClick={() => atualizarQuantidadeItem(item.produtoId, -1)}
-                      disabled={salvando || item.quantidade <= 1}
-                    >
-                      -
-                    </button>
-                    <span className="dash-carrinho-qtd-valor sgcr-texto-tabular">
-                      {item.quantidade}
-                    </span>
-                    <button
-                      type="button"
-                      className="dash-btn-qtd"
-                      aria-label={`Aumentar quantidade de ${item.nome}`}
-                      onClick={() => atualizarQuantidadeItem(item.produtoId, 1)}
-                      disabled={salvando || item.quantidade >= item.estoqueDisponivel}
-                    >
-                      +
-                    </button>
-
-                    <strong className="dash-carrinho-subtotal sgcr-texto-tabular">
-                      {formatarMoedaBRL(item.precoUnidade * item.quantidade)}
-                    </strong>
-
-                    <button
-                      type="button"
-                      className="dash-btn-remover-item"
-                      aria-label={`Remover ${item.nome}`}
-                      onClick={() => removerItem(item.produtoId)}
-                      disabled={salvando}
-                    >
-                      <i className="fa-solid fa-trash" aria-hidden="true" />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <CarrinhoVendaSecao
+          idCampoProduto={`${idBase}-produto`}
+          produtos={produtos}
+          produtoSelecionadoId={produtoSelecionadoId}
+          quantidadeSelecionada={quantidadeSelecionada}
+          itensCarrinho={itensCarrinho}
+          erroProduto={errosCampos.produto}
+          desabilitado={salvando}
+          carregandoProdutos={carregandoOpcoes}
+          aoMudarProduto={(produtoId) => {
+            setProdutoSelecionadoId(produtoId);
+            setErrosCampos((anterior) => limparErroCampo(anterior, 'produto'));
+          }}
+          aoMudarQuantidade={setQuantidadeSelecionada}
+          aoAdicionarItem={adicionarItemAoCarrinho}
+          aoAlterarQuantidadeItem={atualizarQuantidadeItem}
+          aoRemoverItem={removerItem}
+        />
 
         <div className="sgcr-campo">
           <label htmlFor={`${idBase}-total`} className="sgcr-label">
