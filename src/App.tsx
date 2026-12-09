@@ -5,6 +5,7 @@ import AuthenticatedLayout from './auth/components/AuthenticatedLayout.tsx';
 import LoginPage from './auth/pages/LoginPage.tsx';
 import ContaPage from './auth/pages/ContaPage.tsx';
 import DashboardPage from './dashboard/pages/DashboardPage.tsx';
+import ClientesPage from './cliente/pages/ClientesPage.tsx';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route element={<PrivateRoute />}>
             <Route element={<AuthenticatedLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/clientes" element={<ClientesPage />} />
               <Route path="/conta" element={<ContaPage />} />
             </Route>
           </Route>
