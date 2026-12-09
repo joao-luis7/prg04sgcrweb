@@ -700,6 +700,229 @@ body.layout-pagina {
   line-height: 18px;
 }
 
+/* Utilitários Transversais de Layout, Listas, Dropdowns e Pílulas */
+.sgcr-flex-min0 {
+  min-width: 0;
+  text-align: left;
+}
+
+.sgcr-flex-coluna-min0 {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.sgcr-linha-entre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sgcr-linha-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sgcr-linha-titulo {
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.sgcr-linha-subtitulo {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.sgcr-texto-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sgcr-grid-dupla {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.sgcr-input-pill {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container);
+  border-color: var(--color-outline);
+}
+
+.sgcr-input-branco {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
+  border-color: var(--color-outline);
+}
+
+.sgcr-input-readonly {
+  color: var(--color-on-surface-variant);
+  cursor: default;
+}
+
+.sgcr-textarea-suave {
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-container);
+  border-color: var(--color-outline);
+  resize: vertical;
+}
+
+.sgcr-erro-campo {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.sgcr-estado-vazio {
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  color: var(--color-on-surface-variant);
+}
+
+.sgcr-estado-vazio i {
+  font-size: 28px;
+  color: var(--color-primary);
+}
+
+.sgcr-estado-vazio p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sgcr-lista-faixas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sgcr-item-faixa {
+  background-color: var(--color-surface-container-highest);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sgcr-item-faixa--suave {
+  background-color: var(--color-surface-container);
+  padding: 10px 12px;
+  gap: var(--space-2);
+}
+
+.sgcr-item-faixa--claro {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline-variant);
+  padding: 10px 14px;
+  gap: var(--space-2);
+}
+
+.sgcr-item-faixa-esquerda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.sgcr-dropdown-lista {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sgcr-dropdown-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-default);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.sgcr-dropdown-item:hover,
+.sgcr-dropdown-item--ativo {
+  background-color: var(--color-surface-container);
+}
+
+.sgcr-pill-primario,
+.sgcr-pill-erro,
+.sgcr-pill-info,
+.sgcr-pill-neutro,
+.sgcr-badge-sucesso {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.sgcr-pill-primario {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.sgcr-pill-erro {
+  background-color: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.sgcr-pill-info {
+  background-color: var(--color-info-container);
+  color: var(--color-on-info-container);
+}
+
+.sgcr-pill-neutro {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.sgcr-badge-sucesso {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
 /* Media Queries Incrementais (Mobile First Estrito) */
 @media (min-width: 601px) {
   .app-main {
@@ -730,6 +953,14 @@ body.layout-pagina {
 
   .sgcr-modal-footer > button {
     width: auto;
+  }
+
+  .sgcr-grid-dupla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sgcr-item-faixa {
+    padding: var(--space-4);
   }
 }
 

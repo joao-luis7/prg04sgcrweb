@@ -223,7 +223,7 @@ export function CadastrarProdutoModal({
             <input
               id={`${idBase}-nome`}
               type="text"
-              className={`sgcr-input dash-input-pill${
+              className={`sgcr-input sgcr-input-pill${
                 errosCampos.nome ? ' sgcr-input--invalido' : ''
               }`}
               placeholder="Ex: Tênis Adidas Runfalcon 3"
@@ -234,20 +234,20 @@ export function CadastrarProdutoModal({
               maxLength={120}
               disabled={salvando}
             />
-            {errosCampos.nome && <span className="dash-erro-campo">{errosCampos.nome}</span>}
+            {errosCampos.nome && <span className="sgcr-erro-campo">{errosCampos.nome}</span>}
           </div>
 
           <div className="sgcr-campo">
-            <div className="dash-linha-entre">
+            <div className="sgcr-linha-entre">
               <label htmlFor={`${idBase}-descricao`} className="sgcr-label">
                 Descrição
               </label>
-              <span className="dash-linha-subtitulo">Opcional</span>
+              <span className="sgcr-linha-subtitulo">Opcional</span>
             </div>
             <textarea
               id={`${idBase}-descricao`}
               rows={3}
-              className={`sgcr-input dash-textarea-suave${
+              className={`sgcr-input sgcr-textarea-suave${
                 errosCampos.descricao ? ' sgcr-input--invalido' : ''
               }`}
               placeholder="Detalhes do produto, tamanho, cor ou observações..."
@@ -257,11 +257,11 @@ export function CadastrarProdutoModal({
               disabled={salvando}
             />
             {errosCampos.descricao && (
-              <span className="dash-erro-campo">{errosCampos.descricao}</span>
+              <span className="sgcr-erro-campo">{errosCampos.descricao}</span>
             )}
           </div>
 
-          <div className="dash-grid-dupla">
+          <div className="sgcr-grid-dupla">
             <div className="sgcr-campo">
               <label htmlFor={`${idBase}-estoque`} className="sgcr-label">
                 Estoque atual
@@ -271,7 +271,7 @@ export function CadastrarProdutoModal({
                 type="number"
                 min={0}
                 step={1}
-                className={`sgcr-input dash-input-pill dash-texto-tabular${
+                className={`sgcr-input sgcr-input-pill sgcr-texto-tabular${
                   errosCampos.quantidadeEstoque ? ' sgcr-input--invalido' : ''
                 }`}
                 value={campos.quantidadeEstoque}
@@ -280,7 +280,7 @@ export function CadastrarProdutoModal({
                 disabled={salvando}
               />
               {errosCampos.quantidadeEstoque && (
-                <span className="dash-erro-campo">{errosCampos.quantidadeEstoque}</span>
+                <span className="sgcr-erro-campo">{errosCampos.quantidadeEstoque}</span>
               )}
             </div>
 
@@ -290,7 +290,7 @@ export function CadastrarProdutoModal({
               </label>
               <select
                 id={`${idBase}-categoria`}
-                className="sgcr-input dash-input-pill"
+                className="sgcr-input sgcr-input-pill"
                 value={campos.categoriaId}
                 onChange={(e) => atualizarCampo('categoriaId', e.target.value)}
                 disabled={carregandoCategorias || salvando}
@@ -316,7 +316,7 @@ export function CadastrarProdutoModal({
                 type="number"
                 min="0.01"
                 step="0.01"
-                className={`sgcr-input dash-input-pill dash-input-com-prefixo dash-texto-tabular${
+                className={`sgcr-input sgcr-input-pill dash-input-com-prefixo sgcr-texto-tabular${
                   errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
                 }`}
                 placeholder="0,00"
@@ -327,7 +327,7 @@ export function CadastrarProdutoModal({
               />
             </div>
             {errosCampos.precoUnidade && (
-              <span className="dash-erro-campo">{errosCampos.precoUnidade}</span>
+              <span className="sgcr-erro-campo">{errosCampos.precoUnidade}</span>
             )}
           </div>
         </div>
@@ -338,8 +338,8 @@ export function CadastrarProdutoModal({
               <i className="fa-solid fa-calculator" />
             </div>
             <div>
-              <h3 className="dash-linha-titulo">Calculadora de Lucro</h3>
-              <p className="dash-linha-subtitulo">
+              <h3 className="sgcr-linha-titulo">Calculadora de Lucro</h3>
+              <p className="sgcr-linha-subtitulo">
                 Informe o custo e a margem desejada para calcular o preço ideal.
               </p>
             </div>
@@ -357,7 +357,7 @@ export function CadastrarProdutoModal({
                   type="number"
                   min="0"
                   step="0.01"
-                  className={`sgcr-input dash-input-branco dash-input-com-prefixo dash-texto-tabular${
+                  className={`sgcr-input sgcr-input-branco dash-input-com-prefixo sgcr-texto-tabular${
                     errosCampos.precoCusto ? ' sgcr-input--invalido' : ''
                   }`}
                   placeholder="0,00"
@@ -368,7 +368,7 @@ export function CadastrarProdutoModal({
                 />
               </div>
               {errosCampos.precoCusto && (
-                <span className="dash-erro-campo">{errosCampos.precoCusto}</span>
+                <span className="sgcr-erro-campo">{errosCampos.precoCusto}</span>
               )}
             </div>
 
@@ -382,7 +382,7 @@ export function CadastrarProdutoModal({
                   type="number"
                   min="0"
                   step="0.1"
-                  className="sgcr-input dash-input-branco dash-input-com-sufixo dash-texto-tabular"
+                  className="sgcr-input sgcr-input-branco dash-input-com-sufixo sgcr-texto-tabular"
                   value={campos.margemLucro}
                   onChange={(e) => atualizarCampo('margemLucro', e.target.value)}
                   disabled={salvando}
@@ -393,7 +393,7 @@ export function CadastrarProdutoModal({
 
             <div className="sgcr-campo">
               <span className="sgcr-label">Preço de Venda Ideal</span>
-              <div className="dash-preco-ideal dash-texto-tabular">
+              <div className="dash-preco-ideal sgcr-texto-tabular">
                 {formatarMoedaBRL(precoVendaIdeal)}
               </div>
               <button

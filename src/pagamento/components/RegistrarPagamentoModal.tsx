@@ -240,7 +240,7 @@ export function RegistrarPagamentoModal({
       <AlertaErro mensagem={erroGeral} />
 
       {!carregandoDevedores && !erroCarga && devedores.length === 0 ? (
-        <div className="dash-estado-vazio">
+        <div className="sgcr-estado-vazio">
           <i className="fa-solid fa-circle-check" aria-hidden="true" />
           <p>Nenhum cliente possui saldo devedor em aberto no momento.</p>
         </div>
@@ -259,7 +259,7 @@ export function RegistrarPagamentoModal({
               onClick={() => setListaDevedoresAberta((aberta) => !aberta)}
               disabled={carregandoDevedores || salvando}
             >
-              <span className="dash-flex-min0">
+              <span className="sgcr-flex-min0">
                 {carregandoDevedores
                   ? 'Carregando clientes devedores...'
                   : clienteSelecionado
@@ -267,9 +267,9 @@ export function RegistrarPagamentoModal({
                     : 'Cliente Vinculado'}
               </span>
 
-              <span className="dash-linha-acoes">
+              <span className="sgcr-linha-acoes">
                 {clienteSelecionado && (
-                  <span className="dash-pill-erro dash-texto-tabular">
+                  <span className="sgcr-pill-erro sgcr-texto-tabular">
                     {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
                   </span>
                 )}
@@ -284,7 +284,7 @@ export function RegistrarPagamentoModal({
 
             {listaDevedoresAberta && devedores.length > 0 && (
               <div
-                className="dash-dropdown-lista"
+                className="sgcr-dropdown-lista"
                 role="listbox"
                 aria-label="Clientes devedores"
               >
@@ -296,13 +296,13 @@ export function RegistrarPagamentoModal({
                       type="button"
                       role="option"
                       aria-selected={selecionado}
-                      className={`dash-dropdown-item${
-                        selecionado ? ' dash-dropdown-item--ativo' : ''
+                      className={`sgcr-dropdown-item${
+                        selecionado ? ' sgcr-dropdown-item--ativo' : ''
                       }`}
                       onClick={() => selecionarCliente(devedor)}
                     >
-                      <span className="dash-linha-titulo">{devedor.nome}</span>
-                      <span className="dash-pill-erro dash-texto-tabular">
+                      <span className="sgcr-linha-titulo">{devedor.nome}</span>
+                      <span className="sgcr-pill-erro sgcr-texto-tabular">
                         {formatarMoedaBRL(devedor.saldoDevedor)}
                       </span>
                     </button>
@@ -316,21 +316,21 @@ export function RegistrarPagamentoModal({
             <>
               <div className="dash-painel-debitos">
                 <div className="dash-debito-card">
-                  <div className="dash-linha-entre">
-                    <div className="dash-flex-coluna-min0">
-                      <strong className="dash-linha-titulo">
+                  <div className="sgcr-linha-entre">
+                    <div className="sgcr-flex-coluna-min0">
+                      <strong className="sgcr-linha-titulo">
                         Saldo Devedor em Aberto (Amortização FIFO)
                       </strong>
-                      <p className="dash-linha-subtitulo">
+                      <p className="sgcr-linha-subtitulo">
                         O valor pago abate automaticamente das vendas em fiado mais antigas
                         para as mais novas.
                       </p>
                     </div>
-                    <span className="dash-pill-erro">Pendente</span>
+                    <span className="sgcr-pill-erro">Pendente</span>
                   </div>
 
-                  <div className="dash-linha-entre">
-                    <strong className="dash-debito-valor dash-texto-tabular">
+                  <div className="sgcr-linha-entre">
+                    <strong className="dash-debito-valor sgcr-texto-tabular">
                       {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
                     </strong>
                     <button
@@ -348,28 +348,28 @@ export function RegistrarPagamentoModal({
                 </div>
 
                 {carregandoHistorico ? (
-                  <p className="dash-linha-subtitulo">Carregando histórico...</p>
+                  <p className="sgcr-linha-subtitulo">Carregando histórico...</p>
                 ) : (
                   pagamentosCliente.map((pagamento) => (
                     <div
                       key={pagamento.id}
-                      className="dash-item-faixa dash-item-faixa--claro"
+                      className="sgcr-item-faixa sgcr-item-faixa--claro"
                     >
-                      <div className="dash-flex-coluna-min0">
-                        <strong className="dash-linha-titulo">
+                      <div className="sgcr-flex-coluna-min0">
+                        <strong className="sgcr-linha-titulo">
                           Pagamento #{pagamento.id} •{' '}
                           {ROTULOS_FORMA_PAGAMENTO[pagamento.formaPagamento]}
                         </strong>
-                        <span className="dash-linha-subtitulo">
+                        <span className="sgcr-linha-subtitulo">
                           {formatarDataHoraBR(pagamento.dataHora)}
                         </span>
                       </div>
 
-                      <div className="dash-linha-acoes">
-                        <strong className="dash-texto-tabular">
+                      <div className="sgcr-linha-acoes">
+                        <strong className="sgcr-texto-tabular">
                           {formatarMoedaBRL(pagamento.valorTotal)}
                         </strong>
-                        <span className="dash-badge-sucesso">Pago</span>
+                        <span className="sgcr-badge-sucesso">Pago</span>
                       </div>
                     </div>
                   ))
@@ -387,7 +387,7 @@ export function RegistrarPagamentoModal({
                     step="0.01"
                     min="0.01"
                     max={clienteSelecionado.saldoDevedor}
-                    className={`sgcr-input dash-input-pill dash-texto-tabular${
+                    className={`sgcr-input sgcr-input-pill sgcr-texto-tabular${
                       errosCampos.valorTotal ? ' sgcr-input--invalido' : ''
                     }`}
                     placeholder="0,00"
@@ -399,11 +399,11 @@ export function RegistrarPagamentoModal({
                     required
                     disabled={salvando}
                   />
-                  <span className="dash-linha-subtitulo">
+                  <span className="sgcr-linha-subtitulo">
                     Máximo: {formatarMoedaBRL(clienteSelecionado.saldoDevedor)}
                   </span>
                   {errosCampos.valorTotal && (
-                    <span className="dash-erro-campo">{errosCampos.valorTotal}</span>
+                    <span className="sgcr-erro-campo">{errosCampos.valorTotal}</span>
                   )}
                 </div>
 
@@ -414,7 +414,7 @@ export function RegistrarPagamentoModal({
                   <input
                     id={`${idBase}-data`}
                     type="text"
-                    className="sgcr-input dash-input-pill dash-input-readonly"
+                    className="sgcr-input sgcr-input-pill sgcr-input-readonly"
                     value={dataHojeTexto}
                     readOnly
                   />
@@ -426,7 +426,7 @@ export function RegistrarPagamentoModal({
                   </label>
                   <select
                     id={`${idBase}-metodo`}
-                    className="sgcr-input dash-input-pill"
+                    className="sgcr-input sgcr-input-pill"
                     value={formaPagamento}
                     onChange={(e) =>
                       setFormaPagamento(e.target.value as FormaPagamentoQuitacao)

@@ -15,59 +15,10 @@
   margin: 0 auto;
 }
 
-/* Utilitários compartilhados do módulo */
-.dash-flex-min0 {
-  min-width: 0;
-  text-align: left;
-}
-
-.dash-flex-coluna-min0 {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.dash-linha-entre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.dash-linha-acoes {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.dash-linha-titulo {
-  display: block;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  color: var(--color-on-surface);
-  overflow-wrap: anywhere;
-}
-
-.dash-linha-subtitulo {
-  display: block;
-  margin: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-on-surface-variant);
-  overflow-wrap: anywhere;
-}
-
+/* Utilitários locais do módulo */
 .dash-texto-sucesso {
   color: var(--color-success);
   font-weight: 600;
-}
-
-.dash-texto-tabular {
-  font-variant-numeric: tabular-nums;
 }
 
 .dash-secao-card,
@@ -202,19 +153,7 @@
   border: 1px solid var(--color-surface-container-low);
 }
 
-/* Dropdown unificado (busca de clientes e lista de devedores) */
-.dash-dropdown-lista {
-  background-color: var(--color-surface-bright);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-md);
-  max-height: 240px;
-  overflow-y: auto;
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
+/* Sugestões da busca de clientes */
 .dash-busca-sugestoes {
   position: absolute;
   top: calc(100% + 6px);
@@ -222,27 +161,6 @@
   right: 0;
   z-index: 30;
   box-shadow: var(--shadow-elevated);
-}
-
-.dash-dropdown-item {
-  width: 100%;
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-default);
-  padding: 10px 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--motion-state);
-}
-
-.dash-dropdown-item:hover,
-.dash-dropdown-item--ativo {
-  background-color: var(--color-surface-container);
 }
 
 .dash-busca-sugestao-vazio {
@@ -305,7 +223,6 @@
 
 .dash-kpi-grid,
 .dash-paineis-grid,
-.dash-grid-dupla,
 .dash-adicionar-produto-row,
 .dash-pagamento-grid,
 .dash-produto-grid {
@@ -335,48 +252,11 @@
   color: var(--color-on-surface-variant);
 }
 
-/* Listas e Faixas Unificadas (Movimentações, Devedores, Estoque, Carrinho, Histórico) */
-.dash-lista-faixas,
+/* Painel de débitos e ranking do Dashboard */
 .dash-painel-debitos {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-}
-
-.dash-painel-debitos {
   gap: var(--space-2);
-}
-
-.dash-item-faixa {
-  background-color: var(--color-surface-container-highest);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.dash-item-faixa--suave {
-  background-color: var(--color-surface-container);
-  padding: 10px 12px;
-  gap: var(--space-2);
-}
-
-.dash-item-faixa--claro {
-  background-color: var(--color-surface-bright);
-  border: 1px solid var(--color-outline-variant);
-  padding: 10px 14px;
-  gap: var(--space-2);
-}
-
-.dash-item-faixa-esquerda {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  flex: 1;
 }
 
 .dash-ranking-circulo {
@@ -392,50 +272,6 @@
   font-weight: 600;
   color: var(--color-on-surface);
   flex-shrink: 0;
-}
-
-/* Pílulas Semânticas */
-.dash-pill-primario,
-.dash-pill-erro,
-.dash-pill-info,
-.dash-pill-neutro,
-.dash-badge-sucesso {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  padding: 4px 14px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  max-width: 100%;
-  white-space: nowrap;
-}
-
-.dash-pill-primario {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.dash-pill-erro {
-  background-color: var(--color-error);
-  color: var(--color-on-error);
-}
-
-.dash-pill-info {
-  background-color: var(--color-info-container);
-  color: var(--color-on-info-container);
-}
-
-.dash-pill-neutro {
-  background-color: var(--color-secondary);
-  color: var(--color-on-secondary);
-}
-
-.dash-badge-sucesso {
-  background-color: var(--color-primary-container);
-  color: var(--color-on-primary-container);
 }
 
 /* Toast flutuante */
@@ -465,61 +301,8 @@
 }
 
 /* ==========================================================================
-   Estilos Específicos dos 4 Modais (.dash-*)
+   Estilos Específicos dos 4 Modais (.dash-*) — migrados nas Tasks 05-08
    ========================================================================== */
-
-.dash-input-pill {
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-container);
-  border-color: var(--color-outline);
-}
-
-.dash-input-branco {
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-bright);
-  border-color: var(--color-outline);
-}
-
-.dash-input-readonly {
-  color: var(--color-on-surface-variant);
-  cursor: default;
-}
-
-.dash-textarea-suave {
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface-container);
-  border-color: var(--color-outline);
-  resize: vertical;
-}
-
-.dash-erro-campo {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-error);
-  font-weight: 500;
-}
-
-.dash-estado-vazio {
-  background-color: var(--color-surface-container);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  text-align: center;
-  color: var(--color-on-surface-variant);
-}
-
-.dash-estado-vazio i {
-  font-size: 28px;
-  color: var(--color-primary);
-}
-
-.dash-estado-vazio p {
-  margin: 0;
-  font-size: 14px;
-}
 
 .dash-acoes-empilhadas {
   display: flex;
@@ -853,13 +636,8 @@
     justify-content: space-between;
   }
 
-  .dash-kpi-grid,
-  .dash-grid-dupla {
+  .dash-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dash-item-faixa {
-    padding: var(--space-4);
   }
 
   .dash-toast {

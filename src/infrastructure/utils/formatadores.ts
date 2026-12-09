@@ -76,6 +76,20 @@ export function extrairDigitosTelefone(valor: string): string {
 }
 
 /**
+ * Aplica máscara progressiva de telefone brasileiro ((00) 90000-0000) durante a digitação.
+ */
+export function formatarMascaraTelefone(valor: string): string {
+  const digitos = extrairDigitosTelefone(valor);
+  if (digitos.length <= 2) {
+    return digitos;
+  }
+  if (digitos.length <= 7) {
+    return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+  }
+  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+}
+
+/**
  * Formata um telefone brasileiro de 10 ou 11 dígitos para exibição legível.
  */
 export function formatarTelefoneBR(telefone: string | null | undefined): string {

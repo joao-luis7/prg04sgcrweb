@@ -24,15 +24,15 @@ type ModalAtivoDashboard = 'cliente' | 'venda' | 'pagamento' | 'produto' | null;
 
 function obterClassePilulaAtividade(atividade: AtividadeRecente): string {
   if (atividade.tipo === 'PAGAMENTO') {
-    return 'dash-pill-primario';
+    return 'sgcr-pill-primario';
   }
   if (atividade.statusVenda === 'CANCELADA') {
-    return 'dash-pill-erro';
+    return 'sgcr-pill-erro';
   }
   if (atividade.formaPagamento === 'FIADO') {
-    return 'dash-pill-info';
+    return 'sgcr-pill-info';
   }
-  return 'dash-pill-neutro';
+  return 'sgcr-pill-neutro';
 }
 
 function obterRotuloPilulaAtividade(atividade: AtividadeRecente): string {
@@ -193,7 +193,7 @@ export function DashboardPage() {
 
           {termoBuscaCliente.trim().length > 0 && dadosPainel && (
             <div
-              className="dash-dropdown-lista dash-busca-sugestoes"
+              className="sgcr-dropdown-lista dash-busca-sugestoes"
               role="region"
               aria-label="Resultados de clientes"
             >
@@ -206,7 +206,7 @@ export function DashboardPage() {
                   <button
                     key={cliente.id}
                     type="button"
-                    className="dash-dropdown-item"
+                    className="sgcr-dropdown-item"
                     onClick={() => {
                       if (cliente.saldoDevedor > 0) {
                         definirTermoBuscaCliente('');
@@ -216,19 +216,19 @@ export function DashboardPage() {
                       }
                     }}
                   >
-                    <div className="dash-flex-coluna-min0">
-                      <strong className="dash-linha-titulo">{cliente.nome}</strong>
-                      <span className="dash-linha-subtitulo sgcr-mono-sm">
+                    <div className="sgcr-flex-coluna-min0">
+                      <strong className="sgcr-linha-titulo">{cliente.nome}</strong>
+                      <span className="sgcr-linha-subtitulo sgcr-mono-sm">
                         {formatarTelefoneBR(cliente.telefone)}
                       </span>
                     </div>
 
                     {cliente.saldoDevedor > 0 ? (
-                      <span className="dash-pill-erro">
+                      <span className="sgcr-pill-erro">
                         {formatarMoedaBRL(cliente.saldoDevedor)}
                       </span>
                     ) : (
-                      <span className="dash-badge-sucesso">Em dia</span>
+                      <span className="sgcr-badge-sucesso">Em dia</span>
                     )}
                   </button>
                 ))
@@ -330,49 +330,49 @@ export function DashboardPage() {
           <>
             <section className="dash-kpi-grid" aria-label="Indicadores principais">
               <article className="sgcr-card dash-kpi-card">
-                <div className="dash-linha-entre">
+                <div className="sgcr-linha-entre">
                   <span className="dash-kpi-titulo">Faturamento do dia</span>
                   <i className="fa-solid fa-dollar-sign dash-kpi-icone" aria-hidden="true" />
                 </div>
-                <strong className="sgcr-display-sm dash-texto-tabular">
+                <strong className="sgcr-display-sm sgcr-texto-tabular">
                   {formatarMoedaBRL(dadosPainel.resumo.faturamentoDoDia)}
                 </strong>
-                <p className="dash-linha-subtitulo">Vendas válidas de hoje</p>
+                <p className="sgcr-linha-subtitulo">Vendas válidas de hoje</p>
               </article>
 
               <article className="sgcr-card dash-kpi-card">
-                <div className="dash-linha-entre">
+                <div className="sgcr-linha-entre">
                   <span className="dash-kpi-titulo">Vendas do dia</span>
                   <i className="fa-solid fa-chart-line dash-kpi-icone" aria-hidden="true" />
                 </div>
-                <strong className="sgcr-display-sm dash-texto-tabular">
+                <strong className="sgcr-display-sm sgcr-texto-tabular">
                   {dadosPainel.resumo.totalVendasDoDia}
                 </strong>
-                <p className="dash-linha-subtitulo">Registradas hoje</p>
+                <p className="sgcr-linha-subtitulo">Registradas hoje</p>
               </article>
 
               <article className="sgcr-card dash-kpi-card">
-                <div className="dash-linha-entre">
+                <div className="sgcr-linha-entre">
                   <span className="dash-kpi-titulo">Faturamento (30 dias)</span>
                   <i className="fa-solid fa-wallet dash-kpi-icone" aria-hidden="true" />
                 </div>
-                <strong className="sgcr-display-sm dash-texto-tabular">
+                <strong className="sgcr-display-sm sgcr-texto-tabular">
                   {formatarMoedaBRL(dadosPainel.faturamentoUltimos30Dias)}
                 </strong>
-                <p className="dash-linha-subtitulo dash-texto-sucesso">
+                <p className="sgcr-linha-subtitulo dash-texto-sucesso">
                   Pagamentos recebidos
                 </p>
               </article>
 
               <article className="sgcr-card dash-kpi-card">
-                <div className="dash-linha-entre">
+                <div className="sgcr-linha-entre">
                   <span className="dash-kpi-titulo">Clientes ativos</span>
                   <i className="fa-solid fa-users dash-kpi-icone" aria-hidden="true" />
                 </div>
-                <strong className="sgcr-display-sm dash-texto-tabular">
+                <strong className="sgcr-display-sm sgcr-texto-tabular">
                   {dadosPainel.resumo.totalClientesAtivos}
                 </strong>
-                <p className="dash-linha-subtitulo">Cadastrados no crediário</p>
+                <p className="sgcr-linha-subtitulo">Cadastrados no crediário</p>
               </article>
             </section>
 
@@ -388,16 +388,16 @@ export function DashboardPage() {
                 )}
 
                 {dadosPainel.atividadesRecentes.length === 0 ? (
-                  <p className="dash-linha-subtitulo">
+                  <p className="sgcr-linha-subtitulo">
                     Nenhuma movimentação registrada recentemente.
                   </p>
                 ) : (
-                  <div className="dash-lista-faixas">
+                  <div className="sgcr-lista-faixas">
                     {dadosPainel.atividadesRecentes.map((atividade) => (
-                      <div key={atividade.chave} className="dash-item-faixa">
-                        <div className="dash-flex-coluna-min0">
-                          <strong className="dash-linha-titulo">{atividade.clienteNome}</strong>
-                          <span className="dash-linha-subtitulo">
+                      <div key={atividade.chave} className="sgcr-item-faixa">
+                        <div className="sgcr-flex-coluna-min0">
+                          <strong className="sgcr-linha-titulo">{atividade.clienteNome}</strong>
+                          <span className="sgcr-linha-subtitulo">
                             {formatarDataHoraBR(atividade.dataHora)}
                           </span>
                         </div>
@@ -415,24 +415,24 @@ export function DashboardPage() {
                 <h2 className="dash-secao-titulo">Maiores Devedores</h2>
 
                 {dadosPainel.maioresDevedores.length === 0 ? (
-                  <p className="dash-linha-subtitulo">
+                  <p className="sgcr-linha-subtitulo">
                     Nenhum cliente com saldo devedor em aberto.
                   </p>
                 ) : (
-                  <div className="dash-lista-faixas">
+                  <div className="sgcr-lista-faixas">
                     {dadosPainel.maioresDevedores.map((devedor, indice) => (
-                      <div key={devedor.id} className="dash-item-faixa">
-                        <div className="dash-item-faixa-esquerda">
+                      <div key={devedor.id} className="sgcr-item-faixa">
+                        <div className="sgcr-item-faixa-esquerda">
                           <span className="dash-ranking-circulo">{indice + 1}°</span>
-                          <div className="dash-flex-coluna-min0">
-                            <strong className="dash-linha-titulo">{devedor.nome}</strong>
-                            <span className="dash-linha-subtitulo sgcr-mono-sm">
+                          <div className="sgcr-flex-coluna-min0">
+                            <strong className="sgcr-linha-titulo">{devedor.nome}</strong>
+                            <span className="sgcr-linha-subtitulo sgcr-mono-sm">
                               {formatarTelefoneBR(devedor.telefone)}
                             </span>
                           </div>
                         </div>
 
-                        <span className="dash-pill-erro">
+                        <span className="sgcr-pill-erro">
                           {formatarMoedaBRL(devedor.saldoDevedor)}
                         </span>
                       </div>
@@ -447,35 +447,35 @@ export function DashboardPage() {
               className="sgcr-card dash-secao-card"
               aria-label="Alerta de Estoque Crítico"
             >
-              <div className="dash-linha-entre">
+              <div className="sgcr-linha-entre">
                 <h2 className="dash-secao-titulo">
                   Alerta de Estoque Crítico (&le; {ESTOQUE_MINIMO_CRITICO} unidades)
                 </h2>
                 {possuiEstoqueCritico && (
-                  <span className="dash-pill-erro">
+                  <span className="sgcr-pill-erro">
                     {produtosEstoqueCritico.length} produto(s)
                   </span>
                 )}
               </div>
 
               {!possuiEstoqueCritico ? (
-                <p className="dash-linha-subtitulo">
+                <p className="sgcr-linha-subtitulo">
                   Todos os produtos ativos estão acima do nível mínimo de{' '}
                   {ESTOQUE_MINIMO_CRITICO} unidades.
                 </p>
               ) : (
-                <div className="dash-lista-faixas">
+                <div className="sgcr-lista-faixas">
                   {produtosEstoqueCritico.map((produto) => (
-                    <div key={produto.id} className="dash-item-faixa">
-                      <div className="dash-flex-coluna-min0">
-                        <strong className="dash-linha-titulo">{produto.nome}</strong>
-                        <span className="dash-linha-subtitulo">
+                    <div key={produto.id} className="sgcr-item-faixa">
+                      <div className="sgcr-flex-coluna-min0">
+                        <strong className="sgcr-linha-titulo">{produto.nome}</strong>
+                        <span className="sgcr-linha-subtitulo">
                           {produto.categoriaNome?.trim() || 'Sem categoria'} •{' '}
                           {formatarMoedaBRL(produto.precoUnidade)}
                         </span>
                       </div>
 
-                      <span className="dash-pill-erro">
+                      <span className="sgcr-pill-erro">
                         {produto.quantidadeEstoque} un.
                       </span>
                     </div>

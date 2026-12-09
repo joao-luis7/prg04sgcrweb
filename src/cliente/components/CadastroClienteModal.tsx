@@ -10,6 +10,7 @@ import { Modal } from '../../infrastructure/components/Modal.tsx';
 import {
   extrairDigitosTelefone,
   extrairMensagemErroApi,
+  formatarMascaraTelefone,
   formatarTelefoneBR,
   limparErroCampo,
   mapearErrosCamposApi,
@@ -41,17 +42,6 @@ const CAMPOS_INICIAIS: CamposCadastroCliente = {
   bairro: '',
   pontoReferencia: '',
 };
-
-function formatarMascaraTelefone(valor: string): string {
-  const digitos = extrairDigitosTelefone(valor);
-  if (digitos.length <= 2) {
-    return digitos;
-  }
-  if (digitos.length <= 7) {
-    return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-  }
-  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-}
 
 /**
  * Modal de cadastro rápido de cliente com endereço opcional e fluxo direto para venda.
@@ -205,21 +195,21 @@ export function CadastroClienteModal({
           </p>
 
           <div className="dash-resumo-cliente">
-            <div className="dash-linha-entre">
+            <div className="sgcr-linha-entre">
               <strong className="dash-resumo-cliente-nome">{clienteCadastrado.nome}</strong>
-              <span className="dash-badge-sucesso">Em dia</span>
+              <span className="sgcr-badge-sucesso">Em dia</span>
             </div>
 
-            <div className="dash-linha-entre">
-              <span className="sgcr-mono-sm dash-linha-subtitulo">
+            <div className="sgcr-linha-entre">
+              <span className="sgcr-mono-sm sgcr-linha-subtitulo">
                 <i className="fa-solid fa-phone" aria-hidden="true" />{' '}
                 {formatarTelefoneBR(clienteCadastrado.telefone)}
               </span>
-              <span className="dash-linha-subtitulo">ID #{clienteCadastrado.id}</span>
+              <span className="sgcr-linha-subtitulo">ID #{clienteCadastrado.id}</span>
             </div>
 
             {clienteCadastrado.endereco && (
-              <p className="dash-linha-subtitulo">
+              <p className="sgcr-linha-subtitulo">
                 <i className="fa-solid fa-location-dot" aria-hidden="true" />{' '}
                 {clienteCadastrado.endereco.rua}, {clienteCadastrado.endereco.numero} —{' '}
                 {clienteCadastrado.endereco.bairro}
@@ -268,7 +258,7 @@ export function CadastroClienteModal({
           <input
             id={`${idBase}-nome`}
             type="text"
-            className={`sgcr-input dash-input-pill${
+            className={`sgcr-input sgcr-input-pill${
               errosCampos.nome ? ' sgcr-input--invalido' : ''
             }`}
             placeholder="Nome completo do cliente"
@@ -279,7 +269,7 @@ export function CadastroClienteModal({
             maxLength={120}
             disabled={salvando}
           />
-          {errosCampos.nome && <span className="dash-erro-campo">{errosCampos.nome}</span>}
+          {errosCampos.nome && <span className="sgcr-erro-campo">{errosCampos.nome}</span>}
         </div>
 
         <div className="sgcr-campo">
@@ -290,7 +280,7 @@ export function CadastroClienteModal({
             id={`${idBase}-telefone`}
             type="tel"
             inputMode="numeric"
-            className={`sgcr-input dash-input-pill${
+            className={`sgcr-input sgcr-input-pill${
               errosCampos.telefone ? ' sgcr-input--invalido' : ''
             }`}
             placeholder="(00) 90000-0000"
@@ -303,7 +293,7 @@ export function CadastroClienteModal({
             disabled={salvando}
           />
           {errosCampos.telefone && (
-            <span className="dash-erro-campo">{errosCampos.telefone}</span>
+            <span className="sgcr-erro-campo">{errosCampos.telefone}</span>
           )}
         </div>
 
@@ -331,7 +321,7 @@ export function CadastroClienteModal({
                 <input
                   id={`${idBase}-rua`}
                   type="text"
-                  className={`sgcr-input dash-input-pill${
+                  className={`sgcr-input sgcr-input-pill${
                     errosCampos['endereco.rua'] ? ' sgcr-input--invalido' : ''
                   }`}
                   placeholder="Nome da rua"
@@ -341,11 +331,11 @@ export function CadastroClienteModal({
                   disabled={salvando}
                 />
                 {errosCampos['endereco.rua'] && (
-                  <span className="dash-erro-campo">{errosCampos['endereco.rua']}</span>
+                  <span className="sgcr-erro-campo">{errosCampos['endereco.rua']}</span>
                 )}
               </div>
 
-              <div className="dash-grid-dupla">
+              <div className="sgcr-grid-dupla">
                 <div className="sgcr-campo">
                   <label htmlFor={`${idBase}-numero`} className="sgcr-label">
                     Número
@@ -353,7 +343,7 @@ export function CadastroClienteModal({
                   <input
                     id={`${idBase}-numero`}
                     type="text"
-                    className={`sgcr-input dash-input-pill${
+                    className={`sgcr-input sgcr-input-pill${
                       errosCampos['endereco.numero'] ? ' sgcr-input--invalido' : ''
                     }`}
                     placeholder="Ex: 245"
@@ -365,7 +355,7 @@ export function CadastroClienteModal({
                     disabled={salvando}
                   />
                   {errosCampos['endereco.numero'] && (
-                    <span className="dash-erro-campo">{errosCampos['endereco.numero']}</span>
+                    <span className="sgcr-erro-campo">{errosCampos['endereco.numero']}</span>
                   )}
                 </div>
 
@@ -376,7 +366,7 @@ export function CadastroClienteModal({
                   <input
                     id={`${idBase}-bairro`}
                     type="text"
-                    className={`sgcr-input dash-input-pill${
+                    className={`sgcr-input sgcr-input-pill${
                       errosCampos['endereco.bairro'] ? ' sgcr-input--invalido' : ''
                     }`}
                     placeholder="Ex: Centro"
@@ -388,7 +378,7 @@ export function CadastroClienteModal({
                     disabled={salvando}
                   />
                   {errosCampos['endereco.bairro'] && (
-                    <span className="dash-erro-campo">{errosCampos['endereco.bairro']}</span>
+                    <span className="sgcr-erro-campo">{errosCampos['endereco.bairro']}</span>
                   )}
                 </div>
               </div>
@@ -400,7 +390,7 @@ export function CadastroClienteModal({
                 <input
                   id={`${idBase}-referencia`}
                   type="text"
-                  className="sgcr-input dash-input-pill"
+                  className="sgcr-input sgcr-input-pill"
                   placeholder="Próximo à praça, portão verde..."
                   value={campos.pontoReferencia}
                   onChange={(e) => atualizarCampo('pontoReferencia', e.target.value)}

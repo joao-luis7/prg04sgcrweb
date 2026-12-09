@@ -317,11 +317,11 @@ export function RegistroVendaModal({
         noValidate
       >
         <div className="sgcr-campo">
-          <div className="dash-linha-entre">
+          <div className="sgcr-linha-entre">
             <label htmlFor={`${idBase}-cliente`} className="sgcr-label">
               Cliente Vinculado
             </label>
-            <span className="dash-linha-subtitulo">
+            <span className="sgcr-linha-subtitulo">
               {formaPagamento === 'FIADO'
                 ? 'Obrigatório no Fiado'
                 : 'Apenas clientes cadastrados'}
@@ -330,7 +330,7 @@ export function RegistroVendaModal({
 
           <select
             id={`${idBase}-cliente`}
-            className={`sgcr-input dash-input-pill${
+            className={`sgcr-input sgcr-input-pill${
               errosCampos.clienteId ? ' sgcr-input--invalido' : ''
             }`}
             value={clienteSelecionadoId}
@@ -352,7 +352,7 @@ export function RegistroVendaModal({
             ))}
           </select>
           {errosCampos.clienteId && (
-            <span className="dash-erro-campo">{errosCampos.clienteId}</span>
+            <span className="sgcr-erro-campo">{errosCampos.clienteId}</span>
           )}
         </div>
 
@@ -380,7 +380,7 @@ export function RegistroVendaModal({
           </div>
         </div>
 
-        <div className="dash-grid-dupla">
+        <div className="sgcr-grid-dupla">
           <div className="sgcr-campo">
             <label htmlFor={`${idBase}-data`} className="sgcr-label">
               Data
@@ -388,7 +388,7 @@ export function RegistroVendaModal({
             <input
               id={`${idBase}-data`}
               type="text"
-              className="sgcr-input dash-input-pill dash-input-readonly"
+              className="sgcr-input sgcr-input-pill sgcr-input-readonly"
               value={dataHojeTexto}
               readOnly
             />
@@ -401,7 +401,7 @@ export function RegistroVendaModal({
             <input
               id={`${idBase}-vencimento`}
               type="text"
-              className="sgcr-input dash-input-pill dash-input-readonly"
+              className="sgcr-input sgcr-input-pill sgcr-input-readonly"
               value={dataVencimentoTexto}
               readOnly
             />
@@ -415,7 +415,7 @@ export function RegistroVendaModal({
           <div className="dash-adicionar-produto-row">
             <select
               id={`${idBase}-produto`}
-              className={`sgcr-input dash-input-pill dash-flex-min0${
+              className={`sgcr-input sgcr-input-pill sgcr-flex-min0${
                 errosCampos.produto ? ' sgcr-input--invalido' : ''
               }`}
               value={produtoSelecionadoId}
@@ -446,7 +446,7 @@ export function RegistroVendaModal({
             <input
               type="number"
               aria-label="Quantidade do produto"
-              className="sgcr-input dash-input-pill dash-flex-min0"
+              className="sgcr-input sgcr-input-pill sgcr-flex-min0"
               min={1}
               step={1}
               value={quantidadeSelecionada}
@@ -465,16 +465,16 @@ export function RegistroVendaModal({
             </button>
           </div>
           {errosCampos.produto && (
-            <span className="dash-erro-campo">{errosCampos.produto}</span>
+            <span className="sgcr-erro-campo">{errosCampos.produto}</span>
           )}
 
           {itensCarrinho.length > 0 && (
             <ul className="dash-carrinho-lista" aria-label="Itens selecionados">
               {itensCarrinho.map((item) => (
-                <li key={item.produtoId} className="dash-item-faixa dash-item-faixa--suave">
-                  <div className="dash-flex-coluna-min0">
-                    <strong className="dash-linha-titulo">{item.nome}</strong>
-                    <span className="dash-linha-subtitulo">
+                <li key={item.produtoId} className="sgcr-item-faixa sgcr-item-faixa--suave">
+                  <div className="sgcr-flex-coluna-min0">
+                    <strong className="sgcr-linha-titulo">{item.nome}</strong>
+                    <span className="sgcr-linha-subtitulo">
                       {formatarMoedaBRL(item.precoUnidade)} un.
                     </span>
                   </div>
@@ -489,7 +489,7 @@ export function RegistroVendaModal({
                     >
                       -
                     </button>
-                    <span className="dash-carrinho-qtd-valor dash-texto-tabular">
+                    <span className="dash-carrinho-qtd-valor sgcr-texto-tabular">
                       {item.quantidade}
                     </span>
                     <button
@@ -502,7 +502,7 @@ export function RegistroVendaModal({
                       +
                     </button>
 
-                    <strong className="dash-carrinho-subtotal dash-texto-tabular">
+                    <strong className="dash-carrinho-subtotal sgcr-texto-tabular">
                       {formatarMoedaBRL(item.precoUnidade * item.quantidade)}
                     </strong>
 
@@ -529,11 +529,11 @@ export function RegistroVendaModal({
           <input
             id={`${idBase}-total`}
             type="text"
-            className="sgcr-input dash-input-pill dash-input-readonly dash-texto-tabular"
+            className="sgcr-input sgcr-input-pill sgcr-input-readonly sgcr-texto-tabular"
             value={formatarMoedaBRL(totalEstimado)}
             readOnly
           />
-          <span className="dash-linha-subtitulo">Valor final recalculado pelo servidor</span>
+          <span className="sgcr-linha-subtitulo">Valor final recalculado pelo servidor</span>
         </div>
       </form>
     </Modal>
