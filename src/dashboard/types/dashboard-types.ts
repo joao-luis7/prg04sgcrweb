@@ -21,6 +21,8 @@ export interface AtividadeRecente {
   statusVenda?: StatusVenda;
 }
 
+export type TipoModalAcaoRapida = 'cliente' | 'venda' | 'pagamento' | 'produto';
+
 export interface DadosPainelDashboard {
   resumo: DashboardResumoResponseDTO;
   faturamentoUltimos30Dias: number;
