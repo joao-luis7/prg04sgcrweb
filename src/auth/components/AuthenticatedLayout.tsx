@@ -12,6 +12,11 @@ const ITENS_NAVEGACAO_PARTE_1: NavItem[] = [
     icon: 'fa-solid fa-house',
     end: true,
   },
+  {
+    to: '/pagamentos',
+    label: 'Pagamentos',
+    icon: 'fa-solid fa-credit-card',
+  },
 ];
 
 export interface AuthenticatedLayoutContext {
