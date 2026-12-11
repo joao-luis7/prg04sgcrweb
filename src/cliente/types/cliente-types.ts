@@ -53,3 +53,18 @@ export interface CamposFormularioCliente {
   bairro: string;
   pontoReferencia: string;
 }
+
+/**
+ * Opções de filtro rápido por situação financeira na listagem de clientes.
+ */
+export type FiltroSituacaoCliente = 'todos' | 'em_dia' | 'com_divida';
+
+/**
+ * Indicadores consolidados da carteira de clientes ativos (excluindo "Não Identificado").
+ */
+export interface ResumoCarteiraClientes {
+  dividaTotalAtiva: number;
+  totalClientesAtivos: number;
+  totalClientesDevedores: number;
+  taxaDevedoresPercentual: number;
+}

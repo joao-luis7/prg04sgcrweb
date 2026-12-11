@@ -31,6 +31,7 @@ export interface RegistrarPagamentoModalProps {
   aberto: boolean;
   aoFechar: () => void;
   aoRegistrarSucesso: (pagamento: PagamentoResponseDTO) => void;
+  clienteIdInicial?: number | null;
 }
 
 const METODOS_QUITACAO: FormaPagamentoQuitacao[] = ['PIX', 'CARTAO', 'DINHEIRO'];
@@ -43,10 +44,11 @@ export function RegistrarPagamentoModal({
   aberto,
   aoFechar,
   aoRegistrarSucesso,
+  clienteIdInicial = null,
 }: RegistrarPagamentoModalProps) {
   const idBase = useId();
   const idFormulario = `${idBase}-form-pagamento`;
-  const montadoRef = useRef(true);
+  const idRequisicaoDevedoresRef = useRef(0);
   const idRequisicaoHistoricoRef = useRef(0);
 
   const [devedores, setDevedores] = useState<ClienteResponseDTO[]>([]);
@@ -67,49 +69,7 @@ export function RegistrarPagamentoModal({
 
   const dataHojeTexto = useMemo(() => formatarDataBR(new Date()), []);
 
-  const carregarDevedores = useCallback(async (): Promise<void> => {
-    setCarregandoDevedores(true);
-    setErroCarga(null);
-
-    try {
-      const clientes = await listarClientesAtivos();
-      if (!montadoRef.current) {
-        return;
-      }
-
-      const listaDevedores = filtrarClientesDevedores(clientes);
-      setDevedores(listaDevedores);
-      setListaDevedoresAberta(listaDevedores.length > 0);
-    } catch (erro: unknown) {
-      if (!montadoRef.current) {
-        return;
-      }
-      setErroCarga(
-        extrairMensagemErroApi(
-          erro,
-          'Não foi possível carregar os clientes com saldo devedor.'
-        )
-      );
-    } finally {
-      if (montadoRef.current) {
-        setCarregandoDevedores(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    montadoRef.current = true;
-    if (aberto) {
-      void carregarDevedores();
-    }
-
-    return () => {
-      montadoRef.current = false;
-      idRequisicaoHistoricoRef.current += 1;
-    };
-  }, [aberto, carregarDevedores]);
-
-  async function carregarHistoricoCliente(idCliente: number): Promise<void> {
+  const carregarHistoricoCliente = useCallback(async (idCliente: number): Promise<void> => {
     const idRequisicao = ++idRequisicaoHistoricoRef.current;
     setCarregandoHistorico(true);
     setPagamentosCliente([]);
@@ -133,7 +93,72 @@ export function RegistrarPagamentoModal({
         setCarregandoHistorico(false);
       }
     }
-  }
+  }, []);
+
+  const carregarDevedores = useCallback(async (): Promise<void> => {
+    const idRequisicao = ++idRequisicaoDevedoresRef.current;
+    idRequisicaoHistoricoRef.current += 1;
+
+    setCarregandoDevedores(true);
+    setErroCarga(null);
+    setClienteSelecionadoId(null);
+    setDevedores([]);
+    setPagamentosCliente([]);
+    setCarregandoHistorico(false);
+    setListaDevedoresAberta(false);
+    setValorTexto('');
+    setFormaPagamento('PIX');
+    setErroGeral(null);
+    setErrosCampos({});
+
+    try {
+      const clientes = await listarClientesAtivos();
+      if (idRequisicao !== idRequisicaoDevedoresRef.current) {
+        return;
+      }
+
+      const listaDevedores = filtrarClientesDevedores(clientes);
+      setDevedores(listaDevedores);
+
+      const clienteInicial =
+        clienteIdInicial != null
+          ? listaDevedores.find((c) => c.id === clienteIdInicial) ?? null
+          : null;
+
+      if (clienteInicial) {
+        setClienteSelecionadoId(clienteInicial.id);
+        setListaDevedoresAberta(false);
+        void carregarHistoricoCliente(clienteInicial.id);
+      } else {
+        setListaDevedoresAberta(listaDevedores.length > 0);
+      }
+    } catch (erro: unknown) {
+      if (idRequisicao !== idRequisicaoDevedoresRef.current) {
+        return;
+      }
+      setErroCarga(
+        extrairMensagemErroApi(
+          erro,
+          'Não foi possível carregar os clientes com saldo devedor.'
+        )
+      );
+    } finally {
+      if (idRequisicao === idRequisicaoDevedoresRef.current) {
+        setCarregandoDevedores(false);
+      }
+    }
+  }, [clienteIdInicial, carregarHistoricoCliente]);
+
+  useEffect(() => {
+    if (aberto) {
+      void carregarDevedores();
+    }
+
+    return () => {
+      idRequisicaoDevedoresRef.current += 1;
+      idRequisicaoHistoricoRef.current += 1;
+    };
+  }, [aberto, carregarDevedores]);
 
   function selecionarCliente(cliente: ClienteResponseDTO): void {
     setClienteSelecionadoId(cliente.id);
