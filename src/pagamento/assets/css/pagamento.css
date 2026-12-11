@@ -310,3 +310,176 @@
     margin-left: auto;
   }
 }
+
+/* ==========================================================================
+   Modal de Edição Administrativa de Pagamento (Mobile First)
+   ========================================================================== */
+
+.pagamento-edicao-carregando {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-on-surface-variant);
+}
+
+.pagamento-edicao-resumo {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pagamento-edicao-resumo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.pagamento-edicao-resumo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.pagamento-edicao-resumo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pagamento-edicao-rotulo {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.pagamento-edicao-valor-fixo {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pagamento-edicao-campos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* ==========================================================================
+   Modal de Exclusão Administrativa de Pagamento (Mobile First)
+   ========================================================================== */
+
+.pagamento-exclusao-card {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pagamento-exclusao-titulo {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.pagamento-exclusao-lista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagamento-exclusao-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.pagamento-exclusao-linha:first-child {
+  padding-top: 0;
+}
+
+.pagamento-exclusao-linha:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.pagamento-exclusao-linha dt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--color-on-surface-variant);
+}
+
+.pagamento-exclusao-linha dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pagamento-exclusao-valor {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.pagamento-alerta-exclusao {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border: 1px solid var(--color-error-container);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+@media (min-width: 601px) {
+  .pagamento-edicao-resumo-grid,
+  .pagamento-edicao-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pagamento-exclusao-linha {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pagamento-exclusao-linha dd {
+    text-align: right;
+  }
+}
