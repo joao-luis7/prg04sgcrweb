@@ -5,12 +5,17 @@ import type { NavItem } from '../../infrastructure/components/Navbar.tsx';
 import { ConfirmarSaidaModal } from './ConfirmarSaidaModal.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 
-const ITENS_NAVEGACAO_PARTE_1: NavItem[] = [
+const ITENS_NAVEGACAO: NavItem[] = [
   {
     to: '/dashboard',
     label: 'Menu principal',
     icon: 'fa-solid fa-house',
     end: true,
+  },
+  {
+    to: '/clientes',
+    label: 'Clientes',
+    icon: 'fa-solid fa-users',
   },
   {
     to: '/pagamentos',
@@ -68,7 +73,7 @@ function AuthenticatedLayout() {
       <AppLayout
         brandTitle="Prazo Pay"
         brandSubtitle="Contas a Receber"
-        navItems={ITENS_NAVEGACAO_PARTE_1}
+        navItems={ITENS_NAVEGACAO}
         sidebarFooter={rodapeBarraLateral}
         outletContext={{
           solicitarSaida: () => definirModalSaidaAberto(true),
