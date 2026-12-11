@@ -22,3 +22,17 @@ export interface PagamentoResponseDTO {
 export interface PagamentoFaturamentoResponseDTO {
   faturamentoUltimos30Dias: number;
 }
+
+/**
+ * Payload de entrada para atualizacao administrativa de pagamento (PUT /pagamentos/update/{id}).
+ * Omite id, dataHora e clienteId, preservados pelo servidor (SEC-03).
+ */
+export interface PagamentoUpdateRequestDTO {
+  valorTotal: number;
+  formaPagamento: FormaPagamentoQuitacao;
+}
+
+/**
+ * Criterios de ordenacao suportados na listagem de pagamentos (server-side via Pageable e local na busca).
+ */
+export type OrdenacaoPagamentos = 'data_desc' | 'valor_desc' | 'nome_asc';
