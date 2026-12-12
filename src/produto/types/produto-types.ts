@@ -1,5 +1,5 @@
 /**
- * Payload de cadastro de produto. Omite id (controlado pelo servidor).
+ * Payload de cadastro/atualização de produto. Omite id (controlado pelo servidor).
  */
 export interface ProdutoRequestDTO {
   nome: string;
@@ -37,4 +37,10 @@ export interface CamposFormularioProduto {
   precoUnidade: string;
   precoCusto: string;
   margemLucro: string;
+  ativo?: 'true' | 'false';
 }
+
+/**
+ * Filtro de categoria selecionado nos chips do Painel de Produtos.
+ */
+export type FiltroCategoriaProduto = 'todos' | number;
