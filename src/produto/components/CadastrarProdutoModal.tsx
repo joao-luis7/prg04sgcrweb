@@ -11,7 +11,9 @@ import {
 } from '../../infrastructure/utils/formatadores.ts';
 import '../assets/css/produto.css';
 import {
+  atualizarProduto,
   cadastrarProduto,
+  calcularMargemInicialProduto,
   calcularPrecoVendaIdeal,
   validarEMontarProdutoRequest,
 } from '../services/produto-service.ts';
@@ -25,41 +27,85 @@ export interface CadastrarProdutoModalProps {
   aberto: boolean;
   aoFechar: () => void;
   aoCadastrarSucesso: (produto: ProdutoResponseDTO) => void;
+  produtoParaEdicao?: ProdutoResponseDTO | null;
+  aoAtualizarSucesso?: (produto: ProdutoResponseDTO) => void;
 }
 
-const CAMPOS_INICIAIS: CamposFormularioProduto = {
-  nome: '',
-  descricao: '',
-  quantidadeEstoque: '0',
-  categoriaId: '',
-  precoUnidade: '',
-  precoCusto: '',
-  margemLucro: '40',
-};
+function criarCamposIniciais(
+  produto?: ProdutoResponseDTO | null
+): CamposFormularioProduto {
+  if (!produto) {
+    return {
+      nome: '',
+      descricao: '',
+      quantidadeEstoque: '0',
+      categoriaId: '',
+      precoUnidade: '',
+      precoCusto: '',
+      margemLucro: '40',
+      ativo: 'true',
+    };
+  }
+
+  return {
+    nome: produto.nome,
+    descricao: produto.descricao ?? '',
+    quantidadeEstoque: String(produto.quantidadeEstoque),
+    categoriaId: produto.categoriaId !== null ? String(produto.categoriaId) : '',
+    precoUnidade: produto.precoUnidade.toFixed(2),
+    precoCusto: produto.precoCusto.toFixed(2),
+    margemLucro: calcularMargemInicialProduto(
+      produto.precoCusto,
+      produto.precoUnidade
+    ),
+    ativo: produto.ativo ? 'true' : 'false',
+  };
+}
 
 /**
- * Modal de cadastro rápido de produto em 2 colunas com Calculadora de Lucro em tempo real.
+ * Modal de cadastro e edição de produto em 2 colunas com Calculadora de Lucro em tempo real.
  */
 export function CadastrarProdutoModal({
   aberto,
   aoFechar,
   aoCadastrarSucesso,
+  produtoParaEdicao = null,
+  aoAtualizarSucesso,
 }: CadastrarProdutoModalProps) {
   const idBase = useId();
   const idFormulario = `${idBase}-form-produto`;
+  const modoEdicao = Boolean(produtoParaEdicao);
 
   const [categorias, setCategorias] = useState<CategoriaResponseDTO[]>([]);
   const [carregandoCategorias, setCarregandoCategorias] = useState(true);
-  const [campos, setCampos] = useState<CamposFormularioProduto>(CAMPOS_INICIAIS);
+  const [campos, setCampos] = useState<CamposFormularioProduto>(() =>
+    criarCamposIniciais(produtoParaEdicao)
+  );
 
   const [salvando, setSalvando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
-  function atualizarCampo(campo: keyof CamposFormularioProduto, valor: string): void {
-    setCampos((anterior) => ({ ...anterior, [campo]: valor }));
+  function atualizarCampo(
+    campo: keyof CamposFormularioProduto,
+    valor: string
+  ): void {
+    setCampos((anterior) => ({
+      ...anterior,
+      [campo]: campo === 'ativo' ? (valor === 'false' ? 'false' : 'true') : valor,
+    }));
     setErrosCampos((anterior) => limparErroCampo(anterior, campo));
   }
+
+  useEffect(() => {
+    if (!aberto) {
+      return;
+    }
+
+    setCampos(criarCamposIniciais(produtoParaEdicao));
+    setErroGeral(null);
+    setErrosCampos({});
+  }, [aberto, produtoParaEdicao]);
 
   useEffect(() => {
     if (!aberto) {
@@ -93,7 +139,22 @@ export function CadastrarProdutoModal({
     };
   }, [aberto]);
 
-  const precoVendaIdeal = calcularPrecoVendaIdeal(campos.precoCusto, campos.margemLucro);
+  const categoriaVinculadaInativa =
+    produtoParaEdicao &&
+    produtoParaEdicao.categoriaId !== null &&
+    !categorias.some((categoria) => categoria.id === produtoParaEdicao.categoriaId)
+      ? {
+          id: produtoParaEdicao.categoriaId,
+          nome:
+            produtoParaEdicao.categoriaNome ??
+            `Categoria #${produtoParaEdicao.categoriaId}`,
+        }
+      : null;
+
+  const precoVendaIdeal = calcularPrecoVendaIdeal(
+    campos.precoCusto,
+    campos.margemLucro
+  );
 
   async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
@@ -113,15 +174,29 @@ export function CadastrarProdutoModal({
     setSalvando(true);
 
     try {
-      const produtoCriado = await cadastrarProduto(validacao.payload);
-      aoCadastrarSucesso(produtoCriado);
+      if (produtoParaEdicao) {
+        const produtoAtualizado = await atualizarProduto(
+          produtoParaEdicao.id,
+          validacao.payload
+        );
+        if (aoAtualizarSucesso) {
+          aoAtualizarSucesso(produtoAtualizado);
+        } else {
+          aoCadastrarSucesso(produtoAtualizado);
+        }
+      } else {
+        const produtoCriado = await cadastrarProduto(validacao.payload);
+        aoCadastrarSucesso(produtoCriado);
+      }
       aoFechar();
     } catch (erro: unknown) {
       setErrosCampos(mapearErrosCamposApi(erro));
       setErroGeral(
         extrairMensagemErroApi(
           erro,
-          'Não foi possível cadastrar o produto. Verifique os dados informados.'
+          modoEdicao
+            ? 'Não foi possível atualizar o produto. Verifique os dados informados.'
+            : 'Não foi possível cadastrar o produto. Verifique os dados informados.'
         )
       );
     } finally {
@@ -145,7 +220,13 @@ export function CadastrarProdutoModal({
         className="sgcr-btn-primary"
         disabled={salvando}
       >
-        {salvando ? 'Salvando...' : 'Salvar'}
+        {salvando
+          ? modoEdicao
+            ? 'Atualizando...'
+            : 'Salvando...'
+          : modoEdicao
+            ? 'Atualizar'
+            : 'Salvar'}
       </button>
     </>
   );
@@ -156,8 +237,8 @@ export function CadastrarProdutoModal({
       aoFechar={aoFechar}
       bloqueado={salvando}
       tamanho="xl"
-      titulo="Cadastrar Novo Produto"
-      icone="fa-solid fa-box"
+      titulo={modoEdicao ? 'Editar Produto' : 'Cadastrar Novo Produto'}
+      icone={modoEdicao ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-box'}
       varianteIcone="primario"
       rodape={rodapeModal}
     >
@@ -188,7 +269,9 @@ export function CadastrarProdutoModal({
               maxLength={120}
               disabled={salvando}
             />
-            {errosCampos.nome && <span className="sgcr-erro-campo">{errosCampos.nome}</span>}
+            {errosCampos.nome && (
+              <span className="sgcr-erro-campo">{errosCampos.nome}</span>
+            )}
           </div>
 
           <div className="sgcr-campo">
@@ -229,12 +312,16 @@ export function CadastrarProdutoModal({
                   errosCampos.quantidadeEstoque ? ' sgcr-input--invalido' : ''
                 }`}
                 value={campos.quantidadeEstoque}
-                onChange={(e) => atualizarCampo('quantidadeEstoque', e.target.value)}
+                onChange={(e) =>
+                  atualizarCampo('quantidadeEstoque', e.target.value)
+                }
                 required
                 disabled={salvando}
               />
               {errosCampos.quantidadeEstoque && (
-                <span className="sgcr-erro-campo">{errosCampos.quantidadeEstoque}</span>
+                <span className="sgcr-erro-campo">
+                  {errosCampos.quantidadeEstoque}
+                </span>
               )}
             </div>
 
@@ -250,6 +337,11 @@ export function CadastrarProdutoModal({
                 disabled={carregandoCategorias || salvando}
               >
                 <option value="">Sem categoria</option>
+                {categoriaVinculadaInativa && (
+                  <option value={String(categoriaVinculadaInativa.id)}>
+                    {categoriaVinculadaInativa.nome} (Inativa)
+                  </option>
+                )}
                 {categorias.map((categoria) => (
                   <option key={categoria.id} value={String(categoria.id)}>
                     {categoria.nome}
@@ -259,29 +351,52 @@ export function CadastrarProdutoModal({
             </div>
           </div>
 
-          <div className="sgcr-campo">
-            <label htmlFor={`${idBase}-preco-venda`} className="sgcr-label">
-              Preço de Venda
-            </label>
-            <div className="produto-input-afixo-wrapper">
-              <span className="produto-input-afixo">R$</span>
-              <input
-                id={`${idBase}-preco-venda`}
-                type="number"
-                min="0.01"
-                step="0.01"
-                className={`sgcr-input sgcr-input-pill produto-input-com-prefixo sgcr-texto-tabular${
-                  errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
-                }`}
-                placeholder="0,00"
-                value={campos.precoUnidade}
-                onChange={(e) => atualizarCampo('precoUnidade', e.target.value)}
-                required
-                disabled={salvando}
-              />
+          <div className={modoEdicao ? 'sgcr-grid-dupla' : undefined}>
+            <div className="sgcr-campo">
+              <label htmlFor={`${idBase}-preco-venda`} className="sgcr-label">
+                Preço de Venda
+              </label>
+              <div className="produto-input-afixo-wrapper">
+                <span className="produto-input-afixo">R$</span>
+                <input
+                  id={`${idBase}-preco-venda`}
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  className={`sgcr-input sgcr-input-pill produto-input-com-prefixo sgcr-texto-tabular${
+                    errosCampos.precoUnidade ? ' sgcr-input--invalido' : ''
+                  }`}
+                  placeholder="0,00"
+                  value={campos.precoUnidade}
+                  onChange={(e) => atualizarCampo('precoUnidade', e.target.value)}
+                  required
+                  disabled={salvando}
+                />
+              </div>
+              {errosCampos.precoUnidade && (
+                <span className="sgcr-erro-campo">{errosCampos.precoUnidade}</span>
+              )}
             </div>
-            {errosCampos.precoUnidade && (
-              <span className="sgcr-erro-campo">{errosCampos.precoUnidade}</span>
+
+            {modoEdicao && (
+              <div className="sgcr-campo">
+                <label
+                  htmlFor={`${idBase}-disponibilidade`}
+                  className="sgcr-label"
+                >
+                  Disponibilidade
+                </label>
+                <select
+                  id={`${idBase}-disponibilidade`}
+                  className="sgcr-input sgcr-input-pill"
+                  value={campos.ativo ?? 'true'}
+                  onChange={(e) => atualizarCampo('ativo', e.target.value)}
+                  disabled={salvando}
+                >
+                  <option value="true">Ativo</option>
+                  <option value="false">Inativo</option>
+                </select>
+              </div>
             )}
           </div>
         </div>
