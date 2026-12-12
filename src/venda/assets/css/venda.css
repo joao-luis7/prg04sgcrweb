@@ -932,3 +932,372 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Frente de Caixa (PDV) — Modais do fluxo operacional (Mobile First)
+   ========================================================================== */
+
+.pdv-modal-busca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 14px;
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  margin-bottom: var(--space-4);
+}
+
+.pdv-modal-busca i {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.pdv-modal-busca-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+}
+
+.pdv-modal-busca-input::placeholder {
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-catalogo-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pdv-catalogo-tabela {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.pdv-catalogo-tabela thead th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+  border-bottom: 1px solid var(--color-outline);
+  white-space: nowrap;
+}
+
+.pdv-catalogo-tabela tbody td {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  border-bottom: 1px solid var(--color-outline-variant);
+  vertical-align: middle;
+}
+
+.pdv-catalogo-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pdv-catalogo-linha {
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.pdv-catalogo-linha:hover,
+.pdv-catalogo-linha:focus-visible {
+  background-color: var(--color-surface-container);
+  outline: none;
+}
+
+.pdv-catalogo-linha--esgotado,
+.pdv-catalogo-linha--esgotado:hover,
+.pdv-catalogo-linha--esgotado:focus-visible {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pdv-catalogo-produto-nome {
+  display: block;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pdv-catalogo-produto-categoria {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-catalogo-carrinho-nota {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.pdv-estoque-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.pdv-estoque-pill--normal {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.pdv-estoque-pill--critico {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.pdv-estoque-pill--esgotado {
+  background-color: var(--color-secondary-container);
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-adicionar-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pdv-adicionar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+}
+
+.pdv-adicionar-nome {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 21px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pdv-stepper-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.pdv-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 4px;
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+
+.pdv-stepper-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    filter var(--motion-state);
+}
+
+.pdv-stepper-btn:hover:not(:disabled),
+.pdv-stepper-btn:focus-visible:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.pdv-stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pdv-stepper-valor {
+  min-width: 32px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.pdv-adicionar-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.pdv-adicionar-total-valor {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.pdv-confirmar-total-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px;
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+.pdv-confirmar-total-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pdv-confirmar-total-valor {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.5px;
+  color: var(--color-on-surface);
+}
+
+.pdv-confirmar-info-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdv-confirmar-info-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.pdv-confirmar-info-linha:last-child {
+  border-bottom: none;
+}
+
+.pdv-confirmar-info-linha dt {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-confirmar-info-linha dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pdv-posvenda-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 16px;
+  background-color: var(--color-primary-container);
+  border-radius: var(--radius-md);
+  text-align: center;
+  margin-bottom: var(--space-4);
+}
+
+.pdv-posvenda-valor {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+  color: var(--color-on-primary-container);
+}
+
+.pdv-posvenda-itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.pdv-posvenda-itens ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pdv-posvenda-itens li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background-color: var(--color-surface-container);
+  border-radius: var(--radius-default);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-on-surface);
+}
+
+@media (min-width: 601px) {
+  .pdv-adicionar-total {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pdv-confirmar-info-linha {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pdv-confirmar-info-linha dd {
+    text-align: right;
+  }
+
+  .pdv-posvenda-itens li {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}
