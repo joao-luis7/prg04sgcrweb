@@ -1301,3 +1301,366 @@
     gap: var(--space-3);
   }
 }
+
+/* ==========================================================================
+   Frente de Caixa (PDV) — Layout, grade de produtos, carrinho e resumo
+   ========================================================================== */
+
+.pdv-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.pdv-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pdv-operador-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 14px;
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.pdv-operador-badge i {
+  font-size: 13px;
+}
+
+.pdv-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.pdv-status-banner i {
+  font-size: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pdv-status-banner span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pdv-status-banner--sucesso {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  border: 1px solid var(--color-primary-container);
+}
+
+.pdv-status-banner--erro {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border: 1px solid var(--color-error-container);
+}
+
+.pdv-status-banner-fechar {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.pdv-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.pdv-coluna-principal,
+.pdv-coluna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.pdv-busca-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pdv-busca-card .pdv-modal-busca {
+  margin-bottom: 0;
+}
+
+.pdv-busca-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pdv-busca-nota {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-produtos-carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pdv-produtos-grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.pdv-produto-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-state),
+    background-color var(--motion-state);
+}
+
+.pdv-produto-card:hover:not(:disabled),
+.pdv-produto-card:focus-visible:not(:disabled) {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.pdv-produto-card--selecionado {
+  background-color: var(--color-primary-container);
+  border-color: var(--color-primary);
+}
+
+.pdv-produto-card--esgotado,
+.pdv-produto-card--esgotado:hover,
+.pdv-produto-card--esgotado:focus-visible {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pdv-produto-card-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.pdv-produto-card-nome {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pdv-produto-card-categoria {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-produto-card-preco {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--color-primary);
+}
+
+.pdv-carrinho-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pdv-carrinho-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.pdv-carrinho-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pdv-carrinho-tabela {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.pdv-carrinho-tabela thead th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+  border-bottom: 1px solid var(--color-outline);
+  white-space: nowrap;
+}
+
+.pdv-carrinho-tabela tbody td {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  border-bottom: 1px solid var(--color-outline-variant);
+  vertical-align: middle;
+}
+
+.pdv-carrinho-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pdv-carrinho-produto-nome {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.pdv-carrinho-produto-unit {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-carrinho-subtotal {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-on-surface);
+}
+
+.pdv-carrinho-unitario {
+  display: block;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--color-on-surface-variant);
+}
+
+.pdv-carrinho-acao {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pdv-stepper--compacto {
+  padding: 2px;
+  gap: var(--space-2);
+}
+
+.pdv-stepper--compacto .pdv-stepper-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.pdv-stepper--compacto .pdv-stepper-valor {
+  min-width: 24px;
+  font-size: 14px;
+}
+
+.pdv-resumo-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.pdv-resumo-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pdv-resumo-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pdv-resumo-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (min-width: 601px) {
+  .pdv-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pdv-produtos-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pdv-busca-acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pdv-carrinho-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 992px) {
+  .pdv-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .pdv-coluna-principal {
+    grid-column: span 7;
+  }
+
+  .pdv-coluna-lateral {
+    grid-column: span 5;
+  }
+}
