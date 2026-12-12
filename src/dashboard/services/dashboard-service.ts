@@ -19,7 +19,7 @@ import type {
 /**
  * Busca os indicadores resumidos e alertas de estoque crítico do painel.
  */
-async function buscarResumoDashboard(): Promise<DashboardResumoResponseDTO> {
+export async function buscarResumoDashboard(): Promise<DashboardResumoResponseDTO> {
   return apiGet<DashboardResumoResponseDTO>('/dashboard/resumo');
 }
 

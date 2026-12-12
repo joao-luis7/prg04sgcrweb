@@ -11,6 +11,17 @@ export const ROTULOS_FORMA_PAGAMENTO: Record<FormaPagamento, string> = {
 
 export const FORMAS_PAGAMENTO = Object.keys(ROTULOS_FORMA_PAGAMENTO) as FormaPagamento[];
 
+export const ROTULOS_STATUS_VENDA: Record<StatusVenda, string> = {
+  ABERTA: 'Aberta',
+  FINALIZADA: 'Finalizada',
+  CANCELADA: 'Cancelada',
+};
+
+/**
+ * Critérios de ordenação server-side suportados em GET /vendas/findall (Pageable).
+ */
+export type OrdenacaoVendas = 'data_desc' | 'valor_desc' | 'nome_asc';
+
 export interface ItemVendaRequestDTO {
   produtoId: number;
   quantidade: number;
