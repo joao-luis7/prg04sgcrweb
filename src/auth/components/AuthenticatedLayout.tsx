@@ -22,6 +22,16 @@ const ITENS_NAVEGACAO: NavItem[] = [
     label: 'Pagamentos',
     icon: 'fa-solid fa-credit-card',
   },
+  {
+    to: '/vendas',
+    label: 'Vendas',
+    icon: 'fa-solid fa-cart-shopping',
+  },
+  {
+    to: '/pdv',
+    label: 'PDV',
+    icon: 'fa-solid fa-cash-register',
+  },
 ];
 
 export interface AuthenticatedLayoutContext {
