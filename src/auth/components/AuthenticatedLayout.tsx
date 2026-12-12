@@ -32,6 +32,16 @@ const ITENS_NAVEGACAO: NavItem[] = [
     label: 'PDV',
     icon: 'fa-solid fa-cash-register',
   },
+  {
+    to: '/produtos',
+    label: 'Produtos',
+    icon: 'fa-solid fa-boxes-stacked',
+  },
+  {
+    to: '/categorias',
+    label: 'Categorias',
+    icon: 'fa-solid fa-tags',
+  },
 ];
 
 export interface AuthenticatedLayoutContext {
