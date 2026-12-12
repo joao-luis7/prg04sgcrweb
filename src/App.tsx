@@ -7,6 +7,8 @@ import ContaPage from './auth/pages/ContaPage.tsx';
 import DashboardPage from './dashboard/pages/DashboardPage.tsx';
 import ClientesPage from './cliente/pages/ClientesPage.tsx';
 import PagamentosPage from './pagamento/pages/PagamentosPage.tsx';
+import VendasPage from './venda/pages/VendasPage.tsx';
+import PdvPage from './venda/pages/PdvPage.tsx';
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/clientes" element={<ClientesPage />} />
               <Route path="/pagamentos" element={<PagamentosPage />} />
+              <Route path="/vendas" element={<VendasPage />} />
+              <Route path="/pdv" element={<PdvPage />} />
               <Route path="/conta" element={<ContaPage />} />
             </Route>
           </Route>

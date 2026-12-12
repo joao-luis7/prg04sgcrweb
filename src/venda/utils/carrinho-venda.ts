@@ -145,3 +145,20 @@ export function validarConfirmacaoVenda(
 
   return null;
 }
+
+/**
+ * Soma a quantidade total de unidades presentes no carrinho.
+ */
+export function calcularTotalUnidadesCarrinho(itens: ItemCarrinhoVenda[]): number {
+  return itens.reduce((soma, item) => soma + item.quantidade, 0);
+}
+
+/**
+ * Retorna a quantidade já adicionada ao carrinho para um produto específico.
+ */
+export function obterQuantidadeNoCarrinho(
+  itens: ItemCarrinhoVenda[],
+  produtoId: number
+): number {
+  return itens.find((item) => item.produtoId === produtoId)?.quantidade ?? 0;
+}
