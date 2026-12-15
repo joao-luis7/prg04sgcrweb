@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ApiError } from '../../infrastructure/api/api-client.ts';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
 import { alterarSenhaFuncionario } from '../services/auth-service.ts';
 
@@ -23,7 +24,7 @@ export function AlterarSenhaModal({
   const [confirmacaoNovaSenha, setConfirmacaoNovaSenha] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erroLocal, setErroLocal] = useState('');
-  const [avisoRetorno, setAvisoRetorno] = useState('');
+  const [mensagemSucesso, setMensagemSucesso] = useState('');
 
   useEffect(() => {
     if (!aberto) {
@@ -32,26 +33,31 @@ export function AlterarSenhaModal({
       setConfirmacaoNovaSenha('');
       setEnviando(false);
       setErroLocal('');
-      setAvisoRetorno('');
+      setMensagemSucesso('');
     }
   }, [aberto]);
 
   async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
     setErroLocal('');
-    setAvisoRetorno('');
+    setMensagemSucesso('');
     setEnviando(true);
 
     try {
-      const resultado = await alterarSenhaFuncionario({
+      await alterarSenhaFuncionario({
         senhaAtual,
         novaSenha,
         confirmacaoNovaSenha,
       });
-      setAvisoRetorno(resultado.mensagem);
+      setSenhaAtual('');
+      setNovaSenha('');
+      setConfirmacaoNovaSenha('');
+      setMensagemSucesso('Senha atualizada com sucesso.');
     } catch (erro: unknown) {
       setErroLocal(
-        erro instanceof Error
+        erro instanceof ApiError
+          ? erro.message
+          : erro instanceof Error
           ? erro.message
           : 'Não foi possível processar a alteração de senha.'
       );
@@ -160,10 +166,10 @@ export function AlterarSenhaModal({
           </div>
         )}
 
-        {avisoRetorno && (
-          <div className="sgcr-alerta-info" role="status">
-            <i className="fa-solid fa-circle-info mt-1" aria-hidden="true" />
-            <span>{avisoRetorno}</span>
+        {mensagemSucesso && (
+          <div className="sgcr-alerta-sucesso" role="status">
+            <i className="fa-solid fa-circle-check mt-1" aria-hidden="true" />
+            <span>{mensagemSucesso}</span>
           </div>
         )}
       </form>

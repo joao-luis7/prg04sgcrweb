@@ -1,6 +1,7 @@
-import { apiPost } from '../../infrastructure/api/api-client';
+import { apiPatch, apiPost } from '../../infrastructure/api/api-client';
 import type {
   AlterarSenhaDados,
+  AlterarSenhaRequestDTO,
   AuthResponseDTO,
   LoginRequestDTO,
   RecuperarSenhaDados,
@@ -41,14 +42,17 @@ export async function solicitarRecuperacaoSenha(
 }
 
 /**
- * Solicita alteração de senha do funcionário autenticado.
- * Ponto único de integração assim que o endpoint dedicado com validação da senha atual existir no backsgcrweb.
+ * Solicita alteração de senha do funcionário autenticado via PATCH /funcionarios/alterar-senha.
  */
 export async function alterarSenhaFuncionario(
   dados: AlterarSenhaDados
-): Promise<ResultadoAcaoPendente> {
+): Promise<void> {
   if (!dados.senhaAtual || !dados.novaSenha || !dados.confirmacaoNovaSenha) {
     throw new Error('Preencha todos os campos de senha antes de continuar.');
+  }
+
+  if (dados.novaSenha.length < 8) {
+    throw new Error('A nova senha deve ter no mínimo 8 caracteres.');
   }
 
   if (dados.novaSenha !== dados.confirmacaoNovaSenha) {
@@ -59,10 +63,10 @@ export async function alterarSenhaFuncionario(
     throw new Error('A nova senha deve ser diferente da senha atual.');
   }
 
-  return {
-    sucesso: false,
-    pendenteNoBackend: true,
-    mensagem:
-      'A alteração de senha pela própria conta aguarda a disponibilização do endpoint dedicado no servidor. Peça suporte ao administrador.',
+  const payload: AlterarSenhaRequestDTO = {
+    senhaAtual: dados.senhaAtual,
+    novaSenha: dados.novaSenha,
   };
+
+  await apiPatch<void>('/funcionarios/alterar-senha', payload);
 }
