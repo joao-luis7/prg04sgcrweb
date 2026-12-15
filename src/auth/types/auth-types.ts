@@ -54,3 +54,21 @@ export interface ResultadoAcaoPendente {
   pendenteNoBackend: true;
   mensagem: string;
 }
+
+/**
+ * Resposta autenticada retornada por POST /funcionarios/autenticar.
+ */
+export interface AuthResponseDTO {
+  token: string;
+  tipo: string;
+  expiraEmMs: number;
+  funcionario: FuncionarioResponseDTO;
+}
+
+/**
+ * Estado mínimo de sessão persistido no sessionStorage (token JWT + dados públicos).
+ */
+export interface SessaoAutenticacao {
+  token: string;
+  funcionario: FuncionarioResponseDTO;
+}

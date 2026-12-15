@@ -1,7 +1,7 @@
 import { apiPost } from '../../infrastructure/api/api-client';
 import type {
   AlterarSenhaDados,
-  FuncionarioResponseDTO,
+  AuthResponseDTO,
   LoginRequestDTO,
   RecuperarSenhaDados,
   ResultadoAcaoPendente,
@@ -12,8 +12,8 @@ import type {
  */
 export async function autenticarFuncionario(
   credenciais: LoginRequestDTO
-): Promise<FuncionarioResponseDTO> {
-  return apiPost<FuncionarioResponseDTO>('/funcionarios/autenticar', {
+): Promise<AuthResponseDTO> {
+  return apiPost<AuthResponseDTO>('/funcionarios/autenticar', {
     username: credenciais.username.trim(),
     senha: credenciais.senha,
   });

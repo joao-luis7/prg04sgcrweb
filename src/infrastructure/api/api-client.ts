@@ -46,6 +46,27 @@ export interface ApiErrorOptions {
   cause?: unknown;
 }
 
+export type ProvedorTokenSessao = () => string | null;
+export type ManipuladorSessaoExpirada = () => void;
+
+let provedorTokenSessao: ProvedorTokenSessao | null = null;
+let manipuladorSessaoExpirada: ManipuladorSessaoExpirada | null = null;
+
+export function registrarProvedorToken(provedor: ProvedorTokenSessao | null): void {
+  provedorTokenSessao = provedor;
+}
+
+export function registrarManipuladorSessaoExpirada(
+  manipulador: ManipuladorSessaoExpirada | null
+): void {
+  manipuladorSessaoExpirada = manipulador;
+}
+
+function ehRotaAutenticacaoPublica(path: string): boolean {
+  const caminhoSemQuery = path.split('?')[0].replace(/\/+$/, '');
+  return caminhoSemQuery.endsWith('/funcionarios/autenticar');
+}
+
 /**
  * URL base da API REST, configurada via VITE_API_URL no .env.
  */
@@ -171,6 +192,13 @@ export async function apiRequest<TResponse = unknown>(
     requestHeaders.Accept = 'application/json';
   }
 
+  if (!ehRotaAutenticacaoPublica(path) && !hasHeader(requestHeaders, 'Authorization')) {
+    const tokenAtual = provedorTokenSessao?.();
+    if (tokenAtual) {
+      requestHeaders.Authorization = `Bearer ${tokenAtual}`;
+    }
+  }
+
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
   let serializedBody: BodyInit | undefined;
@@ -223,12 +251,18 @@ export async function apiRequest<TResponse = unknown>(
 
   if (!response.ok) {
     const errorPayload = isErrorResponseObject(data) ? data : null;
+    const statusFinal = errorPayload?.status ?? response.status;
+
+    if (statusFinal === 401 && !ehRotaAutenticacaoPublica(path)) {
+      manipuladorSessaoExpirada?.();
+    }
+
     const message =
       errorPayload?.message ||
       `Erro na comunicação com o servidor (HTTP ${response.status}).`;
 
     throw new ApiError({
-      status: errorPayload?.status ?? response.status,
+      status: statusFinal,
       error: errorPayload?.error ?? response.statusText,
       message,
       path: errorPayload?.path ?? path,
