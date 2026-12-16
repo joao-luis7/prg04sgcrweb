@@ -1,72 +1,69 @@
-# prg04sgcrweb
+# Kred
 
-**SGCR - Sistema de Gestão de Contas a Receber**
+**Kred — Gestão de Vendas, Crediário e Contas a Receber**
 
 🔗 **Deploy em Produção:** [https://sgcr-gamma.vercel.app/](https://sgcr-gamma.vercel.app/)
 
-O SGCR é um sistema financeiro e ERP de vendas voltado para o varejo. Este repositório contém o front-end Web refatorado para uma **Single Page Application (SPA)** em **React + Vite**, preservando a **Arquitetura Modular (*Package by Feature*)** e o layout **Mobile First**.
+O **Kred** é o front-end web de um sistema financeiro e PDV voltado para o varejo, construído como uma **Single Page Application (SPA)** em **React + TypeScript + Vite**, seguindo uma **Arquitetura Modular (*Package by Feature*)** e layout **Mobile First**.
 
 ## Funcionalidades Principais
-- **Gestão de Vendas a Prazo:** Controle de transações baseadas em crédito da loja, com atribuição de dívidas diretamente ao perfil do cliente.
-- **Monitoramento de Inadimplência:** Painel gerencial para visualização de clientes em atraso, montantes em aberto e relatórios de vencimento.
-- **Operações de ERP Padrão:** Registro de vendas, fluxo de caixa e controle de saída de produtos.
-- **Gestão de Clientes:** Cadastro e rastreamento completo do histórico de compras, limites de crédito e liquidações.
+- **Dashboard Operacional:** Indicadores financeiros (KPIs), busca rápida de clientes na barra superior, ranking de maiores devedores, últimas movimentações e alertas de estoque crítico.
+- **PDV e Gestão de Vendas:** Registro de vendas à vista e no crediário, com cálculo de totais e atualização de saldo.
+- **Pagamentos e Amortização:** Registro de recebimentos com pré-seleção de clientes devedores, histórico recente e controle de quitação.
+- **Gestão de Clientes e Lembretes:** Cadastro, acompanhamento de limites/saldos em aberto e disparo de lembretes de cobrança.
+- **Produtos, Categorias e Relatórios:** Controle de estoque, categorização, gestão de funcionários e exportação de relatórios analíticos (acesso administrativo).
 
 ## Arquitetura e Estrutura do Projeto
 
-O projeto adota uma **Arquitetura Modular (*Package by Feature*)** dentro de `src/`, organizando páginas, componentes e assets por contexto de domínio:
+O projeto adota uma **Arquitetura Modular (*Package by Feature*)** dentro de `src/`, organizando páginas, componentes, serviços, tipos e estilos por domínio:
 
 ```plaintext
 prg04sgcrweb/
 ├── public/
+│   ├── apple-touch-icon.png
+│   ├── favicon-16.png
+│   ├── favicon-32.png
+│   ├── favicon-48.png
 │   ├── favicon.ico
-│   └── icon-atvd03.ico
+│   ├── favicon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── maskable-512.png
+│   └── site.webmanifest
 ├── src/
-│   ├── main.jsx
-│   ├── App.jsx
-│   ├── admin/
-│   │   ├── assets/css/dashboard.css
-│   │   ├── components/UserTable.jsx
-│   │   └── pages/DashboardPage.jsx
-│   ├── auth/
-│   │   ├── assets/css/login.css
-│   │   ├── components/LoginForm.jsx
-│   │   └── pages/LoginPage.jsx
-│   └── infrastructure/
-│       ├── assets/
-│       │   ├── css/ (styles.css, paleta.css)
-│       │   └── midia/ (audio/, icon/, images/)
-│       ├── components/
-│       │   ├── ColorReferenceTable.jsx
-│       │   ├── ColorSwatch.jsx
-│       │   ├── FeatureCard.jsx
-│       │   ├── Footer.jsx
-│       │   ├── Header.jsx
-│       │   ├── MediaSection.jsx
-│       │   └── Navbar.jsx
-│       └── pages/
-│           ├── AtividadeTresPage.jsx
-│           ├── HomePage.jsx
-│           ├── PaletaPage.jsx
-│           └── SandboxPage.jsx
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── assets/brand/          # Logos SVG da marca Kred (horizontal, stacked, symbol)
+│   ├── auth/                  # Autenticação, sessão, perfil e tela de login
+│   ├── categoria/             # Gestão de categorias de produtos
+│   ├── cliente/               # Gestão de clientes e saldos devedores
+│   ├── dashboard/             # Painel principal, busca rápida e indicadores
+│   ├── funcionario/           # Gestão de funcionários (ADMIN)
+│   ├── infrastructure/        # Layout shell (AppLayout, Navbar, Header, Footer, Modal), API client e CSS base
+│   ├── lembrete/              # Lembretes de cobrança
+│   ├── pagamento/             # Registro e listagem de pagamentos
+│   ├── produto/               # Gestão de produtos e estoque
+│   ├── relatorio/             # Relatórios analíticos e exportação CSV (ADMIN)
+│   └── venda/                 # PDV e gestão de vendas
 ├── index.html
 ├── package.json
+├── tsconfig.json
 └── vite.config.js
 ```
 
-## Componentes Reutilizáveis
-- **Globais (`src/infrastructure/components/`):** `<Header />`, `<Navbar />`, `<Footer />`, `<FeatureCard />`, `<MediaSection />`, `<ColorSwatch />`, `<ColorReferenceTable />`.
-- **Autenticação (`src/auth/components/`):** `<LoginForm />`.
-- **Administrativo (`src/admin/components/`):** `<UserTable />`.
-
 ## Rotas SPA (React Router DOM)
-- `/` — Página Inicial (`HomePage`)
-- `/atividade-3` — Imagens Dinâmicas (`AtividadeTresPage`)
-- `/sandbox` — Testes de Áudio e Vídeo (`SandboxPage`)
-- `/paleta` — Paleta de Cores (`PaletaPage`)
-- `/auth/login` — Autenticação (`LoginPage`)
-- `/admin/dashboard` — Painel Administrativo (`DashboardPage`)
-
+- `/auth/login` (e `/login`) — Autenticação (`LoginPage`)
+- `/dashboard` — Painel principal (`DashboardPage`)
+- `/clientes` — Gestão de clientes (`ClientesPage`)
+- `/pagamentos` — Gestão de pagamentos (`PagamentosPage`)
+- `/vendas` — Gestão de vendas (`VendasPage`)
+- `/pdv` — Ponto de venda (`PdvPage`)
+- `/produtos` — Gestão de produtos (`ProdutosPage`)
+- `/categorias` — Gestão de categorias (`CategoriasPage`)
+- `/lembretes` — Lembretes de cobrança (`LembretesPage`)
+- `/conta` — Minha conta (`ContaPage`)
+- `/relatorios` — Relatórios analíticos (`RelatoriosPage`, somente `ADMIN`)
+- `/funcionarios` — Gestão de funcionários (`FuncionariosPage`, somente `ADMIN`)
 
 ## Como Executar Localmente
 
@@ -75,7 +72,7 @@ npm install
 npm run dev
 ```
 
-Para gerar o build de produção:
+Para validar TypeScript e gerar o build de produção:
 
 ```bash
 npm run build
