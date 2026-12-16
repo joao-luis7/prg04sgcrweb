@@ -1,0 +1,333 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Módulo Dashboard — Prazo Pay (Light 2: Creme & Pedra) | Mobile First
+   Reutiliza .sgcr-card, .sgcr-btn-*, .sgcr-input, .sgcr-subtitle, .sgcr-display-sm
+   e .sgcr-mono-sm definidos em src/infrastructure/assets/css/styles.css.
+   ========================================================================== */
+
+.dash-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+/* Utilitários locais do módulo */
+.dash-texto-sucesso {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.dash-secao-card,
+.dash-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dash-kpi-card {
+  gap: var(--space-3);
+}
+
+.dash-secao-titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.dash-btn-compacto {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.dash-carregando-bloco {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--color-on-surface-variant);
+}
+
+/* Barra superior: busca de cliente + sino de notificações */
+.dash-barra-topo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.dash-busca-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 576px;
+}
+
+.dash-busca-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  padding: 8px 16px;
+  transition: border-color var(--motion-state), box-shadow var(--motion-state);
+}
+
+.dash-busca-form:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(30, 130, 5, 0.14);
+}
+
+.dash-busca-icone {
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.dash-busca-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-on-surface);
+}
+
+.dash-busca-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.8;
+}
+
+.dash-busca-input:focus {
+  outline: none;
+}
+
+.dash-busca-limpar {
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.dash-btn-notificacao {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.dash-btn-notificacao:hover {
+  background-color: var(--color-surface-container);
+}
+
+.dash-notificacao-badge {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-error);
+  border: 1px solid var(--color-surface-container-low);
+}
+
+/* Sugestões da busca de clientes */
+.dash-busca-sugestoes {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-elevated);
+}
+
+.dash-busca-sugestao-vazio {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  text-align: center;
+}
+
+/* Ações Rápidas */
+.dash-acoes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.dash-acao-tile {
+  border: none;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-lg);
+  min-height: 96px;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  cursor: pointer;
+  transition: filter var(--motion-state), transform var(--motion-state);
+}
+
+.dash-acao-tile:hover {
+  filter: brightness(0.95);
+}
+
+.dash-acao-tile:active {
+  transform: scale(0.99);
+}
+
+.dash-acao-tile i {
+  font-size: 24px;
+}
+
+.dash-acao-tile span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Cabeçalho, KPIs e Grades */
+.dash-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.dash-kpi-grid,
+.dash-paineis-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.dash-kpi-grid,
+.dash-paineis-grid {
+  gap: var(--space-4);
+}
+
+.dash-kpi-titulo {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--color-on-surface);
+}
+
+.dash-kpi-icone {
+  font-size: 18px;
+  color: var(--color-on-surface-variant);
+}
+
+/* Ranking de devedores do Dashboard */
+.dash-ranking-circulo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  flex-shrink: 0;
+}
+
+/* Toast flutuante */
+.dash-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.dash-toast i {
+  color: var(--color-primary-container);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Evolução Progressiva Mobile First (min-width)
+   ========================================================================== */
+
+@media (min-width: 601px) {
+  .dash-acao-tile {
+    min-height: 112px;
+    padding: var(--space-4);
+  }
+
+  .dash-acao-tile i {
+    font-size: 26px;
+  }
+
+  .dash-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dash-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-toast {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    max-width: 420px;
+  }
+}
+
+@media (min-width: 992px) {
+  .dash-paineis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) {
+  .dash-acoes-grid,
+  .dash-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
