@@ -27,8 +27,8 @@ function formatarContagemFuncionarios(total: number): string {
 }
 
 /**
- * Listagem responsiva de funcionários: cards empilhados no mobile (< 768px)
- * evoluindo para tabela estruturada a partir de 768px.
+ * Listagem responsiva de funcionários: cards empilhados no mobile (< 601px)
+ * evoluindo para tabela estruturada a partir de 601px.
  */
 export function TabelaFuncionarios({
   funcionarios,
@@ -76,7 +76,7 @@ export function TabelaFuncionarios({
 
     return (
       <>
-        {/* Lista em Cards para Mobile (< 768px) */}
+        {/* Lista em Cards para Mobile (< 601px) */}
         <div className="funcionario-lista-mobile">
           {funcionarios.map((item) => {
             const ehProprio = usuarioLogadoId === item.id;
@@ -156,17 +156,17 @@ export function TabelaFuncionarios({
           })}
         </div>
 
-        {/* Tabela Estruturada para Tablet/Desktop (>= 768px) */}
+        {/* Tabela Estruturada para Tablet/Desktop (>= 601px) */}
         <div className="funcionario-tabela-wrapper">
           <table className="funcionario-tabela">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Funcionário</th>
-                <th>Usuário</th>
-                <th>Perfil</th>
-                <th>Status</th>
-                <th className="funcionario-col-acoes">Ações</th>
+                <th scope="col">ID</th>
+                <th scope="col">Funcionário</th>
+                <th scope="col">Usuário</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Status</th>
+                <th scope="col" className="funcionario-col-acoes">Ações</th>
               </tr>
             </thead>
             <tbody>

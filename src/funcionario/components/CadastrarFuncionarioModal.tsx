@@ -50,9 +50,6 @@ export function CadastrarFuncionarioModal({
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!aberto) {
-      return;
-    }
     setCampos(CAMPOS_INICIAIS);
     setErroGeral(null);
     setErrosCampos({});
@@ -149,10 +146,11 @@ export function CadastrarFuncionarioModal({
           <input
             id={`${idBase}-nome`}
             type="text"
-            className={`sgcr-input${errosCampos.nome ? ' sgcr-input--erro' : ''}`}
+            className={`sgcr-input${errosCampos.nome ? ' sgcr-input--invalido' : ''}`}
             value={campos.nome}
             onChange={(e) => atualizarCampo('nome', e.target.value)}
             placeholder="Ex.: Maria Oliveira"
+            aria-invalid={Boolean(errosCampos.nome)}
             required
             disabled={salvando}
           />
@@ -168,11 +166,12 @@ export function CadastrarFuncionarioModal({
           <input
             id={`${idBase}-username`}
             type="text"
-            className={`sgcr-input${errosCampos.username ? ' sgcr-input--erro' : ''}`}
+            className={`sgcr-input${errosCampos.username ? ' sgcr-input--invalido' : ''}`}
             value={campos.username}
             onChange={(e) => atualizarCampo('username', e.target.value)}
             placeholder="Ex.: maria.caixa"
             autoComplete="username"
+            aria-invalid={Boolean(errosCampos.username)}
             required
             disabled={salvando}
           />
@@ -205,12 +204,13 @@ export function CadastrarFuncionarioModal({
             <input
               id={`${idBase}-senha`}
               type="password"
-              className={`sgcr-input${errosCampos.senha ? ' sgcr-input--erro' : ''}`}
+              className={`sgcr-input${errosCampos.senha ? ' sgcr-input--invalido' : ''}`}
               value={campos.senha}
               onChange={(e) => atualizarCampo('senha', e.target.value)}
               placeholder="Mínimo 8 caracteres"
               minLength={8}
               autoComplete="new-password"
+              aria-invalid={Boolean(errosCampos.senha)}
               required
               disabled={salvando}
             />
@@ -227,13 +227,14 @@ export function CadastrarFuncionarioModal({
               id={`${idBase}-confirmacao`}
               type="password"
               className={`sgcr-input${
-                errosCampos.confirmacaoSenha ? ' sgcr-input--erro' : ''
+                errosCampos.confirmacaoSenha ? ' sgcr-input--invalido' : ''
               }`}
               value={campos.confirmacaoSenha}
               onChange={(e) => atualizarCampo('confirmacaoSenha', e.target.value)}
               placeholder="Repita a senha"
               minLength={8}
               autoComplete="new-password"
+              aria-invalid={Boolean(errosCampos.confirmacaoSenha)}
               required
               disabled={salvando}
             />

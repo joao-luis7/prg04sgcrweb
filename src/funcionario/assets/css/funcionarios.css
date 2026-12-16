@@ -224,6 +224,7 @@
   font-weight: 700;
   font-size: 15px;
   color: var(--color-on-surface);
+  overflow-wrap: anywhere;
 }
 
 .funcionario-card-mobile-meta {
@@ -302,6 +303,7 @@
 .funcionario-username {
   font-size: 13px;
   color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
 }
 
 /* Pills / Badges */
@@ -446,9 +448,7 @@
   .funcionario-campos-duplos .funcionario-campo {
     flex: 1 1 0;
   }
-}
 
-@media (min-width: 768px) {
   .funcionario-lista-mobile {
     display: none;
   }

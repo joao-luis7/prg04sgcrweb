@@ -123,8 +123,7 @@ export function EditarFuncionarioModal({
     try {
       const atualizado = await editarFuncionario(funcionario.id, validacao.payload);
       const usernameAlterado =
-        atualizado.username.trim().toLowerCase() !==
-        funcionario.username.trim().toLowerCase();
+        atualizado.username.trim() !== funcionario.username.trim();
       aoSalvarSucesso(atualizado, usernameAlterado);
       aoFechar();
     } catch (erro: unknown) {
@@ -198,9 +197,10 @@ export function EditarFuncionarioModal({
           <input
             id={`${idBase}-nome`}
             type="text"
-            className={`sgcr-input${errosCampos.nome ? ' sgcr-input--erro' : ''}`}
+            className={`sgcr-input${errosCampos.nome ? ' sgcr-input--invalido' : ''}`}
             value={campos.nome}
             onChange={(e) => atualizarCampo('nome', e.target.value)}
+            aria-invalid={Boolean(errosCampos.nome)}
             required
             disabled={salvando}
           />
@@ -216,9 +216,10 @@ export function EditarFuncionarioModal({
           <input
             id={`${idBase}-username`}
             type="text"
-            className={`sgcr-input${errosCampos.username ? ' sgcr-input--erro' : ''}`}
+            className={`sgcr-input${errosCampos.username ? ' sgcr-input--invalido' : ''}`}
             value={campos.username}
             onChange={(e) => atualizarCampo('username', e.target.value)}
+            aria-invalid={Boolean(errosCampos.username)}
             required
             disabled={salvando}
           />
