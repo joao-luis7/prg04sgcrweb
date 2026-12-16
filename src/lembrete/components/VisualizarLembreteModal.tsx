@@ -45,7 +45,7 @@ export function VisualizarLembreteModal({
     <div className="lembrete-modal-acoes">
       <button
         type="button"
-        className="sgcr-btn sgcr-btn--secundario"
+        className="sgcr-btn-neutral"
         onClick={aoFechar}
         disabled={processandoAcao}
       >
@@ -56,7 +56,7 @@ export function VisualizarLembreteModal({
         <>
           <button
             type="button"
-            className="sgcr-btn sgcr-btn--perigo-suave"
+            className="sgcr-btn-danger-soft"
             onClick={() => aoCancelarPendente(lembrete)}
             disabled={processandoAcao}
           >
@@ -65,7 +65,7 @@ export function VisualizarLembreteModal({
           </button>
           <button
             type="button"
-            className="sgcr-btn sgcr-btn--primario"
+            className="sgcr-btn-primary"
             onClick={() => aoDispararPendente(lembrete)}
             disabled={processandoAcao}
           >
@@ -80,7 +80,7 @@ export function VisualizarLembreteModal({
           href={linkSeguro}
           target="_blank"
           rel="noopener noreferrer"
-          className="sgcr-btn sgcr-btn--primario"
+          className="sgcr-btn-primary"
         >
           <i className="fa-brands fa-whatsapp" aria-hidden="true" />
           <span>Abrir WhatsApp</span>

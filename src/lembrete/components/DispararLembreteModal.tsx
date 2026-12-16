@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
@@ -52,9 +52,13 @@ export function DispararLembreteModal({
   const [errosCampos, definirErrosCampos] = useState<Record<string, string>>({});
   const [lembreteConfirmado, definirLembreteConfirmado] =
     useState<LembreteResponseDTO | null>(null);
+  const abertoAnteriorRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (!aberto) {
+    const abriuAgora = aberto && !abertoAnteriorRef.current;
+    abertoAnteriorRef.current = aberto;
+
+    if (!abriuAgora) {
       return;
     }
 
@@ -164,7 +168,7 @@ export function DispararLembreteModal({
     <div className="lembrete-modal-acoes">
       <button
         type="button"
-        className="sgcr-btn sgcr-btn--secundario"
+        className="sgcr-btn-neutral"
         onClick={aoFechar}
       >
         Fechar
@@ -173,7 +177,7 @@ export function DispararLembreteModal({
         href={linkWhatsAppConfirmado}
         target="_blank"
         rel="noopener noreferrer"
-        className="sgcr-btn sgcr-btn--primario"
+        className="sgcr-btn-primary"
       >
         <i className="fa-brands fa-whatsapp" aria-hidden="true" />
         <span>Abrir no WhatsApp</span>
@@ -183,7 +187,7 @@ export function DispararLembreteModal({
     <div className="lembrete-modal-acoes">
       <button
         type="button"
-        className="sgcr-btn sgcr-btn--secundario"
+        className="sgcr-btn-neutral"
         onClick={aoFechar}
         disabled={enviando}
       >
@@ -191,17 +195,17 @@ export function DispararLembreteModal({
       </button>
       <button
         type="button"
-        className="sgcr-btn sgcr-btn--secundario"
+        className="sgcr-btn-neutral"
         onClick={() => void executarEnvio('salvo')}
-        disabled={enviando || clientesElegiveis.length === 0}
+        disabled={enviando || (clientesElegiveis.length === 0 && !clienteInicial)}
       >
         Salvar pendente
       </button>
       <button
         type="submit"
         form="form-disparar-lembrete"
-        className="sgcr-btn sgcr-btn--primario"
-        disabled={enviando || clientesElegiveis.length === 0}
+        className="sgcr-btn-primary"
+        disabled={enviando || (clientesElegiveis.length === 0 && !clienteInicial)}
       >
         <i className="fa-solid fa-paper-plane" aria-hidden="true" />
         <span>{enviando ? 'Disparando...' : 'Confirmar e disparar'}</span>

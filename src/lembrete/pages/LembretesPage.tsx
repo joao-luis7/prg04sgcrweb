@@ -216,6 +216,7 @@ export function LembretesPage() {
   async function lidarComDispararPendente(lembrete: LembreteResponseDTO): Promise<void> {
     definirProcessandoId(lembrete.id);
     definirErroGeral(null);
+    definirErroDetalhe(null);
     try {
       const atualizado = await dispararLembretePendente(lembrete.id);
       if (!montadoRef.current) {
@@ -228,9 +229,14 @@ export function LembretesPage() {
       void carregarTudo(indicePaginaElegiveis, indicePaginaHistorico, filtroStatus);
     } catch (erro: unknown) {
       if (montadoRef.current) {
-        definirErroGeral(
-          extrairMensagemErroApi(erro, 'Não foi possível disparar o lembrete pendente.')
+        const mensagem = extrairMensagemErroApi(
+          erro,
+          'Não foi possível disparar o lembrete pendente.'
         );
+        definirErroGeral(mensagem);
+        if (modalVisualizarAberto) {
+          definirErroDetalhe(mensagem);
+        }
       }
     } finally {
       if (montadoRef.current) {
@@ -242,6 +248,7 @@ export function LembretesPage() {
   async function lidarComCancelarPendente(lembrete: LembreteResponseDTO): Promise<void> {
     definirProcessandoId(lembrete.id);
     definirErroGeral(null);
+    definirErroDetalhe(null);
     try {
       const atualizado = await cancelarLembrete(lembrete.id);
       if (!montadoRef.current) {
@@ -254,9 +261,14 @@ export function LembretesPage() {
       void carregarTudo(indicePaginaElegiveis, indicePaginaHistorico, filtroStatus);
     } catch (erro: unknown) {
       if (montadoRef.current) {
-        definirErroGeral(
-          extrairMensagemErroApi(erro, 'Não foi possível cancelar o lembrete.')
+        const mensagem = extrairMensagemErroApi(
+          erro,
+          'Não foi possível cancelar o lembrete.'
         );
+        definirErroGeral(mensagem);
+        if (modalVisualizarAberto) {
+          definirErroDetalhe(mensagem);
+        }
       }
     } finally {
       if (montadoRef.current) {
@@ -348,7 +360,7 @@ export function LembretesPage() {
 
         <button
           type="button"
-          className="sgcr-btn sgcr-btn--primario"
+          className="sgcr-btn-primary"
           onClick={() => abrirModalDisparo(null)}
         >
           <i className="fa-solid fa-paper-plane" aria-hidden="true" />
