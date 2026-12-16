@@ -753,9 +753,23 @@
     background-color: #ffffff;
   }
 
-  .relatorio-secao-card,
+  .relatorio-termometro-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .relatorio-bloco-titulo,
+  .relatorio-subsecao-topo {
+    break-after: avoid;
+  }
+
+  .relatorio-secao-card {
+    box-shadow: none;
+  }
+
   .relatorio-kpi-card,
-  .relatorio-mini-card {
+  .relatorio-mini-card,
+  .relatorio-termometro-bloco,
+  .relatorio-tabela tr {
     box-shadow: none;
     break-inside: avoid;
   }
