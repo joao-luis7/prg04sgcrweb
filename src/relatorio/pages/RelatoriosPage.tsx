@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import { extrairMensagemErroApi } from '../../infrastructure/utils/formatadores.ts';
 import '../assets/css/relatorios.css';
@@ -21,7 +21,7 @@ import {
 } from '../utils/exportar-relatorio-csv.ts';
 
 /**
- * Painel de Relatórios Analíticos por período (/relatorios — exclusivo ADMIN).
+ * Painel de Relatórios Gerenciais por período (/relatorios — exclusivo ADMIN).
  */
 export function RelatoriosPage() {
   const [periodo, definirPeriodo] = useState<FiltroPeriodoRelatorioDados>(() =>
@@ -120,24 +120,43 @@ export function RelatoriosPage() {
     window.print();
   }
 
+  const metricasDerivadas = useMemo(() => {
+    const formas = dados?.resumo.faturamentoPorFormaPagamento ?? [];
+    const inadimplentes = dados?.inadimplentes ?? [];
+
+    let novoFiadoGerado = 0;
+    let vendasAVista = 0;
+
+    for (const item of formas) {
+      if (item.formaPagamento === 'FIADO') {
+        novoFiadoGerado += item.valorTotal;
+      } else {
+        vendasAVista += item.valorTotal;
+      }
+    }
+
+    const totalVencido = inadimplentes.reduce(
+      (acumulado, cliente) => acumulado + cliente.valorVencido,
+      0
+    );
+
+    return {
+      novoFiadoGerado,
+      vendasAVista,
+      totalVencido,
+      quantidadeInadimplentes: inadimplentes.length,
+    };
+  }, [dados]);
+
   const periodoExibicao = dados
     ? `${formatarDataIsoCurtaBR(dados.resumo.dataInicio)} a ${formatarDataIsoCurtaBR(dados.resumo.dataFim)}`
     : `${formatarDataIsoCurtaBR(periodo.dataInicio)} a ${formatarDataIsoCurtaBR(periodo.dataFim)}`;
 
   return (
     <div className="relatorio-pagina">
-      <header className="relatorio-cabecalho">
-        <h1 className="sgcr-headline-lg">Painel de Relatórios</h1>
-        <p className="relatorio-subtitulo">
-          Acompanhe faturamento, recebimentos de fiado, lucro estimado, produtos mais vendidos e inadimplência por período.
-        </p>
-        <p className="relatorio-periodo-impressao">
-          Período analisado: {periodoExibicao}
-        </p>
-      </header>
-
       <FiltroPeriodoRelatorio
         periodo={periodo}
+        periodoExibicao={periodoExibicao}
         atalhoAtivo={atalhoAtivo}
         erroValidacao={erroValidacao}
         carregando={carregando}
@@ -159,24 +178,27 @@ export function RelatoriosPage() {
 
       <GradeKpisRelatorio
         resumo={dados?.resumo ?? null}
+        vendasAVista={metricasDerivadas.vendasAVista}
+        totalVencido={metricasDerivadas.totalVencido}
+        quantidadeInadimplentes={metricasDerivadas.quantidadeInadimplentes}
         carregando={carregando}
       />
 
-      <div className="relatorio-tabelas-grid">
-        <TabelaFormasPagamento
-          itens={dados?.resumo.faturamentoPorFormaPagamento ?? []}
-          totalVendido={dados?.resumo.totalVendido ?? 0}
-          carregando={carregando}
-        />
-
-        <TabelaProdutosMaisVendidos
-          produtos={dados?.produtosMaisVendidos ?? []}
-          carregando={carregando}
-        />
-      </div>
-
       <TabelaInadimplenciaRelatorio
         inadimplentes={dados?.inadimplentes ?? []}
+        novoFiadoGerado={metricasDerivadas.novoFiadoGerado}
+        fiadoRecebido={dados?.resumo.totalRecebidoFiado ?? 0}
+        carregando={carregando}
+      />
+
+      <TabelaFormasPagamento
+        itens={dados?.resumo.faturamentoPorFormaPagamento ?? []}
+        totalVendido={dados?.resumo.totalVendido ?? 0}
+        carregando={carregando}
+      />
+
+      <TabelaProdutosMaisVendidos
+        produtos={dados?.produtosMaisVendidos ?? []}
         carregando={carregando}
       />
     </div>

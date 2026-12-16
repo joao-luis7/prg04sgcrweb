@@ -1,92 +1,108 @@
 @charset "UTF-8";
 
 /* ==========================================================================
-   Módulo Relatório — Painel de Relatórios Analíticos (Mobile First)
+   Módulo Relatório — Painel de Relatórios Gerenciais (Mobile First)
    ========================================================================== */
 
 .relatorio-pagina {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
-.relatorio-cabecalho {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.relatorio-subtitulo {
-  margin: var(--space-1) 0 0;
-  color: var(--color-on-surface-variant);
-  font-size: 14px;
-}
-
-.relatorio-periodo-impressao {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-on-surface-variant);
-}
-
-/* Seções e Cards */
-.relatorio-secao-card {
-  background-color: var(--color-surface-bright);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-card);
+/* Cabeçalho e Controles de Período */
+.relatorio-topo {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.relatorio-secao-cabecalho {
+.relatorio-topo-linha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.relatorio-topo-titulo {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.relatorio-secao-subtitulo {
+.relatorio-subtitulo {
   margin: 0;
-  font-size: 13px;
   color: var(--color-on-surface-variant);
+  font-size: 14px;
 }
 
-/* Filtros e Atalhos */
-.relatorio-atalhos {
+.relatorio-topo-controles {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
-.relatorio-atalho-btn {
-  padding: 6px 14px;
+.relatorio-atalhos-pill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 4px;
   border-radius: var(--radius-pill);
+  background-color: var(--color-surface-bright);
   border: 1px solid var(--color-outline);
-  background-color: var(--color-surface-container);
-  color: var(--color-on-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.relatorio-atalho-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background-color: transparent;
+  color: var(--color-on-surface-variant);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--motion-state), border-color var(--motion-state), color var(--motion-state);
+  transition: background-color var(--motion-state), color var(--motion-state);
 }
 
 .relatorio-atalho-btn:hover,
 .relatorio-atalho-btn:focus-visible {
-  border-color: var(--color-primary);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
 }
 
 .relatorio-atalho-btn--ativo {
-  background-color: var(--color-primary-container);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary-container);
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.relatorio-atalho-btn--ativo:hover,
+.relatorio-atalho-btn--ativo:focus-visible {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
 }
 
 .relatorio-atalho-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.relatorio-acoes-exportacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.relatorio-btn-acao {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.relatorio-personalizado-card {
+  gap: var(--space-3);
 }
 
 .relatorio-filtro-form {
@@ -126,7 +142,64 @@
   font-weight: 600;
 }
 
-/* Grade de KPIs */
+/* Blocos de Seção */
+.relatorio-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.relatorio-bloco-titulo {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
+
+.relatorio-secao-card {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.relatorio-subsecao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.relatorio-subsecao-topo--wrap {
+  flex-wrap: wrap;
+}
+
+.relatorio-subsecao-titulo {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+}
+
+.relatorio-secao-subtitulo {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-divisor {
+  border: none;
+  border-top: 1px solid var(--color-outline-variant);
+  margin: 0;
+}
+
+/* Grade de 4 KPIs (Resumo do Período) */
 .relatorio-kpi-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -144,8 +217,12 @@
   gap: var(--space-2);
 }
 
-.relatorio-kpi-card--destaque {
+.relatorio-kpi-card--positivo {
   border-color: var(--color-primary);
+}
+
+.relatorio-kpi-card--alerta {
+  border-color: var(--color-error-container);
 }
 
 .relatorio-kpi-topo {
@@ -161,13 +238,25 @@
   color: var(--color-on-surface-variant);
 }
 
+.relatorio-kpi-titulo--positivo {
+  color: var(--color-primary);
+}
+
+.relatorio-kpi-titulo--alerta {
+  color: var(--color-error);
+}
+
 .relatorio-kpi-icone {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--color-on-surface-variant);
 }
 
-.relatorio-kpi-icone--destaque {
+.relatorio-kpi-icone--positivo {
   color: var(--color-primary);
+}
+
+.relatorio-kpi-icone--alerta {
+  color: var(--color-error);
 }
 
 .relatorio-kpi-valor {
@@ -178,19 +267,191 @@
   color: var(--color-on-surface);
 }
 
+.relatorio-kpi-valor--positivo {
+  color: var(--color-primary);
+}
+
+.relatorio-kpi-valor--alerta {
+  color: var(--color-error);
+}
+
 .relatorio-kpi-subtitulo {
   margin: 0;
   font-size: 12px;
   color: var(--color-on-surface-variant);
 }
 
-/* Grade de Tabelas */
-.relatorio-tabelas-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
+/* Termômetro do Crediário (3 Mini-cards dentro do Card Fiado) */
+.relatorio-termometro-bloco,
+.relatorio-inadimplencia-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
+.relatorio-termometro-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.relatorio-mini-card {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.relatorio-mini-card--alerta {
+  background-color: var(--color-error-container);
+  border-color: var(--color-error-container);
+}
+
+.relatorio-mini-card--positivo {
+  background-color: var(--color-primary-container);
+  border-color: var(--color-primary-container);
+}
+
+.relatorio-mini-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-mini-label--alerta {
+  color: var(--color-on-error-container);
+}
+
+.relatorio-mini-label--positivo {
+  color: var(--color-on-primary-container);
+}
+
+.relatorio-mini-valor {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--color-on-surface);
+}
+
+.relatorio-mini-valor--positivo {
+  color: var(--color-primary);
+}
+
+.relatorio-mini-valor--alerta {
+  color: var(--color-error);
+}
+
+.relatorio-mini-desc {
+  font-size: 11px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-pill-contador {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.relatorio-pill-contador--alerta {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+/* Barras de Progresso — Formas de Pagamento */
+.relatorio-barras-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.relatorio-barra-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.relatorio-barra-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.relatorio-barra-nome {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--color-on-surface);
+}
+
+.relatorio-barra-valores {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-barra-valores strong {
+  color: var(--color-on-surface);
+}
+
+.relatorio-barra-trilha {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container-high);
+  overflow: hidden;
+}
+
+.relatorio-barra-preenchimento {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-on-surface-variant);
+  transition: width var(--motion-enter);
+}
+
+.relatorio-barra-preenchimento--destaque {
+  background-color: var(--color-secondary);
+}
+
+/* Toggle de Ordenação (Produtos Mais Vendidos) */
+.relatorio-toggle-grupo {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline);
+}
+
+.relatorio-toggle-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+.relatorio-toggle-btn--ativo {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+/* Tabelas */
 .relatorio-tabela-wrap {
   width: 100%;
   overflow-x: auto;
@@ -211,12 +472,11 @@
 }
 
 .relatorio-tabela th {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   color: var(--color-on-surface-variant);
-  background-color: var(--color-surface-container);
 }
 
 .relatorio-tabela tbody tr:last-child td {
@@ -239,16 +499,6 @@
   color: var(--color-error);
 }
 
-.relatorio-badge-forma {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-container-high);
-  color: var(--color-on-surface);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .relatorio-badge-atraso {
   display: inline-block;
   padding: 4px 10px;
@@ -257,6 +507,32 @@
   color: var(--color-on-error-container);
   font-size: 12px;
   font-weight: 700;
+}
+
+.relatorio-badge-atraso--critico {
+  background-color: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.relatorio-link-acao {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--motion-state), border-color var(--motion-state);
+}
+
+.relatorio-link-acao:hover,
+.relatorio-link-acao:focus-visible {
+  background-color: var(--color-surface-container);
+  border-color: var(--color-on-surface-variant);
+  color: var(--color-on-surface);
 }
 
 .relatorio-estado-vazio {
@@ -275,6 +551,11 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .relatorio-barras-grid {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--space-6);
+  }
+
   .relatorio-filtro-form {
     flex-direction: row;
     flex-wrap: wrap;
@@ -287,26 +568,31 @@
 
   .relatorio-filtro-acoes {
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: center;
   }
 }
 
 /* Desktops Intermediários */
 @media (min-width: 992px) {
-  .relatorio-kpi-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .relatorio-topo-linha {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
   }
 
-  .relatorio-tabelas-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .relatorio-topo-controles {
+    align-items: flex-end;
+  }
+
+  .relatorio-termometro-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 /* Desktops Amplos */
 @media (min-width: 1025px) {
   .relatorio-kpi-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .relatorio-secao-card {
@@ -336,7 +622,8 @@
   }
 
   .relatorio-secao-card,
-  .relatorio-kpi-card {
+  .relatorio-kpi-card,
+  .relatorio-mini-card {
     box-shadow: none;
     break-inside: avoid;
   }
