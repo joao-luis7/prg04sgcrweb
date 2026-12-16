@@ -26,28 +26,42 @@ function Navbar({
   items = DEFAULT_NAV_ITEMS,
   footerSlot = null,
 }: NavbarProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [menuMobileAberto, definirMenuMobileAberto] = useState<boolean>(false);
+  const [barraFixada, definirBarraFixada] = useState<boolean>(false);
+  const [mouseSobreBarra, definirMouseSobreBarra] = useState<boolean>(false);
   const { pathname } = useLocation();
 
-  const closeMenu = () => setIsOpen(false);
-  const toggleMenu = () => setIsOpen((prev) => !prev);
+  const barraExpandida = barraFixada || mouseSobreBarra;
+
+  const fecharMenuMobile = () => definirMenuMobileAberto(false);
+  const alternarMenuMobile = () => definirMenuMobileAberto((aberto) => !aberto);
+
+  function alternarFixacaoBarra(): void {
+    definirBarraFixada((fixadaAtual) => {
+      const proximoEstado = !fixadaAtual;
+      if (!proximoEstado) {
+        definirMouseSobreBarra(false);
+      }
+      return proximoEstado;
+    });
+  }
 
   useEffect(() => {
-    setIsOpen(false);
+    definirMenuMobileAberto(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!menuMobileAberto) return undefined;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const lidarComTecla = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsOpen(false);
+        definirMenuMobileAberto(false);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+    window.addEventListener('keydown', lidarComTecla);
+    return () => window.removeEventListener('keydown', lidarComTecla);
+  }, [menuMobileAberto]);
 
   return (
     <>
@@ -55,8 +69,8 @@ function Navbar({
         <button
           type="button"
           className="app-topbar-toggle"
-          onClick={toggleMenu}
-          aria-expanded={isOpen}
+          onClick={alternarMenuMobile}
+          aria-expanded={menuMobileAberto}
           aria-controls="sgcr-sidebar"
           aria-label="Abrir menu de navegação"
         >
@@ -67,62 +81,84 @@ function Navbar({
       </div>
 
       <div
-        className={`app-sidebar-overlay${isOpen ? ' app-sidebar-overlay--open' : ''}`}
-        onClick={closeMenu}
+        className={`app-sidebar-overlay${menuMobileAberto ? ' app-sidebar-overlay--open' : ''}`}
+        onClick={fecharMenuMobile}
         aria-hidden="true"
       />
 
-      <aside
-        id="sgcr-sidebar"
-        className={`app-sidebar${isOpen ? ' app-sidebar--open' : ''}`}
+      <div
+        className={`app-sidebar-slot${barraFixada ? ' app-sidebar-slot--fixada' : ''}`}
       >
-        <div className="app-sidebar-brand">
-          <div className="d-flex align-items-center justify-content-between gap-2">
-            <div>
+        <aside
+          id="sgcr-sidebar"
+          data-expanded={barraExpandida ? 'true' : 'false'}
+          className={`app-sidebar${menuMobileAberto ? ' app-sidebar--open' : ''}${barraExpandida ? ' app-sidebar--expandida' : ''}${barraFixada ? ' app-sidebar--fixada' : ''}`}
+          onMouseEnter={() => definirMouseSobreBarra(true)}
+          onMouseLeave={() => definirMouseSobreBarra(false)}
+          aria-label="Menu lateral de navegação"
+        >
+          <div className="app-sidebar-header">
+            <div className="app-sidebar-brand-info">
               <div className="app-sidebar-brand-title">{brandTitle}</div>
               {brandSubtitle && (
                 <div className="app-sidebar-brand-subtitle">{brandSubtitle}</div>
               )}
             </div>
+
             <button
               type="button"
-              className="app-topbar-toggle d-lg-none"
-              onClick={closeMenu}
+              className="app-sidebar-toggle-desktop"
+              onClick={alternarFixacaoBarra}
+              aria-expanded={barraFixada}
+              aria-label={barraFixada ? 'Recolher menu lateral' : 'Expandir menu lateral'}
+              title={barraFixada ? 'Recolher menu' : 'Fixar menu aberto'}
+            >
+              <i
+                className={barraExpandida ? 'fa-solid fa-bars-staggered' : 'fa-solid fa-bars'}
+                aria-hidden="true"
+              />
+            </button>
+
+            <button
+              type="button"
+              className="app-topbar-toggle app-sidebar-fechar-mobile"
+              onClick={fecharMenuMobile}
               aria-label="Fechar menu de navegação"
             >
               <i className="fa-solid fa-xmark" aria-hidden="true" />
             </button>
           </div>
-        </div>
 
-        <nav aria-label="Menu principal">
-          <ul className="app-nav-list">
-            {items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={Boolean(item.end)}
-                  onClick={closeMenu}
-                  className={({ isActive }) =>
-                    isActive
-                      ? 'app-nav-link app-nav-link--active'
-                      : 'app-nav-link'
-                  }
-                >
-                  {item.icon && (
-                    <i className={item.icon} aria-hidden="true" />
-                  )}
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav className="app-sidebar-nav" aria-label="Menu principal">
+            <ul className="app-nav-list">
+              {items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={Boolean(item.end)}
+                    onClick={fecharMenuMobile}
+                    title={item.label}
+                    className={({ isActive }) =>
+                      isActive
+                        ? 'app-nav-link app-nav-link--active'
+                        : 'app-nav-link'
+                    }
+                  >
+                    {item.icon && (
+                      <i className={`${item.icon} app-nav-icon`} aria-hidden="true" />
+                    )}
+                    <span className="app-nav-label">{item.label}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        {footerSlot && (
-          <div className="app-sidebar-footer">{footerSlot}</div>
-        )}
-      </aside>
+          {footerSlot && (
+            <div className="app-sidebar-footer">{footerSlot}</div>
+          )}
+        </aside>
+      </div>
     </>
   );
 }

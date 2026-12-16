@@ -84,27 +84,29 @@ function AuthenticatedLayout() {
   }
 
   const rodapeBarraLateral = (
-    <div className="d-flex align-items-center justify-content-between gap-2">
+    <div className="app-sidebar-footer-acoes">
       <NavLink
         to="/conta"
+        title="Minha conta"
         className={({ isActive }) =>
           isActive
-            ? 'app-nav-link app-nav-link--active flex-grow-1'
-            : 'app-nav-link flex-grow-1'
+            ? 'app-nav-link app-nav-link--active'
+            : 'app-nav-link'
         }
       >
-        <i className="fa-regular fa-circle-user" aria-hidden="true" />
-        <span>Minha conta</span>
+        <i className="fa-regular fa-circle-user app-nav-icon" aria-hidden="true" />
+        <span className="app-nav-label">Minha conta</span>
       </NavLink>
 
       <button
         type="button"
-        className="app-topbar-toggle"
+        className="app-nav-link app-nav-link--sair"
         onClick={() => definirModalSaidaAberto(true)}
         aria-label="Sair da conta"
-        title="Sair da conta"
+        title="Sair"
       >
-        <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
+        <i className="fa-solid fa-right-from-bracket app-nav-icon" aria-hidden="true" />
+        <span className="app-nav-label">Sair</span>
       </button>
     </div>
   );

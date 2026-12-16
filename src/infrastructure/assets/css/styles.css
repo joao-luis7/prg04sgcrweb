@@ -79,6 +79,8 @@
 
   /* Dimensões do Shell */
   --sidebar-width: 240px;
+  --sidebar-collapsed-width: 72px;
+  --sidebar-gap: 16px;
   --topbar-height: 60px;
 }
 
@@ -230,8 +232,9 @@ body.layout-pagina {
   right: 0;
   height: var(--topbar-height);
   z-index: 1030;
-  background-color: var(--color-surface-container-high);
-  border-bottom: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container-lowest);
+  border-bottom: 1px solid var(--color-outline-variant);
+  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -246,16 +249,16 @@ body.layout-pagina {
   min-height: 40px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-default);
+  border-radius: var(--radius-pill);
   background-color: transparent;
   color: var(--color-on-surface);
   cursor: pointer;
-  transition: background-color var(--motion-state);
+  transition: background-color var(--motion-state), color var(--motion-state);
 }
 
 .app-topbar-toggle:hover,
 .app-topbar-toggle:focus-visible {
-  background-color: rgba(31, 29, 24, 0.08);
+  background-color: var(--color-surface-container);
 }
 
 .app-topbar-brand {
@@ -280,6 +283,11 @@ body.layout-pagina {
   pointer-events: auto;
 }
 
+.app-sidebar-slot {
+  width: 0;
+  flex-shrink: 0;
+}
+
 .app-sidebar {
   position: fixed;
   top: 0;
@@ -288,10 +296,11 @@ body.layout-pagina {
   width: var(--sidebar-width);
   max-width: 85vw;
   z-index: 1040;
-  background-color: var(--color-surface-container-high);
-  border-right: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container-lowest);
+  border-right: 1px solid var(--color-outline-variant);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   padding: var(--space-5) var(--space-3);
   transform: translateX(-100%);
   transition: transform var(--motion-enter);
@@ -302,26 +311,52 @@ body.layout-pagina {
   transform: translateX(0);
 }
 
-.app-sidebar-brand {
+.app-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-3) var(--space-2);
+  border-bottom: 1px solid rgba(230, 225, 214, 0.75);
+}
+
+.app-sidebar-brand-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 0 var(--space-3) var(--space-4) var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-outline);
+  min-width: 0;
 }
 
 .app-sidebar-brand-title {
   font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 28px;
+  font-size: 20px;
+  line-height: 26px;
   color: var(--color-on-surface);
+  white-space: nowrap;
 }
 
 .app-sidebar-brand-subtitle {
   font-size: 12px;
   line-height: 16px;
   color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.app-sidebar-toggle-desktop {
+  display: none;
+}
+
+.app-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .app-nav-list {
@@ -330,41 +365,78 @@ body.layout-pagina {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .app-nav-link {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 14px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  background-color: transparent;
   border-radius: var(--radius-pill);
   color: var(--color-on-surface-variant);
+  font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 20px;
   text-decoration: none;
+  text-align: left;
+  cursor: pointer;
   transition:
     background-color var(--motion-state),
     color var(--motion-state),
-    box-shadow var(--motion-state);
+    padding var(--motion-enter),
+    width var(--motion-enter);
+}
+
+.app-nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.app-nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app-nav-link:hover,
 .app-nav-link:focus-visible {
-  background-color: rgba(255, 255, 255, 0.55);
+  background-color: var(--color-surface-container);
   color: var(--color-on-surface);
 }
 
-.app-nav-link--active {
-  background-color: var(--color-surface-container-lowest);
-  color: var(--color-on-surface);
-  box-shadow: var(--shadow-elevated);
+.app-nav-link--active,
+.app-nav-link--active:hover,
+.app-nav-link--active:focus-visible {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: 600;
+}
+
+.app-nav-link--sair:hover,
+.app-nav-link--sair:focus-visible {
+  background-color: rgba(254, 202, 202, 0.65);
+  color: var(--color-error);
 }
 
 .app-sidebar-footer {
   margin-top: auto;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-outline);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(230, 225, 214, 0.75);
+}
+
+.app-sidebar-footer-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .app-main {
@@ -1085,16 +1157,110 @@ body.layout-pagina {
     display: none;
   }
 
-  .app-sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    width: var(--sidebar-width);
-    min-width: var(--sidebar-width);
-    max-width: var(--sidebar-width);
-    transform: none;
-    box-shadow: none;
+  .app-sidebar-slot {
+    position: relative;
+    width: calc(var(--sidebar-collapsed-width) + var(--sidebar-gap));
     flex-shrink: 0;
+    transition: width var(--motion-enter);
+  }
+
+  .app-sidebar-slot--fixada {
+    width: calc(var(--sidebar-width) + var(--sidebar-gap));
+  }
+
+  .app-sidebar {
+    position: fixed;
+    top: var(--sidebar-gap);
+    left: var(--sidebar-gap);
+    bottom: var(--sidebar-gap);
+    height: calc(100vh - (var(--sidebar-gap) * 2));
+    width: var(--sidebar-collapsed-width);
+    max-width: none;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 32px;
+    gap: var(--space-3);
+    padding: var(--space-3) 12px;
+    transform: none;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition:
+      width var(--motion-enter),
+      border-radius var(--motion-enter),
+      box-shadow var(--motion-enter);
+  }
+
+  .app-sidebar--expandida {
+    width: var(--sidebar-width);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .app-sidebar-fechar-mobile {
+    display: none;
+  }
+
+  .app-sidebar-toggle-desktop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-container);
+    color: var(--color-on-surface);
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--motion-state), color var(--motion-state);
+  }
+
+  .app-sidebar-toggle-desktop:hover,
+  .app-sidebar-toggle-desktop:focus-visible {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+  }
+
+  .app-sidebar:not(.app-sidebar--expandida) .app-sidebar-header {
+    justify-content: center;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .app-sidebar:not(.app-sidebar--expandida) .app-sidebar-brand-info {
+    display: none;
+  }
+
+  .app-sidebar:not(.app-sidebar--expandida) .app-nav-link {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+    margin: 0 auto;
+  }
+
+  .app-sidebar:not(.app-sidebar--expandida) .app-nav-label {
+    display: none;
+  }
+
+  .app-sidebar--expandida .app-sidebar-header {
+    justify-content: space-between;
+    padding: 0 4px var(--space-3) 8px;
+    border-bottom: 1px solid rgba(230, 225, 214, 0.75);
+  }
+
+  .app-sidebar--expandida .app-sidebar-brand-info {
+    display: flex;
+  }
+
+  .app-sidebar--expandida .app-nav-link {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0 14px;
+  }
+
+  .app-sidebar--expandida .app-nav-label {
+    display: inline;
   }
 
   .app-main {
