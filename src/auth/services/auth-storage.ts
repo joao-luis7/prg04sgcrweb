@@ -76,7 +76,7 @@ export function obterSessao(): SessaoAutenticacao | null {
     }
 
     return {
-      token: registro.token,
+      token: registro.token.trim(),
       funcionario: sanitizarFuncionarioSessao(registro.funcionario),
     };
   } catch {

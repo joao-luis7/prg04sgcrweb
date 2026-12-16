@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
@@ -53,9 +54,14 @@ const AuthContext = createContext<AuthContextValor | undefined>(undefined);
 export function AuthProvider({ children }: AuthProviderProps) {
   const [sessao, setSessao] = useState<SessaoAutenticacao | null>(() => obterSessao());
   const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState<string>('');
+  const sessaoAtivaRef = useRef<boolean>(sessao !== null);
 
   useEffect(() => {
     registrarManipuladorSessaoExpirada(() => {
+      if (!sessaoAtivaRef.current) {
+        return;
+      }
+      sessaoAtivaRef.current = false;
       limparSessao();
       setSessao(null);
       setAvisoSessaoExpirada('Sua sessão expirou. Faça login novamente.');
@@ -72,11 +78,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       funcionario: respostaAutenticacao.funcionario,
     };
     const sessaoSalva = salvarSessao(novaSessao);
+    sessaoAtivaRef.current = true;
     setSessao(sessaoSalva);
     setAvisoSessaoExpirada('');
   }, []);
 
   const sair = useCallback((): void => {
+    sessaoAtivaRef.current = false;
     limparSessao();
     setSessao(null);
     setAvisoSessaoExpirada('');

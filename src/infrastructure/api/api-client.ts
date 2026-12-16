@@ -64,7 +64,10 @@ export function registrarManipuladorSessaoExpirada(
 
 function ehRotaAutenticacaoPublica(path: string): boolean {
   const caminhoSemQuery = path.split('?')[0].replace(/\/+$/, '');
-  return caminhoSemQuery.endsWith('/funcionarios/autenticar');
+  const caminhoNormalizado = caminhoSemQuery.startsWith('/')
+    ? caminhoSemQuery
+    : `/${caminhoSemQuery}`;
+  return caminhoNormalizado.endsWith('/funcionarios/autenticar');
 }
 
 /**
