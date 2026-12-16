@@ -90,7 +90,7 @@ function extrairDestinoPosLogin(estadoRota: unknown): string {
  * Página de autenticação do sistema Prazo Pay integrada a POST /funcionarios/autenticar.
  */
 function LoginPage() {
-  const { autenticado, entrar } = useAuth();
+  const { autenticado, entrar, avisoSessaoExpirada, limparAvisoSessaoExpirada } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -110,14 +110,15 @@ function LoginPage() {
     credenciais: LoginRequestDTO,
     lembrarAcesso: boolean
   ): Promise<void> {
+    limparAvisoSessaoExpirada();
     setCarregando(true);
     setErroGeral('');
     setErrosCampos({});
 
     try {
-      const funcionarioAutenticado = await autenticarFuncionario(credenciais);
-      salvarPreferenciaUsuario(funcionarioAutenticado.username, lembrarAcesso);
-      entrar(funcionarioAutenticado);
+      const resposta = await autenticarFuncionario(credenciais);
+      salvarPreferenciaUsuario(resposta.funcionario.username, lembrarAcesso);
+      entrar(resposta);
       navigate(destinoPosLogin, { replace: true });
     } catch (erro: unknown) {
       if (erro instanceof ApiError) {
@@ -138,6 +139,8 @@ function LoginPage() {
       setCarregando(false);
     }
   }
+
+  const erroExibicao = erroGeral || avisoSessaoExpirada;
 
   return (
     <div className="login-layout">
@@ -179,7 +182,7 @@ function LoginPage() {
           usuarioInicial={usuarioInicial}
           lembrarInicial={Boolean(usuarioInicial)}
           carregando={carregando}
-          erroGeral={erroGeral}
+          erroGeral={erroExibicao}
           errosCampos={errosCampos}
           aoEnviar={lidarComAutenticacao}
           aoAbrirRecuperacao={() => setModalRecuperacaoAberto(true)}

@@ -1,6 +1,7 @@
-import type { FuncionarioResponseDTO } from '../types/auth-types';
+import type { FuncionarioResponseDTO, SessaoAutenticacao } from '../types/auth-types';
 
-const CHAVE_SESSAO_FUNCIONARIO = 'sgcr_funcionario_sessao';
+const CHAVE_SESSAO_AUTENTICACAO = 'sgcr_sessao_autenticacao';
+const CHAVE_SESSAO_LEGADA = 'sgcr_funcionario_sessao';
 
 function sanitizarFuncionarioSessao(
   funcionario: FuncionarioResponseDTO
@@ -38,45 +39,73 @@ function ehFuncionarioSessaoValido(
 /**
  * Remove os dados da sessão do funcionário no sessionStorage.
  */
-export function limparFuncionarioSessao(): void {
-  window.sessionStorage.removeItem(CHAVE_SESSAO_FUNCIONARIO);
+export function limparSessao(): void {
+  window.sessionStorage.removeItem(CHAVE_SESSAO_AUTENTICACAO);
+  window.sessionStorage.removeItem(CHAVE_SESSAO_LEGADA);
 }
 
 /**
- * Lê e valida os dados públicos do funcionário armazenados no sessionStorage.
+ * Lê e valida os dados da sessão de autenticação armazenados no sessionStorage.
  */
-export function obterFuncionarioSessao(): FuncionarioResponseDTO | null {
-  const bruto = window.sessionStorage.getItem(CHAVE_SESSAO_FUNCIONARIO);
+export function obterSessao(): SessaoAutenticacao | null {
+  const bruto = window.sessionStorage.getItem(CHAVE_SESSAO_AUTENTICACAO);
   if (!bruto) {
+    window.sessionStorage.removeItem(CHAVE_SESSAO_LEGADA);
     return null;
   }
 
   try {
     const analisado: unknown = JSON.parse(bruto);
-    if (!ehFuncionarioSessaoValido(analisado)) {
-      limparFuncionarioSessao();
+    if (
+      analisado === null ||
+      typeof analisado !== 'object' ||
+      Array.isArray(analisado)
+    ) {
+      limparSessao();
       return null;
     }
 
-    return sanitizarFuncionarioSessao(analisado);
+    const registro = analisado as Record<string, unknown>;
+    if (
+      typeof registro.token !== 'string' ||
+      registro.token.trim().length === 0 ||
+      !ehFuncionarioSessaoValido(registro.funcionario)
+    ) {
+      limparSessao();
+      return null;
+    }
+
+    return {
+      token: registro.token.trim(),
+      funcionario: sanitizarFuncionarioSessao(registro.funcionario),
+    };
   } catch {
-    limparFuncionarioSessao();
+    limparSessao();
     return null;
   }
 }
 
 /**
- * Persiste apenas os dados públicos do funcionário no sessionStorage (nunca salva senha)
- * e retorna o objeto sanitizado.
+ * Retorna apenas o token JWT atual da sessão, se válido.
  */
-export function salvarFuncionarioSessao(
-  funcionario: FuncionarioResponseDTO
-): FuncionarioResponseDTO {
-  // SEC-01: extrai apenas campos públicos para impedir vazamento de senha no storage.
-  const dadosPublicos = sanitizarFuncionarioSessao(funcionario);
+export function obterTokenSessao(): string | null {
+  const sessao = obterSessao();
+  return sessao?.token ?? null;
+}
+
+/**
+ * Persiste a sessão de autenticação no sessionStorage (token JWT + dados sanitizados do funcionário)
+ * e retorna o objeto salvo.
+ */
+export function salvarSessao(sessao: SessaoAutenticacao): SessaoAutenticacao {
+  window.sessionStorage.removeItem(CHAVE_SESSAO_LEGADA);
+  const dadosSanitizados: SessaoAutenticacao = {
+    token: sessao.token.trim(),
+    funcionario: sanitizarFuncionarioSessao(sessao.funcionario),
+  };
   window.sessionStorage.setItem(
-    CHAVE_SESSAO_FUNCIONARIO,
-    JSON.stringify(dadosPublicos)
+    CHAVE_SESSAO_AUTENTICACAO,
+    JSON.stringify(dadosSanitizados)
   );
-  return dadosPublicos;
+  return dadosSanitizados;
 }

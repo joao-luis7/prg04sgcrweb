@@ -2,25 +2,41 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
 import {
-  limparFuncionarioSessao,
-  obterFuncionarioSessao,
-  salvarFuncionarioSessao,
+  registrarManipuladorSessaoExpirada,
+  registrarProvedorToken,
+} from '../../infrastructure/api/api-client.ts';
+import {
+  limparSessao,
+  obterSessao,
+  obterTokenSessao,
+  salvarSessao,
 } from '../services/auth-storage.ts';
-import type { FuncionarioResponseDTO } from '../types/auth-types.ts';
+import type {
+  AuthResponseDTO,
+  FuncionarioResponseDTO,
+  SessaoAutenticacao,
+} from '../types/auth-types.ts';
+
+registrarProvedorToken(obterTokenSessao);
 
 /**
  * Contrato exposto pelo contexto global de autenticação.
  */
 export interface AuthContextValor {
+  token: string | null;
   funcionario: FuncionarioResponseDTO | null;
   autenticado: boolean;
-  entrar: (funcionarioAutenticado: FuncionarioResponseDTO) => void;
+  avisoSessaoExpirada: string;
+  entrar: (respostaAutenticacao: AuthResponseDTO) => void;
   sair: () => void;
+  limparAvisoSessaoExpirada: () => void;
 }
 
 /**
@@ -36,33 +52,71 @@ const AuthContext = createContext<AuthContextValor | undefined>(undefined);
  * Provedor global de sessão sincronizado com o sessionStorage.
  */
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [funcionario, setFuncionario] = useState<FuncionarioResponseDTO | null>(
-    () => obterFuncionarioSessao()
-  );
+  const [sessao, setSessao] = useState<SessaoAutenticacao | null>(() => obterSessao());
+  const [avisoSessaoExpirada, setAvisoSessaoExpirada] = useState<string>('');
+  const sessaoAtivaRef = useRef<boolean>(sessao !== null);
 
-  const entrar = useCallback(
-    (funcionarioAutenticado: FuncionarioResponseDTO): void => {
-      const dadosPublicos = salvarFuncionarioSessao(funcionarioAutenticado);
-      setFuncionario(dadosPublicos);
-    },
-    []
-  );
+  useEffect(() => {
+    registrarManipuladorSessaoExpirada(() => {
+      if (!sessaoAtivaRef.current) {
+        return;
+      }
+      sessaoAtivaRef.current = false;
+      limparSessao();
+      setSessao(null);
+      setAvisoSessaoExpirada('Sua sessão expirou. Faça login novamente.');
+    });
 
-  const sair = useCallback((): void => {
-    limparFuncionarioSessao();
-    setFuncionario(null);
+    return () => {
+      registrarManipuladorSessaoExpirada(null);
+    };
   }, []);
 
-  const autenticado = funcionario !== null && funcionario.ativo;
+  const entrar = useCallback((respostaAutenticacao: AuthResponseDTO): void => {
+    const novaSessao: SessaoAutenticacao = {
+      token: respostaAutenticacao.token,
+      funcionario: respostaAutenticacao.funcionario,
+    };
+    const sessaoSalva = salvarSessao(novaSessao);
+    sessaoAtivaRef.current = true;
+    setSessao(sessaoSalva);
+    setAvisoSessaoExpirada('');
+  }, []);
+
+  const sair = useCallback((): void => {
+    sessaoAtivaRef.current = false;
+    limparSessao();
+    setSessao(null);
+    setAvisoSessaoExpirada('');
+  }, []);
+
+  const limparAvisoSessaoExpirada = useCallback((): void => {
+    setAvisoSessaoExpirada('');
+  }, []);
+
+  const token = sessao?.token ?? null;
+  const funcionario = sessao?.funcionario ?? null;
+  const autenticado = Boolean(token && funcionario && funcionario.ativo);
 
   const valorContexto = useMemo<AuthContextValor>(
     () => ({
+      token,
       funcionario,
       autenticado,
+      avisoSessaoExpirada,
       entrar,
       sair,
+      limparAvisoSessaoExpirada,
     }),
-    [funcionario, autenticado, entrar, sair]
+    [
+      token,
+      funcionario,
+      autenticado,
+      avisoSessaoExpirada,
+      entrar,
+      sair,
+      limparAvisoSessaoExpirada,
+    ]
   );
 
   return (
