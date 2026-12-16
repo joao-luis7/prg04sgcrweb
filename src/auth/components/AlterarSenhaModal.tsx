@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Modal } from '../../infrastructure/components/Modal.tsx';
+import {
+  extrairMensagemErroApi,
+  limparErroCampo,
+  mapearErrosCamposApi,
+} from '../../infrastructure/utils/formatadores.ts';
 import { alterarSenhaFuncionario } from '../services/auth-service.ts';
 
 /**
@@ -23,7 +28,8 @@ export function AlterarSenhaModal({
   const [confirmacaoNovaSenha, setConfirmacaoNovaSenha] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erroLocal, setErroLocal] = useState('');
-  const [avisoRetorno, setAvisoRetorno] = useState('');
+  const [errosCampos, setErrosCampos] = useState<Record<string, string>>({});
+  const [mensagemSucesso, setMensagemSucesso] = useState('');
 
   useEffect(() => {
     if (!aberto) {
@@ -32,28 +38,35 @@ export function AlterarSenhaModal({
       setConfirmacaoNovaSenha('');
       setEnviando(false);
       setErroLocal('');
-      setAvisoRetorno('');
+      setErrosCampos({});
+      setMensagemSucesso('');
     }
   }, [aberto]);
 
   async function lidarComEnvio(evento: FormEvent<HTMLFormElement>): Promise<void> {
     evento.preventDefault();
     setErroLocal('');
-    setAvisoRetorno('');
+    setErrosCampos({});
+    setMensagemSucesso('');
     setEnviando(true);
 
     try {
-      const resultado = await alterarSenhaFuncionario({
+      await alterarSenhaFuncionario({
         senhaAtual,
         novaSenha,
         confirmacaoNovaSenha,
       });
-      setAvisoRetorno(resultado.mensagem);
+      setSenhaAtual('');
+      setNovaSenha('');
+      setConfirmacaoNovaSenha('');
+      setMensagemSucesso('Senha atualizada com sucesso.');
     } catch (erro: unknown) {
+      setErrosCampos(mapearErrosCamposApi(erro));
       setErroLocal(
-        erro instanceof Error
-          ? erro.message
-          : 'Não foi possível processar a alteração de senha.'
+        extrairMensagemErroApi(
+          erro,
+          'Não foi possível processar a alteração de senha.'
+        )
       );
     } finally {
       setEnviando(false);
@@ -62,7 +75,12 @@ export function AlterarSenhaModal({
 
   const rodapeModal = (
     <>
-      <button type="button" className="sgcr-btn-neutral" onClick={aoFechar}>
+      <button
+        type="button"
+        className="sgcr-btn-neutral"
+        onClick={aoFechar}
+        disabled={enviando}
+      >
         Cancelar
       </button>
       <button
@@ -81,6 +99,7 @@ export function AlterarSenhaModal({
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      bloqueado={enviando}
       tamanho="sm"
       icone="fa-solid fa-lock"
       varianteIcone="primario"
@@ -100,14 +119,21 @@ export function AlterarSenhaModal({
           <input
             id="alterar-senha-atual"
             type="password"
-            className="sgcr-input"
+            className={`sgcr-input${errosCampos.senhaAtual ? ' sgcr-input--invalido' : ''}`}
             required
             maxLength={100}
             autoComplete="current-password"
+            aria-invalid={Boolean(errosCampos.senhaAtual)}
             value={senhaAtual}
-            onChange={(evento) => setSenhaAtual(evento.target.value)}
+            onChange={(evento) => {
+              setSenhaAtual(evento.target.value);
+              setErrosCampos((atual) => limparErroCampo(atual, 'senhaAtual'));
+            }}
             disabled={enviando}
           />
+          {errosCampos.senhaAtual && (
+            <span className="sgcr-erro-campo">{errosCampos.senhaAtual}</span>
+          )}
         </div>
 
         <div className="sgcr-campo">
@@ -117,16 +143,23 @@ export function AlterarSenhaModal({
           <input
             id="alterar-nova-senha"
             type="password"
-            className="sgcr-input"
+            className={`sgcr-input${errosCampos.novaSenha ? ' sgcr-input--invalido' : ''}`}
             required
             minLength={8}
             maxLength={100}
             placeholder="Mínimo de 8 caracteres"
             autoComplete="new-password"
+            aria-invalid={Boolean(errosCampos.novaSenha)}
             value={novaSenha}
-            onChange={(evento) => setNovaSenha(evento.target.value)}
+            onChange={(evento) => {
+              setNovaSenha(evento.target.value);
+              setErrosCampos((atual) => limparErroCampo(atual, 'novaSenha'));
+            }}
             disabled={enviando}
           />
+          {errosCampos.novaSenha && (
+            <span className="sgcr-erro-campo">{errosCampos.novaSenha}</span>
+          )}
         </div>
 
         <div className="sgcr-campo">
@@ -160,10 +193,10 @@ export function AlterarSenhaModal({
           </div>
         )}
 
-        {avisoRetorno && (
-          <div className="sgcr-alerta-info" role="status">
-            <i className="fa-solid fa-circle-info mt-1" aria-hidden="true" />
-            <span>{avisoRetorno}</span>
+        {mensagemSucesso && (
+          <div className="sgcr-alerta-sucesso" role="status">
+            <i className="fa-solid fa-circle-check mt-1" aria-hidden="true" />
+            <span>{mensagemSucesso}</span>
           </div>
         )}
       </form>

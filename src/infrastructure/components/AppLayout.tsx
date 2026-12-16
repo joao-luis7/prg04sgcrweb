@@ -14,7 +14,7 @@ export interface AppLayoutProps {
 }
 
 function AppLayout({
-  brandTitle = 'SGCR',
+  brandTitle = 'Kred',
   brandSubtitle = 'Contas a Receber',
   navItems,
   sidebarFooter = null,

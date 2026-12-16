@@ -9,7 +9,7 @@ export interface BarraTopoDashboardProps {
   clientesAtivos: ClienteResponseDTO[] | null;
   quantidadeEstoqueCritico: number;
   aoSelecionarClienteParaVenda: (clienteId: number) => void;
-  aoSelecionarClienteDevedor: () => void;
+  aoSelecionarClienteDevedor: (clienteId: number) => void;
   aoClicarNotificacoes: () => void;
 }
 
@@ -91,7 +91,7 @@ export function BarraTopoDashboard({
                   onClick={() => {
                     definirTermoBuscaCliente('');
                     if (cliente.saldoDevedor > 0) {
-                      aoSelecionarClienteDevedor();
+                      aoSelecionarClienteDevedor(cliente.id);
                     } else {
                       aoSelecionarClienteParaVenda(cliente.id);
                     }

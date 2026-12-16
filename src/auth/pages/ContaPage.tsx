@@ -37,7 +37,7 @@ function ContaPage() {
               </div>
               <div className="conta-perfil-identidade">
                 <h2 className="sgcr-headline-md">{funcionario.nome}</h2>
-                <p className="sgcr-subtitle">{rotuloPerfil} • Prazo Pay</p>
+                <p className="sgcr-subtitle">{rotuloPerfil} • Kred</p>
               </div>
             </div>
 

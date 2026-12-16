@@ -28,8 +28,47 @@ export interface TabelaVendasProps {
   aoAbrirPdv: () => void;
 }
 
+interface ResumoVisualVenda {
+  nomeCliente: string;
+  vendaCancelada: boolean;
+  subtituloValor: string;
+  classeValor: string;
+  dataFormatada: string;
+  rotuloFormaPagamento: string;
+  rotuloStatus: string;
+}
+
+function obterResumoVisualVenda(venda: VendaResponseDTO): ResumoVisualVenda {
+  const nomeCliente = venda.clienteNome?.trim() || 'Não Identificado';
+  const vendaCancelada = venda.statusVenda === 'CANCELADA';
+  const vendaFiado = venda.formaPagamento === 'FIADO';
+
+  const subtituloValor = vendaCancelada
+    ? 'Cancelada / estornada'
+    : vendaFiado
+      ? `Vence em ${formatarDataBR(calcularDataVencimentoFiado(venda.dataHora))}`
+      : 'Pago à vista';
+
+  const classeValor = vendaCancelada
+    ? 'venda-tabela-valor venda-tabela-valor--cancelada'
+    : vendaFiado
+      ? 'venda-tabela-valor venda-tabela-valor--fiado'
+      : 'venda-tabela-valor';
+
+  return {
+    nomeCliente,
+    vendaCancelada,
+    subtituloValor,
+    classeValor,
+    dataFormatada: formatarDataBR(venda.dataHora),
+    rotuloFormaPagamento: ROTULOS_FORMA_PAGAMENTO[venda.formaPagamento].toUpperCase(),
+    rotuloStatus: ROTULOS_STATUS_VENDA[venda.statusVenda].toUpperCase(),
+  };
+}
+
 /**
- * Tabela responsiva do histórico de vendas com paginação e ações por perfil (SEC-02 / DOM-05).
+ * Listagem responsiva do histórico de vendas: blocos verticais no mobile/tablet
+ * e tabela no desktop, com paginação e ações por perfil (SEC-02 / DOM-05).
  */
 export function TabelaVendas({
   vendas,
@@ -40,6 +79,37 @@ export function TabelaVendas({
   paginacao,
   aoAbrirPdv,
 }: TabelaVendasProps) {
+  function renderizarAcoesVenda(venda: VendaResponseDTO, vendaCancelada: boolean) {
+    return (
+      <div className="venda-acoes-grupo">
+        <button
+          type="button"
+          className="venda-btn-visualizar"
+          aria-label={`Visualizar venda #${venda.id}`}
+          title="Visualizar venda"
+          onClick={() => aoVisualizarVenda(venda)}
+        >
+          <i className="fa-regular fa-eye" aria-hidden="true" />
+        </button>
+
+        {podeCancelarVenda && (
+          <button
+            type="button"
+            className="venda-btn-excluir"
+            aria-label={`Excluir venda #${venda.id}`}
+            title={
+              vendaCancelada ? 'Venda já cancelada' : 'Excluir venda (cancelar)'
+            }
+            disabled={vendaCancelada}
+            onClick={() => aoSolicitarExclusao(venda)}
+          >
+            <i className="fa-regular fa-trash-can" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section className="sgcr-card venda-tabela-card" aria-label="Listagem de vendas">
       {carregando && vendas.length === 0 ? (
@@ -48,7 +118,7 @@ export function TabelaVendas({
           <span>Carregando vendas...</span>
         </div>
       ) : !carregando && vendas.length === 0 ? (
-        <div className="sgcr-estado-vazio">
+        <div className="sgcr-estado-vazio venda-tabela-vazia">
           <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
           <p>Ainda não há vendas registradas.</p>
           <button type="button" className="sgcr-btn-primary" onClick={aoAbrirPdv}>
@@ -58,6 +128,61 @@ export function TabelaVendas({
         </div>
       ) : (
         <>
+          {/* Visão em blocos para Mobile e Tablet (< 992px) — sem scroll horizontal */}
+          <div
+            className="venda-lista-mobile"
+            aria-busy={carregando ? true : undefined}
+          >
+            <header className="venda-lista-mobile-cabecalho">
+              <span className="sgcr-label-sm">VENDAS</span>
+              <span className="sgcr-label-sm venda-lista-mobile-cabecalho-dir">
+                VALOR &amp; AÇÕES
+              </span>
+            </header>
+
+            <div className="venda-lista-mobile-itens">
+              {vendas.map((venda) => {
+                const resumo = obterResumoVisualVenda(venda);
+
+                return (
+                  <article key={venda.id} className="venda-card-mobile">
+                    <div className="venda-card-mobile-topo">
+                      <div className="venda-card-mobile-identidade">
+                        <h3 className="venda-card-mobile-nome">
+                          {resumo.nomeCliente}
+                        </h3>
+                        <span className="venda-card-mobile-registro sgcr-texto-tabular">
+                          Venda #{venda.id}
+                        </span>
+                        <span className="venda-card-mobile-meta sgcr-texto-tabular">
+                          {resumo.dataFormatada} • {resumo.rotuloFormaPagamento}
+                        </span>
+                      </div>
+
+                      <span className={obterClasseStatusVenda(venda.statusVenda)}>
+                        {resumo.rotuloStatus}
+                      </span>
+                    </div>
+
+                    <div className="venda-card-mobile-meio">
+                      <div className="venda-card-mobile-valores">
+                        <strong className={`${resumo.classeValor} sgcr-texto-tabular`}>
+                          {formatarMoedaBRL(venda.valorTotal)}
+                        </strong>
+                        <span className="venda-tabela-valor-sub">
+                          {resumo.subtituloValor}
+                        </span>
+                      </div>
+
+                      {renderizarAcoesVenda(venda, resumo.vendaCancelada)}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tabela tradicional para Desktop (>= 992px) */}
           <div
             className="venda-tabela-scroll"
             aria-busy={carregando ? true : undefined}
@@ -78,27 +203,11 @@ export function TabelaVendas({
               </thead>
               <tbody>
                 {vendas.map((venda) => {
-                  const nomeCliente = venda.clienteNome?.trim() || 'Não Identificado';
-                  const vendaCancelada = venda.statusVenda === 'CANCELADA';
-                  const vendaFiado = venda.formaPagamento === 'FIADO';
-
-                  const subtituloValor = vendaCancelada
-                    ? 'Cancelada / estornada'
-                    : vendaFiado
-                      ? `Vence em ${formatarDataBR(
-                          calcularDataVencimentoFiado(venda.dataHora)
-                        )}`
-                      : 'Pago à vista';
-
-                  const classeValor = vendaCancelada
-                    ? 'venda-tabela-valor venda-tabela-valor--cancelada'
-                    : vendaFiado
-                      ? 'venda-tabela-valor venda-tabela-valor--fiado'
-                      : 'venda-tabela-valor';
+                  const resumo = obterResumoVisualVenda(venda);
 
                   return (
                     <tr key={venda.id}>
-                      <td className="venda-tabela-cliente">{nomeCliente}</td>
+                      <td className="venda-tabela-cliente">{resumo.nomeCliente}</td>
 
                       <td>
                         <strong className="venda-tabela-registro-id sgcr-texto-tabular">
@@ -110,66 +219,32 @@ export function TabelaVendas({
                       </td>
 
                       <td>
-                        <strong
-                          className={`${classeValor} sgcr-texto-tabular`}
-                        >
+                        <strong className={`${resumo.classeValor} sgcr-texto-tabular`}>
                           {formatarMoedaBRL(venda.valorTotal)}
                         </strong>
                         <span className="venda-tabela-valor-sub">
-                          {subtituloValor}
+                          {resumo.subtituloValor}
                         </span>
                       </td>
 
                       <td className="venda-tabela-data sgcr-texto-tabular">
-                        {formatarDataBR(venda.dataHora)}
+                        {resumo.dataFormatada}
                       </td>
 
                       <td>
                         <span className={obterClasseMetodoVenda(venda.formaPagamento)}>
-                          {ROTULOS_FORMA_PAGAMENTO[
-                            venda.formaPagamento
-                          ].toUpperCase()}
+                          {resumo.rotuloFormaPagamento}
                         </span>
                       </td>
 
                       <td>
                         <span className={obterClasseStatusVenda(venda.statusVenda)}>
-                          {ROTULOS_STATUS_VENDA[venda.statusVenda].toUpperCase()}
+                          {resumo.rotuloStatus}
                         </span>
                       </td>
 
                       <td className="venda-tabela-acoes">
-                        <div className="venda-acoes-grupo">
-                          <button
-                            type="button"
-                            className="venda-btn-visualizar"
-                            aria-label={`Visualizar venda #${venda.id}`}
-                            title="Visualizar venda"
-                            onClick={() => aoVisualizarVenda(venda)}
-                          >
-                            <i className="fa-regular fa-eye" aria-hidden="true" />
-                          </button>
-
-                          {podeCancelarVenda && (
-                            <button
-                              type="button"
-                              className="venda-btn-excluir"
-                              aria-label={`Excluir venda #${venda.id}`}
-                              title={
-                                vendaCancelada
-                                  ? 'Venda já cancelada'
-                                  : 'Excluir venda (cancelar)'
-                              }
-                              disabled={vendaCancelada}
-                              onClick={() => aoSolicitarExclusao(venda)}
-                            >
-                              <i
-                                className="fa-regular fa-trash-can"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          )}
-                        </div>
+                        {renderizarAcoesVenda(venda, resumo.vendaCancelada)}
                       </td>
                     </tr>
                   );
@@ -178,7 +253,9 @@ export function TabelaVendas({
             </table>
           </div>
 
-          <PaginacaoControle {...paginacao} />
+          <div className="venda-tabela-rodape">
+            <PaginacaoControle {...paginacao} />
+          </div>
         </>
       )}
     </section>

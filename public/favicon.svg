@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-fav">
+  <title id="title-fav">Kred favicon</title>
+  <rect width="256" height="256" rx="56" fill="#0A7B5C"/>
+  <g fill="#FFFFFF">
+    <path d="M 54 48 H 88 V 208 H 54 Z"/>
+    <path d="M 162 48 H 208 L 128 128 L 208 208 H 162 L 108 154 V 102 Z"/>
+  </g>
+</svg>

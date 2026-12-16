@@ -68,6 +68,54 @@ export function formatarDataHoraBR(dataIso: string | null | undefined): string {
   return formatadorDataHora.format(new Date(texto)).replace(',', '');
 }
 
+const formatadorDiaMes = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+});
+
+/**
+ * Formata uma string ISO em tempo relativo curto em português (ex.: "há 2 min", "há 1 hora", "ontem", "15/12").
+ */
+export function formatarTempoRelativoBR(
+  dataIso: string | null | undefined,
+  agora: Date = new Date()
+): string {
+  if (!dataIso) {
+    return '—';
+  }
+
+  const texto = dataIso.trim();
+  const timestamp = Date.parse(texto);
+  if (!texto || Number.isNaN(timestamp)) {
+    return '—';
+  }
+
+  const diferencaSegundos = Math.floor((agora.getTime() - timestamp) / 1000);
+  if (diferencaSegundos < 60) {
+    return 'agora mesmo';
+  }
+
+  const diferencaMinutos = Math.floor(diferencaSegundos / 60);
+  if (diferencaMinutos < 60) {
+    return `há ${diferencaMinutos} min`;
+  }
+
+  const diferencaHoras = Math.floor(diferencaMinutos / 60);
+  if (diferencaHoras < 24) {
+    return diferencaHoras === 1 ? 'há 1 hora' : `há ${diferencaHoras} horas`;
+  }
+
+  const diferencaDias = Math.floor(diferencaHoras / 24);
+  if (diferencaDias === 1) {
+    return 'ontem';
+  }
+  if (diferencaDias <= 7) {
+    return `há ${diferencaDias} dias`;
+  }
+
+  return formatadorDiaMes.format(new Date(timestamp));
+}
+
 /**
  * Extrai apenas os dígitos numéricos de um telefone, limitando a 11 caracteres.
  */

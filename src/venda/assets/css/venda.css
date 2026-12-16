@@ -708,6 +708,12 @@
 .venda-tabela-card {
   display: flex;
   flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.venda-tabela-vazia {
+  margin: var(--space-5);
 }
 
 .venda-tabela-carregando {
@@ -721,7 +727,108 @@
   font-weight: 500;
 }
 
+/* Lista em Blocos (Mobile First Base < 992px) */
+.venda-lista-mobile {
+  display: flex;
+  flex-direction: column;
+}
+
+.venda-lista-mobile-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  background-color: var(--color-surface-container);
+  border-bottom: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface);
+}
+
+.venda-lista-mobile-cabecalho-dir {
+  color: var(--color-on-surface-variant);
+}
+
+.venda-lista-mobile-itens {
+  display: flex;
+  flex-direction: column;
+}
+
+.venda-card-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-surface-container-lowest);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.venda-card-mobile:first-child {
+  border-top: none;
+}
+
+.venda-card-mobile-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.venda-card-mobile-identidade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.venda-card-mobile-nome {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-on-surface);
+  word-break: break-word;
+}
+
+.venda-card-mobile-registro {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-on-surface);
+}
+
+.venda-card-mobile-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.venda-card-mobile-meio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.venda-card-mobile-valores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.venda-tabela-rodape {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface-container);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.venda-tabela-rodape .sgcr-paginacao {
+  margin-top: 0;
+}
+
 .venda-tabela-scroll {
+  display: none;
   width: 100%;
   overflow-x: auto;
 }
@@ -930,6 +1037,28 @@
 @media (min-width: 992px) {
   .venda-kpis-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .venda-tabela-card {
+    padding: var(--space-5);
+  }
+
+  .venda-tabela-vazia {
+    margin: 0;
+  }
+
+  .venda-lista-mobile {
+    display: none;
+  }
+
+  .venda-tabela-scroll {
+    display: block;
+  }
+
+  .venda-tabela-rodape {
+    padding: var(--space-4) 0 0 0;
+    background-color: transparent;
+    border-top: none;
   }
 }
 

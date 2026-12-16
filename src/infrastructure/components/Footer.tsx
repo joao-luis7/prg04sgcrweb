@@ -12,7 +12,7 @@ function Footer({
   return (
     <footer className={`app-footer ${className}`.trim()}>
       <p className="mb-0">
-        SGCR Web — Criado por {author}
+        Kred — Criado por {author}
         {year ? ` — ${year}` : ''}
       </p>
     </footer>

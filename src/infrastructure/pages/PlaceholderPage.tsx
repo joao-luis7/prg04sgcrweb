@@ -21,7 +21,7 @@ function PlaceholderPage({
           <span className="badge text-bg-secondary mb-3">{stageLabel}</span>
         )}
         <p className="mb-3">
-          A estrutura base desta rota já está ativa no Layout Shell do SGCR Web.
+          A estrutura base desta rota já está ativa no Layout Shell do Kred.
           O conteúdo funcional será conectado na etapa planejada ({stageLabel}).
         </p>
         <Link

@@ -5,7 +5,11 @@ import type { NavItem } from '../../infrastructure/components/Navbar.tsx';
 import { ConfirmarSaidaModal } from './ConfirmarSaidaModal.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 
-const ITENS_NAVEGACAO: NavItem[] = [
+interface ItemNavegacaoAutenticado extends NavItem {
+  somenteAdmin?: boolean;
+}
+
+const ITENS_NAVEGACAO: ItemNavegacaoAutenticado[] = [
   {
     to: '/dashboard',
     label: 'Menu principal',
@@ -42,6 +46,23 @@ const ITENS_NAVEGACAO: NavItem[] = [
     label: 'Categorias',
     icon: 'fa-solid fa-tags',
   },
+  {
+    to: '/lembretes',
+    label: 'Lembretes',
+    icon: 'fa-solid fa-bell',
+  },
+  {
+    to: '/relatorios',
+    label: 'Relatórios',
+    icon: 'fa-solid fa-chart-column',
+    somenteAdmin: true,
+  },
+  {
+    to: '/funcionarios',
+    label: 'Funcionários',
+    icon: 'fa-solid fa-user-gear',
+    somenteAdmin: true,
+  },
 ];
 
 export interface AuthenticatedLayoutContext {
@@ -63,37 +84,44 @@ function AuthenticatedLayout() {
   }
 
   const rodapeBarraLateral = (
-    <div className="d-flex align-items-center justify-content-between gap-2">
+    <div className="app-sidebar-footer-acoes">
       <NavLink
         to="/conta"
+        title="Minha conta"
         className={({ isActive }) =>
           isActive
-            ? 'app-nav-link app-nav-link--active flex-grow-1'
-            : 'app-nav-link flex-grow-1'
+            ? 'app-nav-link app-nav-link--active'
+            : 'app-nav-link'
         }
       >
-        <i className="fa-regular fa-circle-user" aria-hidden="true" />
-        <span>Minha conta</span>
+        <i className="fa-regular fa-circle-user app-nav-icon" aria-hidden="true" />
+        <span className="app-nav-label">Minha conta</span>
       </NavLink>
 
       <button
         type="button"
-        className="app-topbar-toggle"
+        className="app-nav-link app-nav-link--sair"
         onClick={() => definirModalSaidaAberto(true)}
         aria-label="Sair da conta"
-        title="Sair da conta"
+        title="Sair"
       >
-        <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />
+        <i className="fa-solid fa-right-from-bracket app-nav-icon" aria-hidden="true" />
+        <span className="app-nav-label">Sair</span>
       </button>
     </div>
   );
 
+  const ehAdmin = funcionario?.perfil === 'ADMIN';
+  const itensVisiveis: NavItem[] = ITENS_NAVEGACAO.filter(
+    (item) => !item.somenteAdmin || ehAdmin
+  ).map(({ somenteAdmin: _somenteAdmin, ...navItem }) => navItem);
+
   return (
     <>
       <AppLayout
-        brandTitle="Prazo Pay"
+        brandTitle="Kred"
         brandSubtitle="Contas a Receber"
-        navItems={ITENS_NAVEGACAO}
+        navItems={itensVisiveis}
         sidebarFooter={rodapeBarraLateral}
         outletContext={{
           solicitarSaida: () => definirModalSaidaAberto(true),

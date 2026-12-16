@@ -47,10 +47,36 @@ export interface AlterarSenhaDados {
 }
 
 /**
+ * Payload enviado em PATCH /funcionarios/alterar-senha (identidade via JWT).
+ */
+export interface AlterarSenhaRequestDTO {
+  senhaAtual: string;
+  novaSenha: string;
+}
+
+/**
  * Retorno controlado para fluxos que aguardam endpoint dedicado no back-end.
  */
 export interface ResultadoAcaoPendente {
   sucesso: false;
   pendenteNoBackend: true;
   mensagem: string;
+}
+
+/**
+ * Resposta autenticada retornada por POST /funcionarios/autenticar.
+ */
+export interface AuthResponseDTO {
+  token: string;
+  tipo: string;
+  expiraEmMs: number;
+  funcionario: FuncionarioResponseDTO;
+}
+
+/**
+ * Estado mínimo de sessão persistido no sessionStorage (token JWT + dados públicos).
+ */
+export interface SessaoAutenticacao {
+  token: string;
+  funcionario: FuncionarioResponseDTO;
 }
