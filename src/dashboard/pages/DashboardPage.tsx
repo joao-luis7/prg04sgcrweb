@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CadastroClienteModal } from '../../cliente/components/CadastroClienteModal.tsx';
+import { filtrarClientesDevedores } from '../../cliente/services/cliente-service.ts';
 import type { ClienteResponseDTO } from '../../cliente/types/cliente-types.ts';
 import { AlertaErro } from '../../infrastructure/components/AlertaErro.tsx';
 import {
@@ -34,6 +35,9 @@ export function DashboardPage() {
 
   const [modalAtivo, definirModalAtivo] = useState<TipoModalAcaoRapida | null>(null);
   const [clienteIdParaVenda, definirClienteIdParaVenda] = useState<number | null>(null);
+  const [clienteIdParaPagamento, definirClienteIdParaPagamento] = useState<number | null>(
+    null
+  );
 
   const montadoRef = useRef(true);
   const refEstoqueCritico = useRef<HTMLElement | null>(null);
@@ -97,12 +101,20 @@ export function DashboardPage() {
     if (modal === 'venda') {
       definirClienteIdParaVenda(null);
     }
+    if (modal === 'pagamento') {
+      definirClienteIdParaPagamento(null);
+    }
     definirModalAtivo(modal);
   }
 
   function abrirVendaParaCliente(idCliente: number): void {
     definirClienteIdParaVenda(idCliente);
     definirModalAtivo('venda');
+  }
+
+  function abrirPagamentoParaCliente(idCliente: number): void {
+    definirClienteIdParaPagamento(idCliente);
+    definirModalAtivo('pagamento');
   }
 
   function notificarERecarregar(mensagem: string): void {
@@ -123,6 +135,13 @@ export function DashboardPage() {
   }
 
   const produtosEstoqueCritico = dadosPainel?.resumo.produtosComEstoqueBaixo ?? [];
+  const clientesDevedoresAtivos = filtrarClientesDevedores(
+    dadosPainel?.clientesAtivos ?? []
+  );
+  const dividaTotalDevedores = clientesDevedoresAtivos.reduce(
+    (acumulador, cliente) => acumulador + cliente.saldoDevedor,
+    0
+  );
 
   return (
     <div className="dash-pagina">
@@ -178,7 +197,12 @@ export function DashboardPage() {
                 atividadesRecentes={dadosPainel.atividadesRecentes}
                 avisoAtividadesRecentes={dadosPainel.avisoAtividadesRecentes}
               />
-              <PainelMaioresDevedores maioresDevedores={dadosPainel.maioresDevedores} />
+              <PainelMaioresDevedores
+                maioresDevedores={dadosPainel.maioresDevedores}
+                totalClientesDevedores={clientesDevedoresAtivos.length}
+                dividaTotal={dividaTotalDevedores}
+                aoCobrarCliente={(cliente) => abrirPagamentoParaCliente(cliente.id)}
+              />
             </section>
 
             <PainelEstoqueCritico
@@ -224,7 +248,11 @@ export function DashboardPage() {
       {modalAtivo === 'pagamento' && (
         <RegistrarPagamentoModal
           aberto
-          aoFechar={() => definirModalAtivo(null)}
+          clienteIdInicial={clienteIdParaPagamento}
+          aoFechar={() => {
+            definirModalAtivo(null);
+            definirClienteIdParaPagamento(null);
+          }}
           aoRegistrarSucesso={(pagamento) =>
             notificarERecarregar(
               `Pagamento de ${formatarMoedaBRL(pagamento.valorTotal)} registrado com sucesso!`
