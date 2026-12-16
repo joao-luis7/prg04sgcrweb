@@ -57,6 +57,12 @@ const ITENS_NAVEGACAO: ItemNavegacaoAutenticado[] = [
     icon: 'fa-solid fa-chart-column',
     somenteAdmin: true,
   },
+  {
+    to: '/funcionarios',
+    label: 'Funcionários',
+    icon: 'fa-solid fa-user-gear',
+    somenteAdmin: true,
+  },
 ];
 
 export interface AuthenticatedLayoutContext {

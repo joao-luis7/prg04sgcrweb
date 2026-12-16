@@ -36,6 +36,8 @@ export interface AuthContextValor {
   avisoSessaoExpirada: string;
   entrar: (respostaAutenticacao: AuthResponseDTO) => void;
   sair: () => void;
+  atualizarFuncionarioSessao: (funcionarioAtualizado: FuncionarioResponseDTO) => void;
+  encerrarSessaoComAviso: (mensagem: string) => void;
   limparAvisoSessaoExpirada: () => void;
 }
 
@@ -90,6 +92,33 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAvisoSessaoExpirada('');
   }, []);
 
+  const atualizarFuncionarioSessao = useCallback(
+    (funcionarioAtualizado: FuncionarioResponseDTO): void => {
+      if (!sessao) {
+        return;
+      }
+      if (!funcionarioAtualizado.ativo) {
+        sessaoAtivaRef.current = false;
+        limparSessao();
+        setSessao(null);
+        return;
+      }
+      const sessaoAtualizada = salvarSessao({
+        token: sessao.token,
+        funcionario: funcionarioAtualizado,
+      });
+      setSessao(sessaoAtualizada);
+    },
+    [sessao]
+  );
+
+  const encerrarSessaoComAviso = useCallback((mensagem: string): void => {
+    sessaoAtivaRef.current = false;
+    limparSessao();
+    setSessao(null);
+    setAvisoSessaoExpirada(mensagem);
+  }, []);
+
   const limparAvisoSessaoExpirada = useCallback((): void => {
     setAvisoSessaoExpirada('');
   }, []);
@@ -106,6 +135,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       avisoSessaoExpirada,
       entrar,
       sair,
+      atualizarFuncionarioSessao,
+      encerrarSessaoComAviso,
       limparAvisoSessaoExpirada,
     }),
     [
@@ -115,6 +146,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       avisoSessaoExpirada,
       entrar,
       sair,
+      atualizarFuncionarioSessao,
+      encerrarSessaoComAviso,
       limparAvisoSessaoExpirada,
     ]
   );
