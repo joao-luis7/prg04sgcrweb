@@ -174,7 +174,108 @@
   border-color: var(--color-primary);
 }
 
+/* Lista em Blocos (Mobile First Base < 992px) */
+.lembrete-lista-mobile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.lembrete-lista-mobile-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  background-color: var(--color-surface-container);
+  border-bottom: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface);
+}
+
+.lembrete-lista-mobile-cabecalho-dir {
+  color: var(--color-on-surface-variant);
+}
+
+.lembrete-lista-mobile-itens {
+  display: flex;
+  flex-direction: column;
+}
+
+.lembrete-card-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-surface-container-lowest);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.lembrete-card-mobile:first-child {
+  border-top: none;
+}
+
+.lembrete-card-mobile-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lembrete-card-mobile-identidade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lembrete-card-mobile-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lembrete-card-mobile-mensagem {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.lembrete-card-mobile-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lembrete-card-mobile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lembrete-card-mobile-data {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.lembrete-card-mobile-valores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .lembrete-tabela-container {
+  display: none;
   width: 100%;
   overflow-x: auto;
 }
@@ -493,5 +594,13 @@
 
   .lembrete-busca-wrapper {
     max-width: 380px;
+  }
+
+  .lembrete-lista-mobile {
+    display: none;
+  }
+
+  .lembrete-tabela-container {
+    display: block;
   }
 }
