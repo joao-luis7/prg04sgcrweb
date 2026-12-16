@@ -97,3 +97,12 @@ export async function registrarVenda(dados: VendaRequestDTO): Promise<VendaRespo
 export async function listarVendasRecentes(limite = 5): Promise<VendaResponseDTO[]> {
   return listarRecentesPaginado<VendaResponseDTO>('/vendas/findall', limite);
 }
+
+/**
+ * Lista o histórico completo de vendas de um cliente específico (GET /vendas/cliente/{idCliente}).
+ */
+export async function listarVendasPorCliente(
+  idCliente: number
+): Promise<VendaResponseDTO[]> {
+  return apiGet<VendaResponseDTO[]>(`/vendas/cliente/${idCliente}`);
+}

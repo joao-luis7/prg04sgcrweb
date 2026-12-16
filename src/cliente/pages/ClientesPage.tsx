@@ -9,6 +9,8 @@ import {
 import { RegistrarPagamentoModal } from '../../pagamento/components/RegistrarPagamentoModal.tsx';
 import { listarPagamentosPorCliente } from '../../pagamento/services/pagamento-service.ts';
 import type { PagamentoResponseDTO } from '../../pagamento/types/pagamento-types.ts';
+import { listarVendasPorCliente } from '../../venda/services/venda-service.ts';
+import type { VendaResponseDTO } from '../../venda/types/venda-types.ts';
 import '../assets/css/cliente.css';
 import { BarraFiltrosClientes } from '../components/BarraFiltrosClientes.tsx';
 import { CadastroClienteModal } from '../components/CadastroClienteModal.tsx';
@@ -55,6 +57,9 @@ export function ClientesPage() {
   const [clienteExpandidoId, setClienteExpandidoId] = useState<number | null>(null);
   const [pagamentosPorCliente, setPagamentosPorCliente] = useState<
     Record<number, PagamentoResponseDTO[]>
+  >({});
+  const [vendasPorCliente, setVendasPorCliente] = useState<
+    Record<number, VendaResponseDTO[]>
   >({});
   const [carregandoPagamentosId, setCarregandoPagamentosId] = useState<number | null>(
     null
@@ -222,6 +227,7 @@ export function ClientesPage() {
       if (
         !forcarRecarga &&
         idCliente in pagamentosPorCliente &&
+        idCliente in vendasPorCliente &&
         !erroPagamentosPorCliente[idCliente]
       ) {
         return;
@@ -235,7 +241,10 @@ export function ClientesPage() {
       }));
 
       try {
-        const pagamentos = await listarPagamentosPorCliente(idCliente);
+        const [pagamentos, vendas] = await Promise.all([
+          listarPagamentosPorCliente(idCliente),
+          listarVendasPorCliente(idCliente),
+        ]);
         if (idRequisicao !== idRequisicaoPagamentosRef.current) {
           return;
         }
@@ -243,6 +252,10 @@ export function ClientesPage() {
         setPagamentosPorCliente((anterior) => ({
           ...anterior,
           [idCliente]: pagamentos,
+        }));
+        setVendasPorCliente((anterior) => ({
+          ...anterior,
+          [idCliente]: vendas,
         }));
       } catch (erro: unknown) {
         if (idRequisicao !== idRequisicaoPagamentosRef.current) {
@@ -253,7 +266,7 @@ export function ClientesPage() {
           ...anterior,
           [idCliente]: extrairMensagemErroApi(
             erro,
-            'Não foi possível carregar o histórico de pagamentos deste cliente.'
+            'Não foi possível carregar o histórico recente deste cliente.'
           ),
         }));
       } finally {
@@ -262,7 +275,7 @@ export function ClientesPage() {
         }
       }
     },
-    [erroPagamentosPorCliente, pagamentosPorCliente]
+    [erroPagamentosPorCliente, pagamentosPorCliente, vendasPorCliente]
   );
 
   const lidarComMudarPagina = useCallback(
@@ -554,6 +567,7 @@ export function ClientesPage() {
         carregando={carregandoLista || carregandoBusca}
         clienteExpandidoId={clienteExpandidoId}
         pagamentosPorCliente={pagamentosPorCliente}
+        vendasPorCliente={vendasPorCliente}
         carregandoPagamentosId={carregandoPagamentosId}
         erroPagamentosPorCliente={erroPagamentosPorCliente}
         aoAlternarExpansao={lidarComAlternarExpansao}
@@ -598,6 +612,11 @@ export function ClientesPage() {
         pagamentos={
           clienteHistoricoAtual
             ? (pagamentosPorCliente[clienteHistoricoAtual.id] ?? [])
+            : []
+        }
+        vendas={
+          clienteHistoricoAtual
+            ? (vendasPorCliente[clienteHistoricoAtual.id] ?? [])
             : []
         }
         carregando={

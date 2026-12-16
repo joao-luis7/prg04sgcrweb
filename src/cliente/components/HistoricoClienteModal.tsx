@@ -7,7 +7,10 @@ import {
   formatarTelefoneBR,
 } from '../../infrastructure/utils/formatadores.ts';
 import type { PagamentoResponseDTO } from '../../pagamento/types/pagamento-types.ts';
-import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
+import {
+  ROTULOS_FORMA_PAGAMENTO,
+  type VendaResponseDTO,
+} from '../../venda/types/venda-types.ts';
 import '../assets/css/cliente.css';
 import { ehClienteNaoIdentificado } from '../services/cliente-service.ts';
 import type { ClienteResponseDTO } from '../types/cliente-types.ts';
@@ -19,6 +22,7 @@ export interface HistoricoClienteModalProps {
   aberto: boolean;
   cliente: ClienteResponseDTO | null;
   pagamentos: PagamentoResponseDTO[];
+  vendas: VendaResponseDTO[];
   carregando: boolean;
   erro: string | null;
   aoRecarregar: () => void;
@@ -28,6 +32,27 @@ export interface HistoricoClienteModalProps {
 
 type FiltroAbaHistorico = 'tudo' | 'compras' | 'pagamentos';
 
+interface MovimentacaoHistoricoModal {
+  chave: string;
+  tipo: 'compra' | 'pagamento';
+  dataHora: string;
+  descricao: string;
+  valorTotal: number;
+  rotuloStatus: string;
+  classeStatus: string;
+}
+
+function compararDataHoraDesc(dataA: string, dataB: string): number {
+  const tempoA = Date.parse(dataA);
+  const tempoB = Date.parse(dataB);
+  const validoA = !Number.isNaN(tempoA);
+  const validoB = !Number.isNaN(tempoB);
+  if (!validoA && !validoB) return 0;
+  if (!validoA) return 1;
+  if (!validoB) return -1;
+  return tempoB - tempoA;
+}
+
 /**
  * Modal de histórico financeiro completo do cliente (Todo Histórico).
  */
@@ -35,6 +60,7 @@ export function HistoricoClienteModal({
   aberto,
   cliente,
   pagamentos,
+  vendas,
   carregando,
   erro,
   aoRecarregar,
@@ -47,18 +73,73 @@ export function HistoricoClienteModal({
     setFiltroAba('tudo');
   }, [aberto, cliente?.id]);
 
-  const pagamentosOrdenados = useMemo(() => {
-    return [...pagamentos].sort((a, b) => {
-      const tempoA = Date.parse(a.dataHora);
-      const tempoB = Date.parse(b.dataHora);
-      const validoA = !Number.isNaN(tempoA);
-      const validoB = !Number.isNaN(tempoB);
-      if (!validoA && !validoB) return 0;
-      if (!validoA) return 1;
-      if (!validoB) return -1;
-      return tempoB - tempoA;
+  const pagamentosOrdenados = useMemo(
+    () => [...pagamentos].sort((a, b) => compararDataHoraDesc(a.dataHora, b.dataHora)),
+    [pagamentos]
+  );
+
+  const vendasOrdenadas = useMemo(
+    () => [...vendas].sort((a, b) => compararDataHoraDesc(a.dataHora, b.dataHora)),
+    [vendas]
+  );
+
+  const movimentacoesOrdenadas = useMemo<MovimentacaoHistoricoModal[]>(() => {
+    const itensCompras: MovimentacaoHistoricoModal[] = vendasOrdenadas.map((venda) => {
+      const rotuloForma =
+        ROTULOS_FORMA_PAGAMENTO[venda.formaPagamento] ?? venda.formaPagamento;
+      const cancelada = venda.statusVenda === 'CANCELADA';
+      const aberta = venda.statusVenda === 'ABERTA';
+
+      return {
+        chave: `compra-${venda.id}`,
+        tipo: 'compra',
+        dataHora: venda.dataHora,
+        descricao: `Compra #${venda.id} via ${rotuloForma}`,
+        valorTotal: venda.valorTotal,
+        rotuloStatus: cancelada ? 'Cancelada' : aberta ? 'Aberta' : 'Finalizada',
+        classeStatus: cancelada ? 'sgcr-pill-erro' : 'sgcr-pill-neutro',
+      };
     });
-  }, [pagamentos]);
+
+    const itensPagamentos: MovimentacaoHistoricoModal[] = pagamentosOrdenados.map(
+      (pagamento) => {
+        const rotuloForma =
+          ROTULOS_FORMA_PAGAMENTO[pagamento.formaPagamento] ?? pagamento.formaPagamento;
+
+        return {
+          chave: `pagamento-${pagamento.id}`,
+          tipo: 'pagamento',
+          dataHora: pagamento.dataHora,
+          descricao: `Pagamento via ${rotuloForma}`,
+          valorTotal: pagamento.valorTotal,
+          rotuloStatus: 'Recebido',
+          classeStatus: 'sgcr-pill-primario',
+        };
+      }
+    );
+
+    return [...itensCompras, ...itensPagamentos].sort((a, b) =>
+      compararDataHoraDesc(a.dataHora, b.dataHora)
+    );
+  }, [pagamentosOrdenados, vendasOrdenadas]);
+
+  const vendasValidas = useMemo(
+    () => vendas.filter((venda) => venda.statusVenda !== 'CANCELADA'),
+    [vendas]
+  );
+
+  const totalComprado = useMemo(
+    () =>
+      Number(
+        vendasValidas
+          .reduce(
+            (acc, item) => acc + (Number.isFinite(item.valorTotal) ? item.valorTotal : 0),
+            0
+          )
+          .toFixed(2)
+      ),
+    [vendasValidas]
+  );
 
   const totalPago = useMemo(
     () =>
@@ -103,8 +184,18 @@ export function HistoricoClienteModal({
       ? 'Com dívida'
       : 'Em dia';
 
-  const exibirTotalPagoReal = !carregando && erro === null;
-  const valorTotalPagoTexto = exibirTotalPagoReal ? formatarMoedaBRL(totalPago) : '—';
+  const exibirTotaisReais = !carregando && erro === null;
+  const valorTotalCompradoTexto = exibirTotaisReais
+    ? formatarMoedaBRL(totalComprado)
+    : '—';
+  const legendaTotalComprado = carregando
+    ? 'Carregando compras...'
+    : erro !== null
+      ? 'Indisponível no momento'
+      : `${vendasValidas.length} ${
+          vendasValidas.length === 1 ? 'compra registrada' : 'compras registradas'
+        }`;
+  const valorTotalPagoTexto = exibirTotaisReais ? formatarMoedaBRL(totalPago) : '—';
   const legendaTotalPago = carregando
     ? 'Carregando pagamentos...'
     : erro !== null
@@ -114,17 +205,6 @@ export function HistoricoClienteModal({
             ? 'pagamento registrado'
             : 'pagamentos registrados'
         }`;
-
-  const notaIntegracaoCompras = (
-    <p className="cliente-historico-aviso-compras">
-      <i className="fa-solid fa-circle-info" aria-hidden="true" />
-      <span>
-        O histórico de compras detalhado será integrado quando{' '}
-        <code className="sgcr-mono-sm">GET /vendas/cliente/&#123;idCliente&#125;</code>{' '}
-        estiver disponível no servidor.
-      </span>
-    </p>
-  );
 
   function renderizarConteudoMovimentacoes() {
     if (carregando) {
@@ -140,27 +220,27 @@ export function HistoricoClienteModal({
       return <AlertaErro mensagem={erro} aoTentarNovamente={aoRecarregar} />;
     }
 
-    if (filtroAba === 'compras') {
-      return (
-        <div className="sgcr-alerta-info" role="status">
-          <i className="fa-solid fa-circle-info" aria-hidden="true" />
-          <span>
-            O detalhamento de compras por cliente será exibido assim que o endpoint{' '}
-            <code className="sgcr-mono-sm">GET /vendas/cliente/&#123;idCliente&#125;</code>{' '}
-            estiver disponível no servidor.
-          </span>
-        </div>
-      );
-    }
+    const itensFiltrados =
+      filtroAba === 'compras'
+        ? movimentacoesOrdenadas.filter((item) => item.tipo === 'compra')
+        : filtroAba === 'pagamentos'
+          ? movimentacoesOrdenadas.filter((item) => item.tipo === 'pagamento')
+          : movimentacoesOrdenadas;
 
-    if (pagamentosOrdenados.length === 0) {
+    if (itensFiltrados.length === 0) {
+      const mensagemVazio =
+        filtroAba === 'compras'
+          ? 'Nenhuma compra registrada para este cliente.'
+          : filtroAba === 'pagamentos'
+            ? 'Nenhum pagamento registrado para este cliente.'
+            : 'Nenhuma movimentação registrada para este cliente.';
+
       return (
         <div className="cliente-historico-bloco">
           <div className="sgcr-estado-vazio">
             <i className="fa-solid fa-receipt" aria-hidden="true" />
-            <p>Nenhum pagamento registrado para este cliente.</p>
+            <p>{mensagemVazio}</p>
           </div>
-          {filtroAba === 'tudo' && notaIntegracaoCompras}
         </div>
       );
     }
@@ -178,28 +258,21 @@ export function HistoricoClienteModal({
               </tr>
             </thead>
             <tbody>
-              {pagamentosOrdenados.map((item) => {
-                const rotuloForma =
-                  ROTULOS_FORMA_PAGAMENTO[item.formaPagamento] ?? item.formaPagamento;
-                return (
-                  <tr key={item.id}>
-                    <td className="sgcr-texto-tabular">{formatarDataBR(item.dataHora)}</td>
-                    <td className="cliente-historico-descricao">
-                      Pagamento via {rotuloForma}
-                    </td>
-                    <td className="cliente-historico-valor sgcr-texto-tabular">
-                      {formatarMoedaBRL(item.valorTotal)}
-                    </td>
-                    <td>
-                      <span className="sgcr-pill-primario">Recebido</span>
-                    </td>
-                  </tr>
-                );
-              })}
+              {itensFiltrados.map((item) => (
+                <tr key={item.chave}>
+                  <td className="sgcr-texto-tabular">{formatarDataBR(item.dataHora)}</td>
+                  <td className="cliente-historico-descricao">{item.descricao}</td>
+                  <td className="cliente-historico-valor sgcr-texto-tabular">
+                    {formatarMoedaBRL(item.valorTotal)}
+                  </td>
+                  <td>
+                    <span className={item.classeStatus}>{item.rotuloStatus}</span>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        {filtroAba === 'tudo' && notaIntegracaoCompras}
       </div>
     );
   }
@@ -242,9 +315,11 @@ export function HistoricoClienteModal({
           <span className="sgcr-label-sm cliente-historico-card-rotulo">
             Total Comprado
           </span>
-          <strong className="cliente-historico-card-valor sgcr-texto-tabular">—</strong>
+          <strong className="cliente-historico-card-valor sgcr-texto-tabular">
+            {valorTotalCompradoTexto}
+          </strong>
           <span className="cliente-historico-card-legenda">
-            Aguardando histórico de vendas
+            {legendaTotalComprado}
           </span>
         </div>
 
@@ -252,7 +327,7 @@ export function HistoricoClienteModal({
           <span className="sgcr-label-sm cliente-historico-card-rotulo">Total Pago</span>
           <strong
             className={`cliente-historico-card-valor sgcr-texto-tabular${
-              exibirTotalPagoReal ? ' cliente-historico-card-valor--sucesso' : ''
+              exibirTotaisReais ? ' cliente-historico-card-valor--sucesso' : ''
             }`}
           >
             {valorTotalPagoTexto}
@@ -288,7 +363,7 @@ export function HistoricoClienteModal({
           aria-pressed={filtroAba === 'tudo'}
           onClick={() => setFiltroAba('tudo')}
         >
-          Tudo ({pagamentosOrdenados.length})
+          Tudo ({movimentacoesOrdenadas.length})
         </button>
 
         <button
@@ -297,7 +372,7 @@ export function HistoricoClienteModal({
           aria-pressed={filtroAba === 'compras'}
           onClick={() => setFiltroAba('compras')}
         >
-          Compras (0)
+          Compras ({vendasOrdenadas.length})
         </button>
 
         <button

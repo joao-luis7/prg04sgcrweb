@@ -10,7 +10,10 @@ import {
   formatarTelefoneBR,
 } from '../../infrastructure/utils/formatadores.ts';
 import type { PagamentoResponseDTO } from '../../pagamento/types/pagamento-types.ts';
-import { ROTULOS_FORMA_PAGAMENTO } from '../../venda/types/venda-types.ts';
+import {
+  ROTULOS_FORMA_PAGAMENTO,
+  type VendaResponseDTO,
+} from '../../venda/types/venda-types.ts';
 import '../assets/css/cliente.css';
 import { ehClienteNaoIdentificado } from '../services/cliente-service.ts';
 import type { ClienteResponseDTO } from '../types/cliente-types.ts';
@@ -23,6 +26,7 @@ export interface TabelaClientesProps {
   carregando: boolean;
   clienteExpandidoId: number | null;
   pagamentosPorCliente: Record<number, PagamentoResponseDTO[]>;
+  vendasPorCliente: Record<number, VendaResponseDTO[]>;
   carregandoPagamentosId: number | null;
   erroPagamentosPorCliente: Record<number, string | null>;
   aoAlternarExpansao: (cliente: ClienteResponseDTO) => void;
@@ -34,7 +38,17 @@ export interface TabelaClientesProps {
   aoCadastrarNovo: () => void;
 }
 
-const LIMITE_PAGAMENTOS_RECENTES = 3;
+const LIMITE_MOVIMENTACOES_RECENTES = 5;
+
+interface MovimentacaoRecenteCliente {
+  chave: string;
+  tipo: 'venda' | 'pagamento';
+  dataHora: string;
+  descricao: string;
+  valorTotal: number;
+  rotuloStatus: string;
+  classeStatus: string;
+}
 
 function formatarDataCurtaBR(dataIso: string | null | undefined): string {
   const dataFormatada = formatarDataBR(dataIso);
@@ -44,10 +58,47 @@ function formatarDataCurtaBR(dataIso: string | null | undefined): string {
   return dataFormatada.slice(0, 5);
 }
 
-function ordenarPagamentosRecentes(
+function ordenarMovimentacoesRecentes(
+  vendas: VendaResponseDTO[],
   pagamentos: PagamentoResponseDTO[]
-): PagamentoResponseDTO[] {
-  return [...pagamentos]
+): MovimentacaoRecenteCliente[] {
+  const itensVendas: MovimentacaoRecenteCliente[] = vendas.map((venda) => {
+    const rotuloForma =
+      ROTULOS_FORMA_PAGAMENTO[venda.formaPagamento] ?? venda.formaPagamento;
+    const cancelada = venda.statusVenda === 'CANCELADA';
+    const aberta = venda.statusVenda === 'ABERTA';
+
+    return {
+      chave: `venda-${venda.id}`,
+      tipo: 'venda',
+      dataHora: venda.dataHora,
+      descricao: `Compra via ${rotuloForma}`,
+      valorTotal: venda.valorTotal,
+      rotuloStatus: cancelada ? 'Cancelada' : aberta ? 'Aberta' : 'Compra',
+      classeStatus: cancelada
+        ? 'sgcr-pill-erro'
+        : aberta
+          ? 'sgcr-pill-neutro'
+          : 'sgcr-pill-neutro',
+    };
+  });
+
+  const itensPagamentos: MovimentacaoRecenteCliente[] = pagamentos.map((pagamento) => {
+    const rotuloForma =
+      ROTULOS_FORMA_PAGAMENTO[pagamento.formaPagamento] ?? pagamento.formaPagamento;
+
+    return {
+      chave: `pagamento-${pagamento.id}`,
+      tipo: 'pagamento',
+      dataHora: pagamento.dataHora,
+      descricao: `Pagamento via ${rotuloForma}`,
+      valorTotal: pagamento.valorTotal,
+      rotuloStatus: 'Recebido',
+      classeStatus: 'sgcr-badge-sucesso',
+    };
+  });
+
+  return [...itensVendas, ...itensPagamentos]
     .sort((a, b) => {
       const tempoA = Date.parse(a.dataHora);
       const tempoB = Date.parse(b.dataHora);
@@ -58,7 +109,7 @@ function ordenarPagamentosRecentes(
       if (!validoB) return -1;
       return tempoB - tempoA;
     })
-    .slice(0, LIMITE_PAGAMENTOS_RECENTES);
+    .slice(0, LIMITE_MOVIMENTACOES_RECENTES);
 }
 
 interface SituacaoVisualCliente {
@@ -93,6 +144,7 @@ export function TabelaClientes({
   carregando,
   clienteExpandidoId,
   pagamentosPorCliente,
+  vendasPorCliente,
   carregandoPagamentosId,
   erroPagamentosPorCliente,
   aoAlternarExpansao,
@@ -147,7 +199,8 @@ export function TabelaClientes({
   function renderizarPainelHistorico(cliente: ClienteResponseDTO) {
     const carregandoPagamentos = carregandoPagamentosId === cliente.id;
     const erroPagamentos = erroPagamentosPorCliente[cliente.id] ?? null;
-    const pagamentosRecentes = ordenarPagamentosRecentes(
+    const movimentacoesRecentes = ordenarMovimentacoesRecentes(
+      vendasPorCliente[cliente.id] ?? [],
       pagamentosPorCliente[cliente.id] ?? []
     );
 
@@ -170,58 +223,43 @@ export function TabelaClientes({
         {carregandoPagamentos ? (
           <p className="cliente-painel-expandido-estado" role="status">
             <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />
-            <span>Carregando pagamentos recentes...</span>
+            <span>Carregando histórico recente...</span>
           </p>
         ) : erroPagamentos ? (
           <AlertaErro
             mensagem={erroPagamentos}
             aoTentarNovamente={() => aoRecarregarPagamentosCliente(cliente)}
           />
+        ) : movimentacoesRecentes.length === 0 ? (
+          <p className="cliente-painel-expandido-vazio">
+            Nenhuma movimentação registrada para este cliente.
+          </p>
         ) : (
-          <>
-            {pagamentosRecentes.length === 0 ? (
-              <p className="cliente-painel-expandido-vazio">
-                Nenhum pagamento registrado para este cliente.
-              </p>
-            ) : (
-              <ul className="cliente-painel-expandido-lista">
-                {pagamentosRecentes.map((item) => {
-                  const rotuloForma =
-                    ROTULOS_FORMA_PAGAMENTO[item.formaPagamento] ?? item.formaPagamento;
-                  return (
-                    <li key={item.id} className="cliente-painel-expandido-item">
-                      <div className="cliente-painel-expandido-item-info">
-                        <span className="sgcr-mono-sm sgcr-texto-tabular cliente-painel-expandido-data">
-                          {formatarDataCurtaBR(item.dataHora)}
-                        </span>
-                        <span className="cliente-painel-expandido-descricao">
-                          Pagamento via {rotuloForma}
-                        </span>
-                      </div>
+          <ul className="cliente-painel-expandido-lista">
+            {movimentacoesRecentes.map((item) => (
+              <li key={item.chave} className="cliente-painel-expandido-item">
+                <div className="cliente-painel-expandido-item-info">
+                  <span className="sgcr-mono-sm sgcr-texto-tabular cliente-painel-expandido-data">
+                    {formatarDataCurtaBR(item.dataHora)}
+                  </span>
+                  <span className="cliente-painel-expandido-descricao">
+                    {item.descricao}
+                  </span>
+                </div>
 
-                      <div className="cliente-painel-expandido-item-valor">
-                        <strong className="sgcr-texto-tabular cliente-valor-sucesso">
-                          {formatarMoedaBRL(item.valorTotal)}
-                        </strong>
-                        <span className="sgcr-badge-sucesso">Recebido</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            <p className="cliente-painel-expandido-nota">
-              <i className="fa-solid fa-circle-info" aria-hidden="true" />
-              <span>
-                O histórico detalhado de compras entrará assim que{' '}
-                <code className="sgcr-mono-sm">
-                  GET /vendas/cliente/&#123;idCliente&#125;
-                </code>{' '}
-                estiver disponível.
-              </span>
-            </p>
-          </>
+                <div className="cliente-painel-expandido-item-valor">
+                  <strong
+                    className={`sgcr-texto-tabular ${
+                      item.tipo === 'pagamento' ? 'cliente-valor-sucesso' : ''
+                    }`}
+                  >
+                    {formatarMoedaBRL(item.valorTotal)}
+                  </strong>
+                  <span className={item.classeStatus}>{item.rotuloStatus}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     );
