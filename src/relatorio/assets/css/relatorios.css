@@ -223,7 +223,8 @@
   border-bottom: none;
 }
 
-.relatorio-col-num {
+.relatorio-tabela th.relatorio-col-num,
+.relatorio-tabela td.relatorio-col-num {
   text-align: right;
 }
 

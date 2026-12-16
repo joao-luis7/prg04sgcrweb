@@ -36,6 +36,7 @@ export function RelatoriosPage() {
   const [erroApi, definirErroApi] = useState<string | null>(null);
 
   const montadoRef = useRef<boolean>(true);
+  const requisicaoAtualRef = useRef<number>(0);
   const periodoInicialRef = useRef<FiltroPeriodoRelatorioDados>(periodo);
 
   const carregarRelatorios = useCallback(
@@ -46,18 +47,21 @@ export function RelatoriosPage() {
         return;
       }
 
+      const idRequisicao = requisicaoAtualRef.current + 1;
+      requisicaoAtualRef.current = idRequisicao;
+
       definirErroValidacao(null);
       definirErroApi(null);
       definirCarregando(true);
 
       try {
         const resultado = await carregarPainelRelatorio(periodoConsulta);
-        if (!montadoRef.current) {
+        if (!montadoRef.current || requisicaoAtualRef.current !== idRequisicao) {
           return;
         }
         definirDados(resultado);
       } catch (erro: unknown) {
-        if (!montadoRef.current) {
+        if (!montadoRef.current || requisicaoAtualRef.current !== idRequisicao) {
           return;
         }
         definirErroApi(
@@ -67,7 +71,7 @@ export function RelatoriosPage() {
           )
         );
       } finally {
-        if (montadoRef.current) {
+        if (montadoRef.current && requisicaoAtualRef.current === idRequisicao) {
           definirCarregando(false);
         }
       }
@@ -87,12 +91,14 @@ export function RelatoriosPage() {
   function lidarComMudancaDataInicio(valor: string): void {
     definirAtalhoAtivo(null);
     definirErroValidacao(null);
+    definirErroApi(null);
     definirPeriodo((anterior) => ({ ...anterior, dataInicio: valor }));
   }
 
   function lidarComMudancaDataFim(valor: string): void {
     definirAtalhoAtivo(null);
     definirErroValidacao(null);
+    definirErroApi(null);
     definirPeriodo((anterior) => ({ ...anterior, dataFim: valor }));
   }
 
