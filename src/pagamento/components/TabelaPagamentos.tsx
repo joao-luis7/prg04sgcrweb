@@ -24,7 +24,8 @@ export interface TabelaPagamentosProps {
 }
 
 /**
- * Tabela responsiva de listagem de pagamentos com controle de permissões (SEC-02) e paginação integrada.
+ * Listagem responsiva de pagamentos: blocos verticais no mobile/tablet e tabela no desktop,
+ * com controle de permissões (SEC-02) e paginação integrada.
  */
 export function TabelaPagamentos({
   pagamentos,
@@ -37,6 +38,48 @@ export function TabelaPagamentos({
   possuiFiltroAtivo,
   aoRegistrarNovo,
 }: TabelaPagamentosProps) {
+  function renderizarAcoesPagamento(
+    pagamento: PagamentoResponseDTO,
+    nomeCliente: string
+  ) {
+    return (
+      <div className="pagamento-acoes-grupo">
+        <button
+          type="button"
+          className="pagamento-btn-visualizar"
+          aria-label={`Visualizar pagamento de ${nomeCliente}`}
+          title="Visualizar pagamento"
+          onClick={() => aoVisualizarPagamento(pagamento)}
+        >
+          <i className="fa-regular fa-eye" aria-hidden="true" />
+        </button>
+
+        {podeGerenciarAdministrativo && (
+          <>
+            <button
+              type="button"
+              className="pagamento-btn-editar"
+              aria-label={`Editar pagamento de ${nomeCliente}`}
+              title="Editar pagamento"
+              onClick={() => aoEditarPagamento(pagamento)}
+            >
+              <i className="fa-solid fa-pen" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="pagamento-btn-excluir"
+              aria-label={`Excluir pagamento de ${nomeCliente}`}
+              title="Excluir pagamento"
+              onClick={() => aoSolicitarExclusao(pagamento)}
+            >
+              <i className="fa-regular fa-trash-can" aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section
       className="sgcr-card pagamento-tabela-card"
@@ -48,7 +91,7 @@ export function TabelaPagamentos({
           <span>Carregando pagamentos...</span>
         </div>
       ) : !carregando && pagamentos.length === 0 ? (
-        <div className="sgcr-estado-vazio">
+        <div className="sgcr-estado-vazio pagamento-tabela-vazia">
           <i
             className={
               possuiFiltroAtivo
@@ -75,6 +118,58 @@ export function TabelaPagamentos({
         </div>
       ) : (
         <>
+          {/* Visão em blocos para Mobile e Tablet (< 992px) — sem scroll horizontal */}
+          <div
+            className="pagamento-lista-mobile"
+            aria-busy={carregando ? true : undefined}
+          >
+            <header className="pagamento-lista-mobile-cabecalho">
+              <span className="sgcr-label-sm">PAGAMENTOS</span>
+              <span className="sgcr-label-sm pagamento-lista-mobile-cabecalho-dir">
+                MÉTODO &amp; AÇÕES
+              </span>
+            </header>
+
+            <div className="pagamento-lista-mobile-itens">
+              {pagamentos.map((pagamento) => {
+                const nomeCliente =
+                  pagamento.clienteNome?.trim() || 'Não identificado';
+
+                return (
+                  <article key={pagamento.id} className="pagamento-card-mobile">
+                    <div className="pagamento-card-mobile-topo">
+                      <div className="pagamento-card-mobile-identidade">
+                        <h3 className="pagamento-card-mobile-nome">{nomeCliente}</h3>
+                        <span className="pagamento-card-mobile-data sgcr-texto-tabular">
+                          {formatarDataBR(pagamento.dataHora)}
+                        </span>
+                      </div>
+
+                      <span
+                        className={obterClasseMetodoPagamento(
+                          pagamento.formaPagamento
+                        )}
+                      >
+                        {ROTULOS_FORMA_PAGAMENTO[
+                          pagamento.formaPagamento
+                        ].toUpperCase()}
+                      </span>
+                    </div>
+
+                    <div className="pagamento-card-mobile-meio">
+                      <strong className="pagamento-card-mobile-valor sgcr-texto-tabular">
+                        {formatarMoedaBRL(pagamento.valorTotal)}
+                      </strong>
+
+                      {renderizarAcoesPagamento(pagamento, nomeCliente)}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tabela tradicional para Desktop (>= 992px) */}
           <div
             className="pagamento-tabela-scroll"
             aria-busy={carregando ? true : undefined}
@@ -98,9 +193,7 @@ export function TabelaPagamentos({
 
                   return (
                     <tr key={pagamento.id}>
-                      <td className="pagamento-tabela-cliente">
-                        {nomeCliente}
-                      </td>
+                      <td className="pagamento-tabela-cliente">{nomeCliente}</td>
                       <td className="pagamento-tabela-valor sgcr-texto-tabular">
                         {formatarMoedaBRL(pagamento.valorTotal)}
                       </td>
@@ -119,49 +212,7 @@ export function TabelaPagamentos({
                         </span>
                       </td>
                       <td className="pagamento-tabela-acoes">
-                        <div className="pagamento-acoes-grupo">
-                          <button
-                            type="button"
-                            className="pagamento-btn-visualizar"
-                            aria-label={`Visualizar pagamento de ${nomeCliente}`}
-                            title="Visualizar pagamento"
-                            onClick={() => aoVisualizarPagamento(pagamento)}
-                          >
-                            <i
-                              className="fa-regular fa-eye"
-                              aria-hidden="true"
-                            />
-                          </button>
-
-                          {podeGerenciarAdministrativo && (
-                            <>
-                              <button
-                                type="button"
-                                className="pagamento-btn-editar"
-                                aria-label={`Editar pagamento de ${nomeCliente}`}
-                                title="Editar pagamento"
-                                onClick={() => aoEditarPagamento(pagamento)}
-                              >
-                                <i
-                                  className="fa-solid fa-pen"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                              <button
-                                type="button"
-                                className="pagamento-btn-excluir"
-                                aria-label={`Excluir pagamento de ${nomeCliente}`}
-                                title="Excluir pagamento"
-                                onClick={() => aoSolicitarExclusao(pagamento)}
-                              >
-                                <i
-                                  className="fa-regular fa-trash-can"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            </>
-                          )}
-                        </div>
+                        {renderizarAcoesPagamento(pagamento, nomeCliente)}
                       </td>
                     </tr>
                   );
@@ -170,7 +221,9 @@ export function TabelaPagamentos({
             </table>
           </div>
 
-          <PaginacaoControle {...paginacao} />
+          <div className="pagamento-tabela-rodape">
+            <PaginacaoControle {...paginacao} />
+          </div>
         </>
       )}
     </section>
