@@ -1,0 +1,342 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Módulo Relatório — Painel de Relatórios Analíticos (Mobile First)
+   ========================================================================== */
+
+.relatorio-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.relatorio-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.relatorio-subtitulo {
+  margin: var(--space-1) 0 0;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+}
+
+.relatorio-periodo-impressao {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+/* Seções e Cards */
+.relatorio-secao-card {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.relatorio-secao-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.relatorio-secao-subtitulo {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
+/* Filtros e Atalhos */
+.relatorio-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.relatorio-atalho-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-outline);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-state), border-color var(--motion-state), color var(--motion-state);
+}
+
+.relatorio-atalho-btn:hover,
+.relatorio-atalho-btn:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.relatorio-atalho-btn--ativo {
+  background-color: var(--color-primary-container);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary-container);
+}
+
+.relatorio-atalho-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.relatorio-filtro-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.relatorio-campo-data {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.relatorio-campo-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+}
+
+.relatorio-filtro-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.relatorio-erro-validacao {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-default);
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Grade de KPIs */
+.relatorio-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.relatorio-kpi-card {
+  background-color: var(--color-surface-bright);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.relatorio-kpi-card--destaque {
+  border-color: var(--color-primary);
+}
+
+.relatorio-kpi-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.relatorio-kpi-titulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-kpi-icone {
+  font-size: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-kpi-icone--destaque {
+  color: var(--color-primary);
+}
+
+.relatorio-kpi-valor {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  color: var(--color-on-surface);
+}
+
+.relatorio-kpi-subtitulo {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+/* Grade de Tabelas */
+.relatorio-tabelas-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.relatorio-tabela-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.relatorio-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.relatorio-tabela th,
+.relatorio-tabela td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-outline-variant);
+  white-space: nowrap;
+}
+
+.relatorio-tabela th {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--color-on-surface-variant);
+  background-color: var(--color-surface-container);
+}
+
+.relatorio-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.relatorio-col-num {
+  text-align: right;
+}
+
+.relatorio-col-destaque {
+  font-weight: 600;
+  color: var(--color-on-surface);
+  white-space: normal;
+}
+
+.relatorio-valor-alerta {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.relatorio-badge-forma {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.relatorio-badge-atraso {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.relatorio-estado-vazio {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Tablets */
+@media (min-width: 601px) {
+  .relatorio-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .relatorio-filtro-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .relatorio-campo-data {
+    min-width: 180px;
+  }
+
+  .relatorio-filtro-acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+/* Desktops Intermediários */
+@media (min-width: 992px) {
+  .relatorio-kpi-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .relatorio-tabelas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktops Amplos */
+@media (min-width: 1025px) {
+  .relatorio-kpi-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .relatorio-secao-card {
+    padding: var(--space-5);
+  }
+}
+
+/* Impressão Limpa (PB-11) */
+@media print {
+  .app-topbar,
+  .app-sidebar,
+  .app-sidebar-overlay,
+  .app-footer,
+  .relatorio-nao-imprimir {
+    display: none !important;
+  }
+
+  .app-main,
+  .app-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  body.layout-pagina {
+    background-color: #ffffff;
+  }
+
+  .relatorio-secao-card,
+  .relatorio-kpi-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
