@@ -149,7 +149,7 @@ export function DashboardPage() {
         clientesAtivos={dadosPainel?.clientesAtivos ?? null}
         quantidadeEstoqueCritico={produtosEstoqueCritico.length}
         aoSelecionarClienteParaVenda={abrirVendaParaCliente}
-        aoSelecionarClienteDevedor={() => definirModalAtivo('pagamento')}
+        aoSelecionarClienteDevedor={abrirPagamentoParaCliente}
         aoClicarNotificacoes={rolarParaEstoqueCritico}
       />
 
