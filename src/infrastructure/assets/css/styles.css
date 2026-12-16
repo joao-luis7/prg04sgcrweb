@@ -1,7 +1,12 @@
 @charset "UTF-8";
 
 :root {
-  /* Cores — Prazo Pay (Light Mode Creme & Pedra) */
+  /* Tokens de Marca — Kred */
+  --kred-primary: #0A7B5C;
+  --kred-ink: #111827;
+  --kred-emerald-light: #34D399;
+
+  /* Cores — Kred (Light Mode Creme & Pedra) */
   --color-primary: #1E8205;
   --color-primary-hover: #176604;
   --color-on-primary: #FFFFFF;

@@ -111,7 +111,7 @@ export function gerarConteudoCsvRelatorio(dados: DadosPainelRelatorio): string {
   const { resumo, produtosMaisVendidos, inadimplentes } = dados;
   const linhas: string[] = [];
 
-  linhas.push(montarLinhaCsv(['RELATÓRIO ANALÍTICO SGCR']));
+  linhas.push(montarLinhaCsv(['RELATÓRIO ANALÍTICO KRED']));
   linhas.push(
     montarLinhaCsv([
       'Período',

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 256" width="570" height="256" role="img" aria-labelledby="title-hd">
+  <title id="title-hd">Kred horizontal logo (on dark)</title>
+  <g id="symbol" transform="translate(13, 48) scale(0.625)">
+    <path fill="#34D399" d="M 36 32 H 80 V 224 H 36 Z"/>
+    <path fill="#FFFFFF" d="M 168 32 H 226 L 130 128 L 226 224 H 168 L 100 156 V 100 Z"/>
+  </g>
+  <g id="wordmark" transform="translate(205, 0)" fill="#FFFFFF">
+    <path d="M 0 72 H 20 V 184 H 0 Z M 20 120 L 62 72 H 86 L 40 124 L 88 184 H 63 L 20 130 Z"/>
+    <path d="M 100 104 H 120 V 116 C 124 107 133 103 144 103 H 152 V 123 H 144 C 128 123 120 132 120 148 V 184 H 100 Z"/>
+    <path fill-rule="evenodd" d="M 238 152 V 144 A 38 42 0 1 0 233 166 L 217 158 A 20 23 0 0 1 182 152 H 238 Z M 182 136 A 18 17 0 0 1 218 136 Z"/>
+    <path fill-rule="evenodd" d="M 310 72 H 330 V 184 H 310 V 173 A 38 42 0 1 1 310 115 Z M 310 144 A 18 24 0 1 0 274 144 A 18 24 0 1 0 310 144 Z"/>
+  </g>
+</svg>

@@ -119,7 +119,7 @@ function AuthenticatedLayout() {
   return (
     <>
       <AppLayout
-        brandTitle="Prazo Pay"
+        brandTitle="Kred"
         brandSubtitle="Contas a Receber"
         navItems={itensVisiveis}
         sidebarFooter={rodapeBarraLateral}

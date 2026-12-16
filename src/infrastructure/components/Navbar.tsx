@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import kredHorizontalLogo from '../../assets/brand/kred-horizontal.svg';
 
 export interface NavItem {
   to: string;
@@ -21,7 +22,7 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
 ];
 
 function Navbar({
-  brandTitle = 'SGCR',
+  brandTitle = 'Kred',
   brandSubtitle = 'Contas a Receber',
   items = DEFAULT_NAV_ITEMS,
   footerSlot = null,
@@ -76,7 +77,14 @@ function Navbar({
         >
           <i className="fa-solid fa-bars" aria-hidden="true" />
         </button>
-        <span className="app-topbar-brand">{brandTitle}</span>
+        <span className="app-topbar-brand" aria-label={brandTitle}>
+          <img
+            src={kredHorizontalLogo}
+            alt="Kred"
+            className="app-topbar-logo"
+            style={{ height: '26px', width: 'auto', objectFit: 'contain', display: 'block' }}
+          />
+        </span>
         <span aria-hidden="true" style={{ width: '40px' }} />
       </div>
 
@@ -99,7 +107,12 @@ function Navbar({
         >
           <div className="app-sidebar-header">
             <div className="app-sidebar-brand-info">
-              <div className="app-sidebar-brand-title">{brandTitle}</div>
+              <img
+                src={kredHorizontalLogo}
+                alt="Kred"
+                className="app-sidebar-logo"
+                style={{ height: '28px', width: 'auto', objectFit: 'contain', display: 'block' }}
+              />
               {brandSubtitle && (
                 <div className="app-sidebar-brand-subtitle">{brandSubtitle}</div>
               )}

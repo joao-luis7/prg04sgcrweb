@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import kredHorizontalLogo from '../../assets/brand/kred-horizontal.svg';
 import type { LoginRequestDTO } from '../types/auth-types.ts';
 
 /**
@@ -41,11 +42,24 @@ function LoginForm({
   }
 
   return (
-    <div className="login-card">
-      <div className="login-card-cabecalho">
-        <h2 className="sgcr-headline-md">Entrar na sua conta</h2>
-        <p className="sgcr-subtitle">Informe seus dados de acesso para continuar.</p>
-      </div>
+    <div className="login-form-container">
+      <header className="login-cabecalho">
+        <div className="login-marca-wrapper">
+          <img
+            src={kredHorizontalLogo}
+            alt="Kred"
+            className="login-logo-marca"
+            style={{ height: '48px', width: 'auto', objectFit: 'contain', display: 'block' }}
+          />
+        </div>
+
+        <div className="login-cabecalho-textos">
+          <h1 className="login-titulo">Entrar na sua conta</h1>
+          <p className="login-subtitulo">
+            Informe seus dados de acesso para continuar.
+          </p>
+        </div>
+      </header>
 
       {erroGeral && (
         <div className="sgcr-alerta-erro" role="alert">
@@ -54,7 +68,7 @@ function LoginForm({
         </div>
       )}
 
-      <form className="sgcr-formulario" onSubmit={lidarComEnvio}>
+      <form className="sgcr-formulario login-formulario" onSubmit={lidarComEnvio}>
         <div className="sgcr-campo">
           <label htmlFor="login-username" className="sgcr-label">
             Usuário
@@ -63,7 +77,7 @@ function LoginForm({
             id="login-username"
             name="username"
             type="text"
-            className={`sgcr-input${errosCampos.username ? ' sgcr-input--invalido' : ''}`}
+            className={`sgcr-input login-input${errosCampos.username ? ' sgcr-input--invalido' : ''}`}
             required
             maxLength={60}
             autoComplete="username"
@@ -79,19 +93,32 @@ function LoginForm({
         </div>
 
         <div className="sgcr-campo">
-          <label htmlFor="login-senha" className="sgcr-label">
-            Senha
-          </label>
+          <div className="login-campo-topo">
+            <label htmlFor="login-senha" className="sgcr-label">
+              Senha
+            </label>
+            {aoAbrirRecuperacao && (
+              <button
+                type="button"
+                className="login-link-recuperar"
+                onClick={aoAbrirRecuperacao}
+                disabled={carregando}
+              >
+                Esqueci minha senha
+              </button>
+            )}
+          </div>
+
           <div className="login-senha-wrapper">
             <input
               id="login-senha"
               name="senha"
               type={mostrarSenha ? 'text' : 'password'}
-              className={`sgcr-input login-input--senha${errosCampos.senha ? ' sgcr-input--invalido' : ''}`}
+              className={`sgcr-input login-input login-input--senha${errosCampos.senha ? ' sgcr-input--invalido' : ''}`}
               required
               maxLength={100}
               autoComplete="current-password"
-              placeholder="Digite sua senha"
+              placeholder="••••••••••"
               aria-invalid={Boolean(errosCampos.senha)}
               value={senha}
               onChange={(evento) => setSenha(evento.target.value)}
@@ -117,33 +144,20 @@ function LoginForm({
           )}
         </div>
 
-        <div className="login-opcoes">
-          <label className="login-lembrar-label">
-            <input
-              type="checkbox"
-              className="login-lembrar-checkbox"
-              checked={lembrarAcesso}
-              onChange={(evento) => setLembrarAcesso(evento.target.checked)}
-              disabled={carregando}
-            />
-            <span>Lembrar acesso</span>
-          </label>
-
-          {aoAbrirRecuperacao && (
-            <button
-              type="button"
-              className="login-link-recuperar"
-              onClick={aoAbrirRecuperacao}
-              disabled={carregando}
-            >
-              Esqueci minha senha
-            </button>
-          )}
-        </div>
+        <label className="login-lembrar-label">
+          <input
+            type="checkbox"
+            className="login-lembrar-checkbox"
+            checked={lembrarAcesso}
+            onChange={(evento) => setLembrarAcesso(evento.target.checked)}
+            disabled={carregando}
+          />
+          <span>Lembrar meu usuário</span>
+        </label>
 
         <button
           type="submit"
-          className="sgcr-btn-primary w-100"
+          className="sgcr-btn-primary login-btn-entrar"
           disabled={carregando}
         >
           <i className="fa-solid fa-right-to-bracket" aria-hidden="true" />
@@ -151,9 +165,9 @@ function LoginForm({
         </button>
       </form>
 
-      <footer className="login-card-rodape">
+      <footer className="login-rodape">
         <span>Problemas para acessar?</span>
-        <strong>Suporte PrazoPay</strong>
+        <strong>Suporte Kred</strong>
       </footer>
     </div>
   );

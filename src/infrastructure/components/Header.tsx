@@ -45,10 +45,9 @@ function Header({
           {logoSrc && (
             <img
               src={logoSrc}
-              alt={title}
-              width={32}
+              alt="Kred"
               height={32}
-              style={{ objectFit: 'contain' }}
+              style={{ width: 'auto', objectFit: 'contain' }}
             />
           )}
           <h1 className="sgcr-headline-lg mb-1">{title}</h1>

@@ -10,32 +10,77 @@ import '../assets/css/login.css';
 
 const CHAVE_ULTIMO_USERNAME = 'sgcr_ultimo_username';
 
-interface DestinoCard {
-  icone: string;
+interface PreviewKpi {
   titulo: string;
-  descricao: string;
+  valor: string;
+  badge: string;
+  icone: string;
+  variante: 'primario' | 'teal' | 'aviso' | 'neutro';
+  destaque?: boolean;
 }
 
-const DESTAQUES_SISTEMA: DestinoCard[] = [
+const PREVIEW_KPIS: PreviewKpi[] = [
   {
-    icone: 'fa-solid fa-cash-register',
-    titulo: 'PDV e gestão de vendas',
-    descricao: 'Registre vendas à vista ou no crediário em segundos.',
+    titulo: 'Faturamento do dia',
+    valor: 'R$ 1.840,00',
+    badge: 'Hoje',
+    icone: 'fa-solid fa-dollar-sign',
+    variante: 'primario',
+    destaque: true,
   },
   {
-    icone: 'fa-solid fa-boxes-stacked',
-    titulo: 'Produtos e categorias',
-    descricao: 'Controle estoque crítico e mantenha o catálogo organizado.',
+    titulo: 'Vendas do dia',
+    valor: '14',
+    badge: 'Caixa',
+    icone: 'fa-solid fa-chart-line',
+    variante: 'teal',
   },
   {
+    titulo: 'Faturamento (30d)',
+    valor: 'R$ 24.390,00',
+    badge: '30 dias',
+    icone: 'fa-solid fa-wallet',
+    variante: 'aviso',
+  },
+  {
+    titulo: 'Clientes ativos',
+    valor: '128',
+    badge: 'Crediário',
+    icone: 'fa-solid fa-users',
+    variante: 'neutro',
+  },
+];
+
+const PREVIEW_DEVEDORES = [
+  { pos: '1º', nome: 'Maria Silva', telefone: '(77) 99812-3401', valor: 'R$ 890,00' },
+  { pos: '2º', nome: 'João Pereira', telefone: '(77) 99945-1180', valor: 'R$ 640,00' },
+  { pos: '3º', nome: 'Ana Costa', telefone: '(77) 98803-7720', valor: 'R$ 510,00' },
+];
+
+const PREVIEW_MOVIMENTACOES = [
+  {
+    tipo: 'Pagamento',
+    cliente: 'Maria Silva',
+    valor: '+ R$ 250,00',
+    status: 'Recebido',
+    tom: 'primario' as const,
     icone: 'fa-solid fa-money-bill-wave',
-    titulo: 'Clientes e recebimentos',
-    descricao: 'Acompanhe saldos devedores com amortização automática.',
   },
   {
-    icone: 'fa-solid fa-chart-column',
-    titulo: 'Relatórios e lembretes',
-    descricao: 'Monitore o faturamento e a inadimplência da loja.',
+    tipo: 'Venda crediário',
+    cliente: 'João Pereira',
+    valor: 'R$ 180,00',
+    status: 'Em aberto',
+    tom: 'aviso' as const,
+    icone: 'fa-solid fa-file-invoice-dollar',
+  },
+  {
+    tipo: 'Venda PDV (Pix)',
+    cliente: 'Balcão',
+    valor: '+ R$ 95,00',
+    status: 'Pago',
+    tom: 'primario' as const,
+    icone: 'fa-solid fa-cash-register',
   },
 ];
 
@@ -87,7 +132,7 @@ function extrairDestinoPosLogin(estadoRota: unknown): string {
 }
 
 /**
- * Página de autenticação do sistema Prazo Pay integrada a POST /funcionarios/autenticar.
+ * Página de autenticação do sistema Kred integrada a POST /funcionarios/autenticar.
  */
 function LoginPage() {
   const { autenticado, entrar, avisoSessaoExpirada, limparAvisoSessaoExpirada } = useAuth();
@@ -143,41 +188,8 @@ function LoginPage() {
   const erroExibicao = erroGeral || avisoSessaoExpirada;
 
   return (
-    <div className="login-layout">
-      <aside className="login-painel-marca">
-        <div className="login-marca-topo">
-          <span className="login-badge-marca">
-            <i className="fa-solid fa-store" aria-hidden="true" />
-            <span>Prazo Pay</span>
-          </span>
-
-          <h1 className="login-marca-titulo">
-            Gestão simples para suas vendas e crediário.
-          </h1>
-          <p className="login-marca-descricao">
-            Controle vendas à vista e no fiado, acompanhe pagamentos e organize
-            o estoque da sua loja em um só lugar.
-          </p>
-        </div>
-
-        <div className="login-destaques">
-          {DESTAQUES_SISTEMA.map((item) => (
-            <div key={item.titulo} className="login-destaque-card">
-              <div className="login-destaque-icone" aria-hidden="true">
-                <i className={item.icone} />
-              </div>
-              <div>
-                <h2 className="login-destaque-titulo">{item.titulo}</h2>
-                <p className="login-destaque-texto">{item.descricao}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <p className="login-versao">Prazo Pay • Versão 2026</p>
-      </aside>
-
-      <main className="login-painel-formulario">
+    <main className="login-layout" aria-label="Autenticação Kred">
+      <section className="login-painel-formulario" aria-label="Formulário de acesso">
         <LoginForm
           usuarioInicial={usuarioInicial}
           lembrarInicial={Boolean(usuarioInicial)}
@@ -187,13 +199,153 @@ function LoginPage() {
           aoEnviar={lidarComAutenticacao}
           aoAbrirRecuperacao={() => setModalRecuperacaoAberto(true)}
         />
-      </main>
+      </section>
+
+      <aside className="login-painel-vitrine" aria-label="Visão geral do sistema Kred">
+        <div className="login-vitrine-gradiente" aria-hidden="true" />
+
+        <div className="login-preview-palco" aria-hidden="true">
+          <div className="login-preview-janela">
+            <div className="login-preview-topbar">
+              <span className="login-preview-brand">
+                <i className="fa-solid fa-store" />
+                <span>Dashboard</span>
+              </span>
+              <div className="login-preview-busca">
+                <i className="fa-solid fa-magnifying-glass" />
+                <span>Buscar cliente por nome ou telefone...</span>
+              </div>
+              <span className="login-preview-sino">
+                <i className="fa-regular fa-bell" />
+                <span className="login-preview-sino-ponto" />
+              </span>
+            </div>
+
+            <div className="login-preview-kpis">
+              {PREVIEW_KPIS.map((kpi) => (
+                <div
+                  key={kpi.titulo}
+                  className={`login-preview-kpi login-preview-kpi--${kpi.variante}`}
+                >
+                  <div className="login-preview-kpi-topo">
+                    <span className="login-preview-kpi-titulo">{kpi.titulo}</span>
+                    <span
+                      className={`login-preview-kpi-icone login-preview-kpi-icone--${kpi.variante}`}
+                    >
+                      <i className={kpi.icone} />
+                    </span>
+                  </div>
+                  <strong
+                    className={`login-preview-kpi-valor${
+                      kpi.destaque ? ' login-preview-kpi-valor--primario' : ''
+                    }`}
+                  >
+                    {kpi.valor}
+                  </strong>
+                  <span className="login-preview-kpi-badge">{kpi.badge}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="login-preview-paineis">
+              <div className="login-preview-card">
+                <div className="login-preview-card-header">
+                  <div className="login-preview-card-titulo-grupo">
+                    <span className="login-preview-card-icone login-preview-card-icone--erro">
+                      <i className="fa-solid fa-wallet" />
+                    </span>
+                    <span className="login-preview-card-titulo">Maiores Devedores</span>
+                  </div>
+                  <span className="login-preview-badge login-preview-badge--erro">
+                    R$ 3.420,00
+                  </span>
+                </div>
+
+                <ul className="login-preview-lista">
+                  {PREVIEW_DEVEDORES.map((item) => (
+                    <li key={item.pos} className="login-preview-lista-item">
+                      <div className="login-preview-item-esq">
+                        <span className="login-preview-rank">{item.pos}</span>
+                        <div className="login-preview-item-texto">
+                          <strong>{item.nome}</strong>
+                          <span>{item.telefone}</span>
+                        </div>
+                      </div>
+                      <span className="login-preview-valor-erro">{item.valor}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="login-preview-card">
+                <div className="login-preview-card-header">
+                  <div className="login-preview-card-titulo-grupo">
+                    <span className="login-preview-card-icone login-preview-card-icone--primario">
+                      <i className="fa-solid fa-clock-rotate-left" />
+                    </span>
+                    <span className="login-preview-card-titulo">Últimas Movimentações</span>
+                  </div>
+                  <span className="login-preview-badge login-preview-badge--neutro">
+                    Hoje
+                  </span>
+                </div>
+
+                <ul className="login-preview-lista">
+                  {PREVIEW_MOVIMENTACOES.map((mov) => (
+                    <li
+                      key={`${mov.tipo}-${mov.cliente}`}
+                      className="login-preview-lista-item"
+                    >
+                      <div className="login-preview-item-esq">
+                        <span
+                          className={`login-preview-mov-icone login-preview-mov-icone--${mov.tom}`}
+                        >
+                          <i className={mov.icone} />
+                        </span>
+                        <div className="login-preview-item-texto">
+                          <strong>{mov.tipo}</strong>
+                          <span>{mov.cliente}</span>
+                        </div>
+                      </div>
+                      <div className="login-preview-mov-dir">
+                        <strong className={`login-preview-mov-valor--${mov.tom}`}>
+                          {mov.valor}
+                        </strong>
+                        <span>{mov.status}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="login-vitrine-conteudo">
+          <div className="login-vitrine-selos">
+            <span className="login-vitrine-selo">PDV Ágil</span>
+            <span className="login-vitrine-selo">Crediário Inteligente</span>
+            <span className="login-vitrine-selo">Alerta de Estoque</span>
+          </div>
+
+          <p className="login-vitrine-chamada">
+            Chega de caderninho perdido: veja{' '}
+            <span className="login-vitrine-destaque">quem deve, quanto entrou hoje</span>{' '}
+            e o que falta repor em segundos.
+          </p>
+
+          <p className="login-vitrine-resumo">
+            O Kred centraliza vendas à vista e no fiado, amortiza saldos
+            automaticamente e mantém o caixa da sua loja sob controle.
+          </p>
+        </div>
+      </aside>
 
       <RecuperarSenhaModal
         aberto={modalRecuperacaoAberto}
         aoFechar={() => setModalRecuperacaoAberto(false)}
       />
-    </div>
+    </main>
   );
 }
 
