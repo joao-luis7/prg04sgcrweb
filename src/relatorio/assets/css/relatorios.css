@@ -451,8 +451,124 @@
   color: var(--color-on-secondary);
 }
 
-/* Tabelas */
+/* Lista em Blocos (Mobile First Base < 992px) */
+.relatorio-lista-mobile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.relatorio-card-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--color-surface-container-lowest);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+.relatorio-card-mobile:first-child {
+  border-top: none;
+}
+
+.relatorio-card-mobile-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.relatorio-card-mobile-identidade {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.relatorio-card-mobile-base {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: 2px;
+}
+
+.relatorio-card-mobile-valores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.relatorio-card-mobile-rotulo {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-card-mobile-valor {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.relatorio-card-mobile-sub {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.relatorio-card-mobile-part {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.relatorio-pill-qtd {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.relatorio-btn-pag-mobile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--motion-state);
+}
+
+.relatorio-btn-pag-mobile:hover,
+.relatorio-btn-pag-mobile:focus-visible {
+  background-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+/* Tabelas (Desktop >= 992px e impressão) */
 .relatorio-tabela-wrap {
+  display: none;
   width: 100%;
   overflow-x: auto;
 }
@@ -587,6 +703,14 @@
   .relatorio-termometro-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .relatorio-lista-mobile {
+    display: none;
+  }
+
+  .relatorio-tabela-wrap {
+    display: block;
+  }
 }
 
 /* Desktops Amplos */
@@ -608,6 +732,14 @@
   .app-footer,
   .relatorio-nao-imprimir {
     display: none !important;
+  }
+
+  .relatorio-lista-mobile {
+    display: none !important;
+  }
+
+  .relatorio-tabela-wrap {
+    display: block !important;
   }
 
   .app-main,

@@ -115,56 +115,111 @@ export function TabelaInadimplenciaRelatorio({
               Nenhum cliente inadimplente encontrado para o período selecionado.
             </p>
           ) : (
-            <div className="relatorio-tabela-wrap">
-              <table className="relatorio-tabela">
-                <thead>
-                  <tr>
-                    <th scope="col">Nome do Cliente</th>
-                    <th scope="col">Telefone</th>
-                    <th scope="col" className="relatorio-col-num">Saldo Devedor</th>
-                    <th scope="col" className="relatorio-col-num">Valor Vencido</th>
-                    <th scope="col" className="relatorio-col-num">Dias em Atraso</th>
-                    <th scope="col" className="relatorio-col-num relatorio-nao-imprimir">
-                      Ação
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inadimplentes.map((cliente) => {
-                    const sufixoDias = cliente.diasEmAtraso === 1 ? 'dia' : 'dias';
-                    const atrasoCritico = cliente.diasEmAtraso >= 45;
-                    return (
-                      <tr key={cliente.clienteId}>
-                        <td className="relatorio-col-destaque">{cliente.nomeCliente}</td>
-                        <td className="sgcr-texto-tabular">
-                          {formatarTelefoneBR(cliente.telefone)}
-                        </td>
-                        <td className="relatorio-col-num sgcr-texto-tabular">
-                          {formatarMoedaBRL(cliente.saldoDevedor)}
-                        </td>
-                        <td className="relatorio-col-num relatorio-valor-alerta sgcr-texto-tabular">
-                          {formatarMoedaBRL(cliente.valorVencido)}
-                        </td>
-                        <td className="relatorio-col-num">
-                          <span
-                            className={`relatorio-badge-atraso sgcr-texto-tabular${
-                              atrasoCritico ? ' relatorio-badge-atraso--critico' : ''
-                            }`}
-                          >
-                            {cliente.diasEmAtraso} {sufixoDias}
+            <>
+              {/* Visão em blocos para Mobile e Tablet (< 992px) — sem scroll horizontal */}
+              <div className="relatorio-lista-mobile">
+                {inadimplentes.map((cliente) => {
+                  const sufixoDias = cliente.diasEmAtraso === 1 ? 'dia' : 'dias';
+                  const atrasoCritico = cliente.diasEmAtraso >= 45;
+
+                  return (
+                    <article key={cliente.clienteId} className="relatorio-card-mobile">
+                      <div className="relatorio-card-mobile-topo">
+                        <div className="relatorio-card-mobile-identidade">
+                          <span className="relatorio-col-destaque">
+                            {cliente.nomeCliente}
                           </span>
-                        </td>
-                        <td className="relatorio-col-num relatorio-nao-imprimir">
-                          <Link to="/pagamentos" className="relatorio-link-acao">
-                            Registrar pagamento
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          <span className="relatorio-card-mobile-sub sgcr-texto-tabular">
+                            {formatarTelefoneBR(cliente.telefone)}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`relatorio-badge-atraso sgcr-texto-tabular${
+                            atrasoCritico ? ' relatorio-badge-atraso--critico' : ''
+                          }`}
+                        >
+                          {cliente.diasEmAtraso} {sufixoDias}
+                        </span>
+                      </div>
+
+                      <div className="relatorio-card-mobile-base">
+                        <div className="relatorio-card-mobile-valores">
+                          <span className="relatorio-card-mobile-rotulo">
+                            Valor em atraso
+                          </span>
+                          <strong className="relatorio-card-mobile-valor relatorio-valor-alerta sgcr-texto-tabular">
+                            {formatarMoedaBRL(cliente.valorVencido)}
+                          </strong>
+                          <span className="relatorio-card-mobile-sub sgcr-texto-tabular">
+                            Devedor: {formatarMoedaBRL(cliente.saldoDevedor)}
+                          </span>
+                        </div>
+
+                        <Link
+                          to="/pagamentos"
+                          className="relatorio-btn-pag-mobile relatorio-nao-imprimir"
+                        >
+                          Registrar pag.
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Tabela tradicional para Desktop (>= 992px) e impressão */}
+              <div className="relatorio-tabela-wrap">
+                <table className="relatorio-tabela">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nome do Cliente</th>
+                      <th scope="col">Telefone</th>
+                      <th scope="col" className="relatorio-col-num">Saldo Devedor</th>
+                      <th scope="col" className="relatorio-col-num">Valor Vencido</th>
+                      <th scope="col" className="relatorio-col-num">Dias em Atraso</th>
+                      <th scope="col" className="relatorio-col-num relatorio-nao-imprimir">
+                        Ação
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inadimplentes.map((cliente) => {
+                      const sufixoDias = cliente.diasEmAtraso === 1 ? 'dia' : 'dias';
+                      const atrasoCritico = cliente.diasEmAtraso >= 45;
+                      return (
+                        <tr key={cliente.clienteId}>
+                          <td className="relatorio-col-destaque">{cliente.nomeCliente}</td>
+                          <td className="sgcr-texto-tabular">
+                            {formatarTelefoneBR(cliente.telefone)}
+                          </td>
+                          <td className="relatorio-col-num sgcr-texto-tabular">
+                            {formatarMoedaBRL(cliente.saldoDevedor)}
+                          </td>
+                          <td className="relatorio-col-num relatorio-valor-alerta sgcr-texto-tabular">
+                            {formatarMoedaBRL(cliente.valorVencido)}
+                          </td>
+                          <td className="relatorio-col-num">
+                            <span
+                              className={`relatorio-badge-atraso sgcr-texto-tabular${
+                                atrasoCritico ? ' relatorio-badge-atraso--critico' : ''
+                              }`}
+                            >
+                              {cliente.diasEmAtraso} {sufixoDias}
+                            </span>
+                          </td>
+                          <td className="relatorio-col-num relatorio-nao-imprimir">
+                            <Link to="/pagamentos" className="relatorio-link-acao">
+                              Registrar pagamento
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </div>
