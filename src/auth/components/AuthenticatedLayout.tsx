@@ -42,6 +42,11 @@ const ITENS_NAVEGACAO: NavItem[] = [
     label: 'Categorias',
     icon: 'fa-solid fa-tags',
   },
+  {
+    to: '/lembretes',
+    label: 'Lembretes',
+    icon: 'fa-solid fa-bell',
+  },
 ];
 
 export interface AuthenticatedLayoutContext {

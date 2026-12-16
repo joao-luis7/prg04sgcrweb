@@ -11,6 +11,7 @@ import VendasPage from './venda/pages/VendasPage.tsx';
 import PdvPage from './venda/pages/PdvPage.tsx';
 import ProdutosPage from './produto/pages/ProdutosPage.tsx';
 import CategoriasPage from './categoria/pages/CategoriasPage.tsx';
+import LembretesPage from './lembrete/pages/LembretesPage.tsx';
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
               <Route path="/pdv" element={<PdvPage />} />
               <Route path="/produtos" element={<ProdutosPage />} />
               <Route path="/categorias" element={<CategoriasPage />} />
+              <Route path="/lembretes" element={<LembretesPage />} />
               <Route path="/conta" element={<ContaPage />} />
             </Route>
           </Route>
