@@ -5,7 +5,11 @@ import type { NavItem } from '../../infrastructure/components/Navbar.tsx';
 import { ConfirmarSaidaModal } from './ConfirmarSaidaModal.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 
-const ITENS_NAVEGACAO: NavItem[] = [
+interface ItemNavegacaoAutenticado extends NavItem {
+  somenteAdmin?: boolean;
+}
+
+const ITENS_NAVEGACAO: ItemNavegacaoAutenticado[] = [
   {
     to: '/dashboard',
     label: 'Menu principal',
@@ -46,6 +50,12 @@ const ITENS_NAVEGACAO: NavItem[] = [
     to: '/lembretes',
     label: 'Lembretes',
     icon: 'fa-solid fa-bell',
+  },
+  {
+    to: '/relatorios',
+    label: 'Relatórios',
+    icon: 'fa-solid fa-chart-column',
+    somenteAdmin: true,
   },
 ];
 
@@ -93,12 +103,17 @@ function AuthenticatedLayout() {
     </div>
   );
 
+  const ehAdmin = funcionario?.perfil === 'ADMIN';
+  const itensVisiveis: NavItem[] = ITENS_NAVEGACAO.filter(
+    (item) => !item.somenteAdmin || ehAdmin
+  ).map(({ somenteAdmin: _somenteAdmin, ...navItem }) => navItem);
+
   return (
     <>
       <AppLayout
         brandTitle="Prazo Pay"
         brandSubtitle="Contas a Receber"
-        navItems={ITENS_NAVEGACAO}
+        navItems={itensVisiveis}
         sidebarFooter={rodapeBarraLateral}
         outletContext={{
           solicitarSaida: () => definirModalSaidaAberto(true),
